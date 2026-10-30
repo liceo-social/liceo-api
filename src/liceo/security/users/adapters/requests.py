@@ -155,3 +155,4 @@ class ResetPasswordConfirmationRequest(BaseModel):
 
     def to_dto(self) -> ConfirmResetPasswordDTO:
         return ConfirmResetPasswordDTO(token=self.token, password=self.password, password_repeated=self.password_repeated, username=self.username)
+

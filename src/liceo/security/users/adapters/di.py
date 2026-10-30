@@ -147,3 +147,6 @@ ResetPasswordRequestDependency = Annotated[ResetPasswordRequest, Depends(
 
 ResetPasswordConfirmationRequestDependency = Annotated[ResetPasswordConfirmationRequest, Body(
 )]
+
+
+UserProfileRequestDependency = Annotated[UserInfo, Depends()]

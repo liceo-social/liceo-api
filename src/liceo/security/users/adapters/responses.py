@@ -121,3 +121,16 @@ class ResetPasswordConfirmationResponse(BaseModel):
     @staticmethod
     def from_confirmation(confirmation: None) -> "ResetPasswordConfirmationResponse":
         return ResetPasswordConfirmationResponse()
+
+
+class UserProfileResponse(BaseModel):
+    name: str;
+    username: str;
+    language: str;
+
+    @staticmethod
+    def from_user_dto(user: UserDTO | None) -> UserProfileResponse | None:
+        if (user is None):
+            return
+
+        return UserProfileResponse(name=user.full_name, username=user.username)

@@ -111,3 +111,14 @@ def confirm_reset_password(
     service: di.UsersServiceDependency
 ) -> responses.ResetPasswordConfirmationResponse:
     return responses.ResetPasswordConfirmationResponse.from_confirmation(service.confirm_reset_password(request.to_dto()))
+
+
+@router.get(
+    path="/profile",
+    summary="Gets the user profile basic information"
+)
+def profile(
+    request: di.UserProfileRequestDependency,
+    service: di.UsersServiceDependency
+) -> responses.UserProfileResponse | None:
+    return responses.UserProfileResponse.from_user_dto(service.get_user(request.id))
