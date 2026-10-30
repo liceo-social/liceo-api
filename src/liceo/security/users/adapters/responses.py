@@ -129,7 +129,7 @@ class UserProfileResponse(BaseModel):
     language: str;
 
     @staticmethod
-    def from_user_dto(user: UserDTO | None) -> UserProfileResponse | None:
+    def from_user_dto(user: UserDTO | None) -> "UserProfileResponse" | None:
         if (user is None):
             return
 
