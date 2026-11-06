@@ -38,12 +38,12 @@ class FilterPeopleDTO:
 @dataclass
 class UserDTO:
     id: str
-    name: str
+    full_name: str
 
 @dataclass
 class PersonDTO:
     id: str
-    fullname: str
+    full_name: str
     active: bool
     age: int
     created_at: datetime

@@ -78,22 +78,9 @@ class Filter:
     def map_to_person(row: dict)-> dtos.PersonDTO:
         return dtos.PersonDTO(
             id=row["id"],
-            fullname=row["full_name"],
-            active=row.get("active", True),
-            age=99,
+            full_name=row["full_name"],
+            active=row.get("active", True), # TODO
+            age=row["age"],
             created_at=row["created_at"],
-            responsible=dtos.UserDTO(id=row["responsible_id"], name="Unknown"),
+            responsible=dtos.UserDTO(id=row["responsible_id"], full_name=row["responsible_name"]),
         )
-
-#  lu.id,
-#     max(lu.version) as version,
-#     lu.name,
-#     lu.surname,
-#     lu.photo,
-#     lu.name || ' ' || lu.surname AS full_name,
-#     lu.alias,
-#     lu.birthdate,
-#     lu.sex,    
-#     lu.genre,
-#     lu.responsible_id,
-#     lu.created_at
