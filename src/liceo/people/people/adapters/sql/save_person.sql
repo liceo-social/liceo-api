@@ -1,6 +1,7 @@
 INSERT INTO liceo_people
 (
     id,
+    version,
     name,
     surname,
     photo,
@@ -15,6 +16,7 @@ INSERT INTO liceo_people
 VALUES
 (
     :id,
+    :version,
     :name,
     :surname,
     :photo,

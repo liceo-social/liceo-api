@@ -24,3 +24,7 @@ class ProjectService(ABC):
     @abstractmethod
     def find_all_coordinators_by_project_ids(self, dto: dtos.FindAllCoordinatorsByProjectIdsDTO) -> Paged[entities.ProjectCoordinator]:
         pass
+
+    @abstractmethod
+    def is_coordinator_in_projects(self, dto: dtos.IsCoordinatorInProjectsDTO) -> bool:
+        pass

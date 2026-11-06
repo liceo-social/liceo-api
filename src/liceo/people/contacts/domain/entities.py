@@ -33,6 +33,7 @@ class PersonContact(AuditableAggregate[vo.PersonContactId, vo.UserId]):
             aggregate.type = vo.ContactType(self.type)
             aggregate.relationship = vo.ContactRelationship(self.relationship)
             aggregate.value = self.value
+            aggregate.notes = self.notes
             aggregate.is_emergency = self.is_emergency
 
     person: vo.PersonId

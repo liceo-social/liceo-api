@@ -17,6 +17,10 @@ class Connection(ABC):
         pass
 
     @abstractmethod
+    def as_bool(self, sql: str, params: ExecutionParams | None = None) -> bool:
+        pass
+
+    @abstractmethod
     def insert(self, sql: str, params: ExecutionParams | None = None) -> dict | None:
         pass
 

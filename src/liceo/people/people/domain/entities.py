@@ -40,6 +40,7 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
                 sex=self.sex,
                 genre=self.genre
             )
+            aggregate.responsible = self.responsible
             aggregate.emergency_contact = self.emergency_contact
             aggregate.main_id = self.main_id
 

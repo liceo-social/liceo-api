@@ -1,19 +1,42 @@
-from typing import Any, List
+from typing import Any, List, Sequence
 from liceo.labs.utils import singleton
 from liceo.infra.domain.vo import DatabaseConfig
-from sqlalchemy import Connection as SAConnection, create_engine, text
+from sqlalchemy import Connection as SAConnection, create_engine, text, bindparam
 from liceo.labs.db.core import Connection as LiceoConnection, ConnectionFactory as LiceoConnectionFactory
-from liceo.labs.db.core import ExecutionParams
+from liceo.labs.db.core import ExecutionParams, Mapping
 
 
 class SQLAlchemyConnection(LiceoConnection):
     def __init__(self, conn: SAConnection):
         self._conn = conn
 
+    def _prepare_query(self, sql: str, params: ExecutionParams | None) -> tuple:
+        if params is None:
+            return text(sql), None
+
+        # MultiParams (Sequence Mappings), not expanding
+        if isinstance(params, Sequence) and not isinstance(params, Mapping):
+            return text(sql), params
+
+        # SingleParams (Mapping), looking for lists
+        query = text(sql)
+        if isinstance(params, Mapping):
+            for key, value in params.items():
+                if isinstance(value, (list, tuple)):
+                    query = query.bindparams(bindparam(key, expanding=True))
+            return query, params
+
+        # fallback
+        return text(sql), params
+
     def one(self, sql: str, params: ExecutionParams | None = None) -> dict | None:
         result = self._conn.execute(statement=text(sql), parameters=params)
         first_row = result.first()
         return dict(first_row._mapping) if first_row else None
+
+    def as_bool(self, sql: str, params: ExecutionParams | None = None) -> bool:
+        query, final_params = self._prepare_query(sql, params)
+        return self._conn.execute(statement=query, parameters=final_params).scalar()
 
     def insert(self, sql: str, params: ExecutionParams | None = None) -> dict | None:
         return self.one(sql, params)

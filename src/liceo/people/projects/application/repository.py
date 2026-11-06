@@ -43,3 +43,7 @@ class ProjectCoordinatorRepository(ABC):
     @abstractmethod
     def save_project_coordinator(self, project_coordinator: entities.ProjectCoordinator) -> entities.ProjectCoordinator | None:
         pass
+
+    @abstractmethod
+    def is_coordinator_in_projects(self, coordinator_id: str, project_ids: list[str]) -> bool:
+        pass

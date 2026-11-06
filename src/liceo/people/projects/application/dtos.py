@@ -33,3 +33,9 @@ class AddCoordinatorToProjectDTO:
 @dataclass
 class FindAllCoordinatorsByProjectIdsDTO:
     projects: list[str]
+
+
+@dataclass
+class IsCoordinatorInProjectsDTO:
+    coordinator_id: str
+    project_ids: list[str]

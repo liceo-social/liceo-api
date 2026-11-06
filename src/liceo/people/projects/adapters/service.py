@@ -4,7 +4,7 @@ from liceo.labs.db.core import AbstractService, managed_service, transactional
 from liceo.labs.sherlock.application.service import EventStoreService
 from liceo.security.users.application.service import AbstractUsersService
 from liceo.security.users.application.dtos import GetUserDTO
-from liceo.people.projects.application.dtos import AddCoordinatorToProjectDTO, AddMemberToProjectDTO, CreateProjectDTO, FilterProjectsDTO, FindAllCoordinatorsByProjectIdsDTO
+from liceo.people.projects.application.dtos import AddCoordinatorToProjectDTO, AddMemberToProjectDTO, CreateProjectDTO, FilterProjectsDTO, FindAllCoordinatorsByProjectIdsDTO, IsCoordinatorInProjectsDTO
 from ..application.repository import ProjectRepository, ProjectMemberRepository, ProjectCoordinatorRepository
 from ..application.service import ProjectService
 from ..domain import entities
@@ -30,8 +30,9 @@ class DatabaseAwareProjectService(ProjectService, AbstractService):
             )
         )
 
-        self.projects.save_project(project)
-        self.event_store.append(project)
+        saved_project = self.projects.save_project(project)
+        self.event_store.append(saved_project)
+        self.add_coordinator(AddCoordinatorToProjectDTO(is_owner=True, user_id=dto.created_by, project_id=saved_project.id, added_by=dto.created_by))
         return project
 
     def filter_projects(self, dto: FilterProjectsDTO) -> Paged[entities.Project]:
@@ -83,3 +84,6 @@ class DatabaseAwareProjectService(ProjectService, AbstractService):
 
     def find_all_coordinators_by_project_ids(self, dto: FindAllCoordinatorsByProjectIdsDTO) -> Paged[entities.ProjectCoordinator]:
         return self.project_coordinators.find_all_coordinators_by_project_ids(dto.projects)
+
+    def is_coordinator_in_projects(self, dto: IsCoordinatorInProjectsDTO) -> bool:
+        return self.project_coordinators.is_coordinator_in_projects(dto.coordinator_id, dto.project_ids)

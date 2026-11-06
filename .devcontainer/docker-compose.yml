@@ -55,7 +55,7 @@ services:
   #####      MAILPIT     ######
   #############################
   mailpit-svc:
-    image: axllent/mailpit
+    image: axllent/mailpit:v1.32
     container_name: mailpit-svc
     ports:
       - "30800:8025" # UI

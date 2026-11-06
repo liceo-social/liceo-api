@@ -15,9 +15,9 @@ class SQLContactRepository(repository.PersonContactRepository, SQLRepository):
             params={
                 "id": contact.id,
                 "version": contact._version,
-                "type": contact.type,
+                "type": contact.type.value,
                 "value": contact.value,
-                "relationship": contact.relationship,
+                "relationship": contact.relationship.value,
                 "notes": contact.notes,
                 "person_id": contact.person.id,
                 "is_emergency": contact.is_emergency,

@@ -174,6 +174,7 @@ CREATE TABLE IF NOT EXISTS liceo_people_contacts (
     type TEXT NOT NULL,
     value TEXT NOT NULL,
     relationship TEXT NOT NULL,
+    notes TEXT,
     person_id TEXT,
     is_emergency BOOLEAN,
     created_at TIMESTAMP NOT NULL,

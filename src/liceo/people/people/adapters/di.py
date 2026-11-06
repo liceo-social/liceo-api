@@ -4,6 +4,7 @@ from liceo.infra.adapters.di import ConnectionFactoryDependency, ConnectionManag
 from liceo.security.common.adapters.di import UserInfo
 from liceo.people.contacts.adapters.di import PersonContactServiceDependency
 from liceo.people.identifications.adapters.di import PersonIdentificationServiceDependency
+from liceo.people.projects.adapters.di import ProjectServiceDependency
 
 from . import requests
 from ..application import service, repository
@@ -29,6 +30,7 @@ def create_person_service(
         transaction_manager_factory: TransactionManagerDependency,
         people: PersonRepositoryDependency,
         contacts: PersonContactServiceDependency,
+        projects: ProjectServiceDependency,
         identifications: PersonIdentificationServiceDependency,
         event_store: EventStoreDependency
 ):
@@ -37,6 +39,7 @@ def create_person_service(
         transaction_manager_factory=transaction_manager_factory,
         people=people,
         contacts=contacts,
+        projects=projects,
         identifications=identifications,
         event_store=event_store)
 

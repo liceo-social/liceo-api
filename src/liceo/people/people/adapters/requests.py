@@ -1,5 +1,6 @@
 from datetime import datetime
 from pydantic import BaseModel, Field
+from typing import Optional
 from liceo.security.common.adapters.requests import UserContextModel
 from ..application import dtos
 from ..domain import vo
@@ -21,16 +22,15 @@ class OfficialIdentificationRequest(BaseModel):
 class CreatePersonDetails(BaseModel):
     name: str = Field(max_length=100)
     surname: str = Field(max_length=200)
-    photo: str | None
-    alias: str = Field(max_length=100)
+    photo: str | None = None
+    alias: str | None = Field(max_length=100)
     birthdate: datetime
     sex: vo.Sex
     genre: vo.Genre
-    official_id: OfficialIdentificationRequest
+    official_id: Optional[OfficialIdentificationRequest] = None
     emergency_contact: EmergencyContactRequest
     projects: list[str]
     responsible: str
-    created_by: str
 
 
 class CreatePersonRequest(BaseModel):
@@ -46,9 +46,9 @@ class CreatePersonRequest(BaseModel):
             birthdate=self.details.birthdate,
             sex=self.details.sex.value,
             genre=self.details.genre.value,
-            official_id_type=self.details.official_id.type.value,
-            official_id_value=self.details.official_id.value,
-            official_id_expiration_date=self.details.official_id.expiration_date,
+            official_id_type=self.details.official_id.type.value if self.details.official_id else None,
+            official_id_value=self.details.official_id.value if self.details.official_id else None,
+            official_id_expiration_date=self.details.official_id.expiration_date if self.details.official_id else None,
             emergency_contact_type=self.details.emergency_contact.type.value,
             emergency_contact_value=self.details.emergency_contact.value,
             emergency_contact_relationship=self.details.emergency_contact.relationship.value,

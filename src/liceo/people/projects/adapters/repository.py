@@ -113,3 +113,13 @@ class SQLProjectCoordinatorRepository(ProjectCoordinatorRepository, SQLRepositor
                 )
             )
         )
+
+    def is_coordinator_in_projects(self, coordinator_id: str, project_ids: list[str]) -> bool:
+        return self._get_connection().as_bool(
+            sql=self.resolve_sql(self.is_coordinator_in_projects), 
+            params={
+                "project_ids": project_ids,
+                "user_id": coordinator_id,
+                "expected_count": len(project_ids)
+            }
+        )
