@@ -18,6 +18,10 @@ class ProjectService(ABC):
         pass
 
     @abstractmethod
+    def add_new_member_to_projects(self, dto: dtos.AddMemberToProjectsDTO) -> list[entities.ProjectMembership]:
+        pass
+
+    @abstractmethod
     def add_coordinator(self, dto: dtos.AddCoordinatorToProjectDTO) -> entities.ProjectCoordinator | None:
         pass
 

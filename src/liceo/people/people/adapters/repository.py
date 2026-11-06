@@ -2,9 +2,11 @@ from shortuuid import uuid
 from liceo.labs.db.sql import SQLRepository
 from liceo.people.people.domain.entities import Person
 from liceo.people.people.domain.vo import PersonId
+from liceo.infra.domain.vo import Paged
 
-from ..application import repository
-
+from ..application import repository, dtos
+from ..domain import entities
+from ..adapters import mappers
 
 class SQLPersonRepository(repository.PersonRepository, SQLRepository):
     def generate_id(self) -> PersonId:
@@ -30,3 +32,24 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
             }
         )
         return person
+
+    def filter_people(self, filter: dtos.FilterPeopleDTO) -> Paged[dtos.PersonDTO]:
+        sql = self.resolve_sql(self.filter_people)
+        params: dict = {
+            "offset": filter.pagination.get_offset(),
+            "max": filter.pagination.max
+        }
+
+        if (filter.name is not None):
+            params.update({"name": f"%{filter.name}%"})
+
+        sql = self.sql_optimize(sql, params, {"created_at": False})
+        result = self._get_connection().all(
+            sql,
+            params=params
+        )
+
+        data = list(map(mappers.Filter.map_to_person, result))
+        total_count = result[0]["total_count"]
+
+        return Paged(total=0 if len(result) == 0 else total_count, data=data)

@@ -92,6 +92,7 @@ INSERT INTO liceo_permissions (id, name, description) VALUES ('Fi9rbWdjGrcpLttbk
 
 -- PEOPLE
 INSERT INTO liceo_permissions (id, name, description) VALUES ('33Eccx9gpXqbE9mCBi5596', 'PEOPLE_CREATE', 'allows to create people');
+INSERT INTO liceo_permissions (id, name, description) VALUES ('oR3CgrDBrYSbCr3gb4VN9H', 'PEOPLE_LIST', 'allows to list people');
 
 -- PROJECTS
 INSERT INTO liceo_permissions (id, name, description) VALUES ('mgewHChKbk5rAbbc5fAnQU', 'PROJECTS_CREATE', 'allows to create projects');
@@ -183,6 +184,7 @@ INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeG
 
 -- ADMIN/PEOPLE_CREATE
 INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeGLfmboVS7PkXC', '33Eccx9gpXqbE9mCBi5596');
+INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeGLfmboVS7PkXC', 'oR3CgrDBrYSbCr3gb4VN9H');
 
 -- ADMIN/PROJECTS_CREATE
 INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeGLfmboVS7PkXC', 'mgewHChKbk5rAbbc5fAnQU');

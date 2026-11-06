@@ -1,5 +1,8 @@
 from abc import ABC, abstractmethod
 from ..domain import entities, vo
+from ..application import dtos
+from .dtos import FilterPeopleDTO
+from liceo.infra.domain.vo import Paged
 
 
 class PersonRepository(ABC):
@@ -9,4 +12,8 @@ class PersonRepository(ABC):
 
     @abstractmethod
     def save_person(self, person: entities.Person) -> entities.Person | None:
+        pass
+
+    @abstractmethod
+    def filter_people(self, filter: FilterPeopleDTO) -> Paged[dtos.PersonDTO]:
         pass

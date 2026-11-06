@@ -1,4 +1,4 @@
-from fastapi import Depends, Body
+from fastapi import Depends, Body, Query
 from typing import Annotated
 from liceo.infra.adapters.di import ConnectionFactoryDependency, ConnectionManagerDependency, TransactionManagerDependency, EventStoreDependency
 from liceo.security.common.adapters.di import UserInfo
@@ -62,3 +62,6 @@ def create_person_request(
 
 CreatePersonRequestDependency = Annotated[requests.CreatePersonRequest, Depends(
     create_person_request)]
+
+
+FilteringPeopleRequestDependency = Annotated[requests.FilteringPeopleRequest, Query()]

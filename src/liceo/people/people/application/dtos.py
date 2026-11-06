@@ -1,6 +1,6 @@
 from datetime import datetime
 from dataclasses import dataclass
-
+from liceo.infra.domain.vo import Paged, Pagination
 
 @dataclass
 class CreatePersonDTO:
@@ -27,3 +27,24 @@ class CreatePersonDTO:
     responsible: str
     # user
     created_by: str
+
+
+@dataclass
+class FilterPeopleDTO:
+    name: str | None
+    pagination: Pagination
+
+
+@dataclass
+class UserDTO:
+    id: str
+    name: str
+
+@dataclass
+class PersonDTO:
+    id: str
+    fullname: str
+    active: bool
+    age: int
+    created_at: datetime
+    responsible: UserDTO

@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from ..domain import entities
-
+from ..application import dtos
+from liceo.infra.domain.vo import Paged, Pagination
 
 @dataclass
 class PersonDetailsResponse:
@@ -58,3 +59,13 @@ class CreatePersonResponse:
             )
 
         return response
+
+
+@dataclass
+class ListPeopleResponse:
+    data: list[dtos.PersonDTO]
+    total_count: int
+
+    @staticmethod
+    def from_dto(dto: Paged[dtos.PersonDTO]) -> "ListPeopleResponse":
+        return ListPeopleResponse(data=dto.data, total_count=dto.total)

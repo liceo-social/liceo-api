@@ -71,3 +71,29 @@ class Create:
             relationship=person.emergency_contact.relationship.value,
             notes=person.emergency_contact.notes
         )
+
+
+class Filter:
+    @staticmethod
+    def map_to_person(row: dict)-> dtos.PersonDTO:
+        return dtos.PersonDTO(
+            id=row["id"],
+            fullname=row["full_name"],
+            active=row.get("active", True),
+            age=99,
+            created_at=row["created_at"],
+            responsible=dtos.UserDTO(id=row["responsible_id"], name="Unknown"),
+        )
+
+#  lu.id,
+#     max(lu.version) as version,
+#     lu.name,
+#     lu.surname,
+#     lu.photo,
+#     lu.name || ' ' || lu.surname AS full_name,
+#     lu.alias,
+#     lu.birthdate,
+#     lu.sex,    
+#     lu.genre,
+#     lu.responsible_id,
+#     lu.created_at

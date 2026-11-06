@@ -2,6 +2,7 @@ from datetime import datetime
 from pydantic import BaseModel, Field
 from typing import Optional
 from liceo.security.common.adapters.requests import UserContextModel
+from liceo.infra.domain.vo import Pagination
 from ..application import dtos
 from ..domain import vo
 
@@ -56,4 +57,18 @@ class CreatePersonRequest(BaseModel):
             projects=self.details.projects,
             responsible=self.details.responsible,
             created_by=self.user.id
+        )
+
+class FilteringPeopleRequest(BaseModel):
+    max: int = Field(100, gt=0, le=100)
+    page: int = Field(0, ge=0)
+    name: str | None = None
+
+    def to_pagination(self):
+        return Pagination(self.max, self.page)
+
+    def toDTO(self):
+        return dtos.FilterPeopleDTO(
+            name=self.name,
+            pagination=self.to_pagination()
         )

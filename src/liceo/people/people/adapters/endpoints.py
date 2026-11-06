@@ -23,3 +23,17 @@ def create(
     service: di.PersonServiceDependency
 ) -> responses.CreatePersonResponse | None:
     responses.CreatePersonResponse.from_person(service.save_person(request.to_dto()))
+
+
+@router.get(
+    path="/",
+    summary="Allows to list and filters people",
+    dependencies=[has_permission(permissions.PEOPLE_LIST)],
+    openapi_extra={**open_api_permissions([permissions.PEOPLE_LIST])}
+)
+def list_people(
+    request: di.FilteringPeopleRequestDependency,
+    service: di.PersonServiceDependency
+) -> responses.ListPeopleResponse:
+    return responses.ListPeopleResponse.from_dto(dto=service.filter_people(request.toDTO()))
+
