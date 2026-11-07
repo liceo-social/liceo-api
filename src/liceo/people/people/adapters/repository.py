@@ -53,3 +53,19 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
         total_count = result[0]["total_count"]
 
         return Paged(total=0 if len(result) == 0 else total_count, data=data)
+
+
+class SQLPeopleImagesRepository(repository.PeopleImagesRepository, SQLRepository):
+    def save_person_image(self, dto: dtos.UpsertPeopleImageDTO) -> None:
+        sql = self.resolve_sql(self.save_person_image)
+        params = params = {
+            "person_id": dto.person_id,
+            "storage_id": dto.photo_id,
+            "dimension": dto.dimension,
+            "created_at": dto.created_at,
+            "created_by": dto.created_by,
+            "last_updated_by": dto.last_updated_by,
+            "last_updated_at": dto.last_updated_at
+        }
+        print(params)
+        self._get_connection().execute(sql, params)

@@ -8,7 +8,7 @@ from liceo.people.projects.adapters.di import ProjectServiceDependency
 
 from . import requests
 from ..application import service, repository
-from ..adapters.repository import SQLPersonRepository
+from ..adapters.repository import SQLPersonRepository, SQLPeopleImagesRepository
 from ..adapters.service import DatabasePersonService
 
 # --- REPOSITORIES
@@ -22,6 +22,11 @@ PersonRepositoryDependency = Annotated[repository.PersonRepository, Depends(
     create_person_repository)]
 
 
+def create_person_images_repository(factory: ConnectionFactoryDependency):
+    return SQLPeopleImagesRepository(factory=factory)
+
+PeopleImagesRepositoryDependency = Annotated[repository.PeopleImagesRepository, Depends(create_person_images_repository)]
+
 # --- SERVICE
 
 
@@ -31,6 +36,7 @@ def create_person_service(
         people: PersonRepositoryDependency,
         contacts: PersonContactServiceDependency,
         projects: ProjectServiceDependency,
+        images: PeopleImagesRepositoryDependency,
         identifications: PersonIdentificationServiceDependency,
         event_store: EventStoreDependency
 ):
@@ -40,6 +46,7 @@ def create_person_service(
         people=people,
         contacts=contacts,
         projects=projects,
+        images=images,
         identifications=identifications,
         event_store=event_store)
 

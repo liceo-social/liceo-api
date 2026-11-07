@@ -20,8 +20,22 @@ class DatabasePersonService(service.PersonService, AbstractService):
     people: repository.PersonRepository
     contacts: PersonContactService
     projects: ProjectService
+    images: repository.PeopleImagesRepository
     identifications: PersonIdentificationService
     event_store: EventStoreService
+
+
+    def _save_person_photo(self, person: entities.Person) -> None:
+        if person.basic_details.photo:
+            self.images.save_person_image(
+                dtos.UpsertPeopleImageDTO(
+                    person_id=person.id.id,
+                    photo_id=person.basic_details.photo,
+                    dimension="original",
+                    created_by=person.created_by.id,
+                    created_at=person.created_at
+                )
+            )
 
     @transactional()
     def save_person(self, dto: dtos.CreatePersonDTO) -> entities.Person | None:
@@ -36,6 +50,7 @@ class DatabasePersonService(service.PersonService, AbstractService):
         )
         # saving person details
         saved = self.people.save_person(person)
+        self._save_person_photo(saved)
         self.event_store.append(person)
         # saving emergency contact
         self.contacts.save_contact(

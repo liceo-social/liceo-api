@@ -78,6 +78,7 @@ class Filter:
     def map_to_person(row: dict)-> dtos.PersonDTO:
         return dtos.PersonDTO(
             id=row["id"],
+            photo=row["photo"],
             full_name=row["full_name"],
             active=row.get("active", True), # TODO
             age=row["age"],

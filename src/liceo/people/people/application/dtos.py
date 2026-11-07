@@ -1,5 +1,5 @@
 from datetime import datetime
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from liceo.infra.domain.vo import Paged, Pagination
 
 @dataclass
@@ -43,8 +43,19 @@ class UserDTO:
 @dataclass
 class PersonDTO:
     id: str
+    photo: str | None
     full_name: str
     active: bool
     age: int
     created_at: datetime
     responsible: UserDTO
+
+@dataclass
+class UpsertPeopleImageDTO:
+    person_id: str
+    photo_id: str
+    dimension: str
+    created_by: str | None = field(default=None)
+    created_at: datetime | None = field(default=datetime.now())
+    last_updated_by: str | None = field(default=None)
+    last_updated_at: datetime | None = field(default=datetime.now())

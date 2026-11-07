@@ -10,6 +10,7 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
     @dataclass
     class CreatePersonCommand(vo.BasicDetails):
         id: vo.PersonId
+        photo: str | None
         main_id: vo.Identification | None
         emergency_contact: vo.EmergencyContact
         projects: list[vo.ProjectId]
@@ -24,6 +25,7 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
     class PersonCreated(AggregateEvent, vo.BasicDetails):
         event_type: str = "PERSON_CREATED"
         main_id: vo.Identification | None
+        photo: str | None
         emergency_contact: vo.EmergencyContact
         projects: list[vo.ProjectId]
         responsible: vo.UserId
