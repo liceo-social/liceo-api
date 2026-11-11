@@ -16,11 +16,17 @@ class ProjectId(AggregateId):
 class ProjectMembershipId(AggregateId):
     id: str
 
-
 @dataclass
 class ProjectCoordinatorId(AggregateId):
     id: str
 
+
+@dataclass
+class ProjectCoordinator:
+    user_id: UserId
+    project_id: ProjectId
+    created_by: UserId
+    is_owner: bool
 
 @dataclass
 class PersonId(AggregateId):

@@ -20,6 +20,7 @@ from ..application.repository import (
 )
 from ..application.service import ProjectService
 from ..domain import entities
+from ..adapters import mappers
 
 
 @dataclass
@@ -33,25 +34,15 @@ class DatabaseAwareProjectService(ProjectService, AbstractService):
 
     @transactional()
     def create_project(self, dto: CreateProjectDTO) -> entities.Project:
-        project = entities.Project.create(
-            entities.Project.CreateProjectCommand(
-                id=self.projects.generate_id(),
-                name=dto.name,
-                description=dto.description,
-                created_by=dto.created_by,
-            )
-        )
-
+        # create entity
+        project = entities.Project.create(mappers.from_create_dto_to_create_command(dto))
+        # save entity
         saved_project = self.projects.save_project(project)
+        # save owner coordinator
+        self.add_coordinator(mappers.from_coordinator_to_dto(project.owner))
+        # save event
         self.event_store.append(saved_project)
-        self.add_coordinator(
-            AddCoordinatorToProjectDTO(
-                is_owner=True,
-                user_id=dto.created_by,
-                project_id=saved_project.id,
-                added_by=dto.created_by,
-            )
-        )
+        # return entity
         return project
 
     def filter_projects(self, dto: FilterProjectsDTO) -> Paged[entities.Project]:
