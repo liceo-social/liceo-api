@@ -98,7 +98,7 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
             )
         )
 
-    def add_photo(self, cmd: ChangePhotoCommand):
+    def change_photo(self, cmd: ChangePhotoCommand):
         return self.append(
             self.PhotoChanged(
                 event_by=cmd.changed_by,

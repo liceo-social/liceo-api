@@ -30,6 +30,16 @@ class Load:
 
 class Create:
     @staticmethod
+    def create_person_contact_dto(person_id: str, dto: dtos.CreatePersonDTO):
+        return dtos.CreatePersonContactDTO(
+            person_id=person_id,
+            type=dto.emergency_contact_type,
+            value=dto.emergency_contact_value,
+            relationship=dto.emergency_contact_relationship,
+            nodes=dto.emergency_contact_notes,
+            created_by=dto.created_by
+        )
+    @staticmethod
     def from_dto_to_create_person_command(
         id: vo.PersonId,
         dto: dtos.CreatePersonDTO,
@@ -80,7 +90,7 @@ class Create:
         )
 
     @staticmethod
-    def from_person_to_create_identification_dto(person: entities.Person) -> dtos.CreatePersonIdentificationDTO | None:
+    def create_person_identification_dto(person: entities.Person) -> dtos.CreatePersonIdentificationDTO | None:
         return dtos.CreatePersonIdentificationDTO(
             person_id=person.id.id,
             type=person.main_id.type,
@@ -119,7 +129,7 @@ class Create:
             last_updated_by=person.last_updated_by
         )
 
-    def from_person_to_add_to_projects_dto(person: entities.Person, project_ids: list[str])-> AddMemberToProjectsDTO:
+    def add_member_to_projects_dto(person: entities.Person, project_ids: list[str])-> AddMemberToProjectsDTO:
         return AddMemberToProjectsDTO(
             project_ids=project_ids,
             person_id=person.id, 
