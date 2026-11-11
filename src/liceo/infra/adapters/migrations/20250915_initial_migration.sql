@@ -188,7 +188,6 @@ CREATE TABLE IF NOT EXISTS liceo_people_contacts (
 
 CREATE TABLE IF NOT EXISTS liceo_people_identifications (
     id TEXT PRIMARY KEY,
-    version INTEGER NOT NULL,
     type TEXT,
     value TEXT,
     expiration_date TIMESTAMP,
@@ -202,19 +201,19 @@ CREATE TABLE IF NOT EXISTS liceo_people_identifications (
     CONSTRAINT fk_identifications_last_updated_by FOREIGN KEY (last_updated_by) REFERENCES liceo_users(id)
 );
 
-CREATE TABLE IF NOT EXISTS liceo_people_images (
+CREATE TABLE IF NOT EXISTS liceo_people_storage (
+    id TEXT PRIMARY KEY,
     person_id TEXT,
-    storage_id TEXT,
-    dimension TEXT DEFAULT 'original', -- small, medium, large, original
+    filename TEXT,
+    filetype TEXT,
+    path TEXT,    
     created_at TIMESTAMP NOT NULL,
     created_by TEXT NOT NULL,
     last_updated_at TIMESTAMP,
     last_updated_by TEXT,
-    UNIQUE("person_id", "dimension"),
-    CONSTRAINT fk_people_images_created_by FOREIGN KEY (created_by) REFERENCES liceo_users(id),
-    CONSTRAINT fk_people_images_last_updated_by FOREIGN KEY (last_updated_by) REFERENCES liceo_users(id),
-    CONSTRAINT fk_people_images_person FOREIGN KEY (person_id) REFERENCES liceo_people(id),
-    CONSTRAINT fk_people_images_storage FOREIGN KEY (storage_id) REFERENCES liceo_storage(id)
+    CONSTRAINT fk_users_images_created_by FOREIGN KEY (created_by) REFERENCES liceo_users(id),
+    CONSTRAINT fk_users_images_last_updated_by FOREIGN KEY (last_updated_by) REFERENCES liceo_users(id),
+    CONSTRAINT fk_users_storage_person FOREIGN KEY (person_id) REFERENCES liceo_people(id)
 );
 
 

@@ -1,0 +1,140 @@
+from shortuuid import uuid
+from liceo.labs.db.sql import SQLRepository
+from liceo.infra.domain.vo import Paged
+
+from ..application import dtos
+from ..application import repository
+from ..domain import entities, vo
+from . import mappers
+
+class SQLPersonRepository(repository.PersonRepository, SQLRepository):
+    def load(self, id: vo.PersonId) -> entities.Person | None:
+        row = self._get_connection().one(
+            sql=self.resolve_sql(self.load),
+            params={"id": id.id}
+        )
+
+        return mappers.Load.from_row_to_person(row)
+
+    def generate_person_id(self) -> vo.PersonId:
+        return vo.PersonId(id=uuid())
+
+    def generate_person_file_id(self):
+        return vo.PhotoId(id=uuid())
+
+    def save_person(self, person: entities.Person) -> entities.Person | None:
+        sql = self.resolve_sql(self.save_person)
+        self._get_connection().execute(
+            sql=sql,
+            params={
+                "id": person.id.id,
+                "version": person._version,
+                "name": person.basic_details.name,
+                "surname": person.basic_details.surname,
+                "alias": person.basic_details.alias,
+                "birthdate": person.basic_details.birthdate,
+                "sex": person.basic_details.sex,
+                "genre": person.basic_details.genre,
+                "responsible_id": person.responsible.id,
+                "created_at": person.created_at,
+                "created_by": person.created_by.id,
+            }
+        )
+        return person
+
+    def filter_people(self, filter: dtos.FilterPeopleDTO) -> Paged[dtos.PersonDTO]:
+        sql = self.resolve_sql(self.filter_people)
+        params: dict = {
+            "offset": filter.pagination.get_offset(),
+            "max": filter.pagination.max
+        }
+
+        if (filter.name is not None):
+            params.update({"name": f"%{filter.name}%"})
+
+        sql = self.sql_optimize(sql, params, {"created_at": False})
+        result = self._get_connection().all(
+            sql,
+            params=params
+        )
+
+        data = list(map(mappers.Filter.map_to_person_dto, result))
+        total_count = result[0]["total_count"]
+
+        return Paged(total=0 if len(result) == 0 else total_count, data=data)
+
+    def add_person_file(self, dto: dtos.AddPersonFileDTO) -> vo.PersonFile:
+        sql = self.resolve_sql(self.add_person_file)
+        id = self.generate_person_file_id()
+        params = params = {
+            "id": id.id,
+            "person_id": dto.person_id,
+            "path": dto.path,
+            "filename": dto.filename,
+            "filetype": dto.filetype,
+            "created_at": dto.created_at,
+            "created_by": dto.created_by,
+            "last_updated_by": dto.last_updated_by,
+            "last_updated_at": dto.last_updated_at
+        }
+        self._get_connection().execute(sql, params)
+        return vo.PersonFile(
+            id=id.id, 
+            filename=dto.filename,
+            path=dto.path, 
+            person_id=vo.PersonId(dto.person_id), 
+            created_by=vo.UserId(dto.created_by)
+        )
+
+    def generate_identification_id(self) -> vo.PersonIdentificationId:
+        return vo.PersonIdentificationId(id=uuid())
+
+    def save_person_identification(self, identification: dtos.CreatePersonIdentificationDTO) -> vo.PersonIdentificationId | None:
+        sql = self.resolve_sql(self.save_person_identification)
+        id = self.generate_identification_id()
+        self._get_connection().execute(
+            sql=sql,
+            params={
+                "id": id.id,
+                "type": identification.type,
+                "value": identification.value,
+                "person_id": identification.person_id,
+                "created_at": identification.created_at,
+                "created_by": identification.created_by
+            }
+        )
+        return id
+
+    def generate_contact_id(self) -> vo.PersonContactId:
+        return vo.PersonContactId(id=uuid())
+
+    def save_person_contact(self, contact: dtos.CreatePersonContactDTO) -> vo.PersonContactId | None:
+        sql = self.resolve_sql(self.save_person_contact)
+        self._get_connection().execute(
+            sql=sql,
+            params={
+                "id": contact.id,
+                "version": contact._version,
+                "type": contact.type.value,
+                "value": contact.value,
+                "relationship": contact.relationship.value,
+                "notes": contact.notes,
+                "person_id": contact.person.id,
+                "is_emergency": contact.is_emergency,
+                "created_at": contact.created_at,
+                "created_by": contact.created_by.id,
+            }
+        )
+        return vo.PersonContactId(id=contact.id)
+
+
+    def update_person_photo(self, person_id: str, photo_id: str) -> vo.PersonId:
+        self._get_connection().execute(
+            sql=self.resolve_sql(self.update_person_photo),
+            params={
+                "person_id": person_id,
+                "photo_id": photo_id
+            }
+        )
+        return vo.PersonId(id=person_id)
+

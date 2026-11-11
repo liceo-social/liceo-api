@@ -13,14 +13,15 @@ class LocalStorage(Storage):
         return os.path.join(self.configuration.root_path, key)
 
     def write(self, key: str, data: Iterator[bytes]) -> str:
-        path = self._path(key)
-        os.makedirs(os.path.dirname(path), exist_ok=True)
+        full_path = self._path(key)
+        directory = os.path.dirname(full_path)
 
-        with open(path, "wb") as f:
-            for chunk in data:
-                f.write(chunk)
+        os.makedirs(directory, exist_ok=True)
 
-        return path
+        with open(full_path, "wb") as f:
+            f.write(data)
+
+        return full_path
 
     def read(
         self,

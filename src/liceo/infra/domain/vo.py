@@ -83,7 +83,7 @@ class MailConfig(BaseModel):
 
 
 class FileConfig(BaseModel):
-    root_path: str = Field(default="/tmp/liceo")
+    root_path: str = Field(default="/tmp")
 
 
 @singleton

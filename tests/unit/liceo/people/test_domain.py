@@ -1,6 +1,6 @@
 import pytest
 from datetime import datetime
-from liceo.people.people.domain import entities, vo, errors
+from liceo.people.domain import entities, vo, errors
 
 
 def create_main_id():

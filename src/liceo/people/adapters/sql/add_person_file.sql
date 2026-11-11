@@ -1,0 +1,24 @@
+INSERT INTO liceo_people_storage
+(
+    id,
+    person_id,
+    path,
+    filename,
+    filetype,
+    created_at,
+    created_by,
+    last_updated_by,
+    last_updated_at
+)
+VALUES
+(
+    :id,
+    :person_id,
+    :path,
+    :filename,    
+    :filetype,
+    :created_at,
+    :created_by,
+    :last_updated_by,
+    :last_updated_at
+);

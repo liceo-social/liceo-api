@@ -1,0 +1,51 @@
+from abc import ABC, abstractmethod
+from liceo.infra.domain.vo import Paged
+from ..domain import entities, vo
+from ..application import dtos
+
+
+class PersonRepository(ABC):
+    @abstractmethod
+    def load(self, id: vo.PersonId) -> entities.Person | None:
+        pass
+
+    @abstractmethod
+    def generate_person_id(self) -> vo.PersonId:
+        pass
+
+
+    @abstractmethod
+    def generate_person_file_id(self) -> vo.PhotoId:
+        pass
+
+    @abstractmethod
+    def save_person(self, person: entities.Person) -> entities.Person | None:
+        pass
+
+    @abstractmethod
+    def filter_people(self, filter: dtos.FilterPeopleDTO) -> Paged[dtos.PersonDTO]:
+        pass
+
+    @abstractmethod
+    def add_person_file(self, dto: dtos.AddPersonFileDTO) -> vo.PersonFile:
+        pass
+
+    @abstractmethod
+    def generate_identification_id(self) -> vo.PersonIdentificationId:
+        pass
+
+    @abstractmethod
+    def save_person_identification(self, identification: dtos.CreatePersonIdentificationDTO) -> vo.PersonIdentificationId | None:
+        pass
+
+    @abstractmethod
+    def generate_contact_id(self) -> vo.PersonContactId:
+        pass
+
+    @abstractmethod
+    def save_person_contact(self, contact: dtos.CreatePersonContactDTO) -> vo.PersonContactId | None:
+        pass
+
+    @abstractmethod
+    def update_person_photo(self, person_id: str, photo_id: str) -> vo.PersonId:
+        pass
