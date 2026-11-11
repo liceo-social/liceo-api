@@ -1,3 +1,4 @@
+from datetime import datetime
 from shortuuid import uuid
 from liceo.labs.db.sql import SQLRepository
 from liceo.infra.domain.vo import Paged
@@ -58,10 +59,10 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
             params=params
         )
 
-        data = list(map(mappers.Filter.map_to_person_dto, result))
-        total_count = result[0]["total_count"]
+        data = list(map(mappers.Filter.map_to_person_dto, result))        
+        total_count = result[0]["total_count"] if len(result) > 0 else 0
 
-        return Paged(total=0 if len(result) == 0 else total_count, data=data)
+        return Paged(total=total_count, data=data)
 
     def add_person_file(self, dto: dtos.AddPersonFileDTO) -> vo.PersonFile:
         sql = self.resolve_sql(self.add_person_file)
@@ -110,22 +111,22 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
 
     def save_person_contact(self, contact: dtos.CreatePersonContactDTO) -> vo.PersonContactId | None:
         sql = self.resolve_sql(self.save_person_contact)
+        id = self.generate_contact_id()
         self._get_connection().execute(
             sql=sql,
             params={
-                "id": contact.id,
-                "version": contact._version,
-                "type": contact.type.value,
+                "id": id.id,
+                "type": contact.type,
                 "value": contact.value,
-                "relationship": contact.relationship.value,
+                "relationship": contact.relationship,
                 "notes": contact.notes,
-                "person_id": contact.person.id,
+                "person_id": contact.person_id,
                 "is_emergency": contact.is_emergency,
-                "created_at": contact.created_at,
-                "created_by": contact.created_by.id,
+                "created_at": datetime.now(),
+                "created_by": contact.created_by,
             }
         )
-        return vo.PersonContactId(id=contact.id)
+        return id
 
 
     def update_person_photo(self, person_id: str, photo_id: str) -> vo.PersonId:

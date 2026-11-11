@@ -33,10 +33,11 @@ class Create:
     def create_person_contact_dto(person_id: str, dto: dtos.CreatePersonDTO):
         return dtos.CreatePersonContactDTO(
             person_id=person_id,
+            is_emergency=True,
             type=dto.emergency_contact_type,
             value=dto.emergency_contact_value,
             relationship=dto.emergency_contact_relationship,
-            nodes=dto.emergency_contact_notes,
+            notes=dto.emergency_contact_notes,
             created_by=dto.created_by
         )
     @staticmethod

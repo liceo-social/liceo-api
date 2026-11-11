@@ -1,7 +1,6 @@
 INSERT INTO liceo_people_contacts
 (
-    id,
-    version,
+    id,    
     type,
     value,
     relationship,
@@ -14,7 +13,6 @@ INSERT INTO liceo_people_contacts
 VALUES
 (
     :id,
-    :version,
     :type,
     :value,
     :relationship,

@@ -170,7 +170,6 @@ CREATE TABLE IF NOT EXISTS liceo_people (
 
 CREATE TABLE IF NOT EXISTS liceo_people_contacts (
     id TEXT PRIMARY KEY,
-    version INTEGER NOT NULL,
     type TEXT NOT NULL,
     value TEXT NOT NULL,
     relationship TEXT NOT NULL,
@@ -201,7 +200,7 @@ CREATE TABLE IF NOT EXISTS liceo_people_identifications (
     CONSTRAINT fk_identifications_last_updated_by FOREIGN KEY (last_updated_by) REFERENCES liceo_users(id)
 );
 
-CREATE TABLE IF NOT EXISTS liceo_people_storage (
+CREATE TABLE IF NOT EXISTS liceo_people_files (
     id TEXT PRIMARY KEY,
     person_id TEXT,
     filename TEXT,

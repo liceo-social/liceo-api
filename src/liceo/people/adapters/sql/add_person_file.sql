@@ -1,4 +1,4 @@
-INSERT INTO liceo_people_storage
+INSERT INTO liceo_people_files
 (
     id,
     person_id,
