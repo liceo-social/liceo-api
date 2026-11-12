@@ -5,16 +5,11 @@ from liceo.infra.domain.vo import Paged, Pagination
 from liceo.projects.domain.entities import Project, ProjectMembership
 from liceo.labs.db.sql import SQLRepository, sql
 from liceo.projects.domain.vo import (
-    ProjectCoordinatorId,
     ProjectId,
     ProjectMembershipId,
     ProjectCoordinator,
 )
-from ..application.repository import (
-    ProjectRepository,
-    ProjectMemberRepository,
-    ProjectCoordinatorRepository,
-)
+from ..application.repository import ProjectRepository, ProjectMemberRepository
 from ..adapters import mappers
 
 
@@ -88,32 +83,6 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
         )
         return project
 
-
-class SQLProjectMemberRepository(ProjectMemberRepository, SQLRepository):
-    def generate_id(self) -> ProjectMembershipId:
-        return ProjectMembershipId(uuid())
-
-    def save_project_membership(
-        self, membership: ProjectMembership
-    ) -> ProjectMembership:
-        self._get_connection().execute(
-            sql=self.resolve_sql(self.save_project_membership),
-            params={
-                "id": membership.id,
-                "version": membership._version,
-                "project_id": membership.project.id,
-                "person_id": membership.person.id,
-                "created_by": membership.created_by,
-                "created_at": membership.created_at,
-            },
-        )
-        return membership
-
-
-class SQLProjectCoordinatorRepository(ProjectCoordinatorRepository, SQLRepository):
-    def generate_id(self) -> ProjectCoordinatorId:
-        return ProjectCoordinatorId(uuid())
-
     def find_all_coordinators_by_project_ids(
         self, project_ids: list[str]
     ) -> Paged[ProjectCoordinator]:
@@ -139,3 +108,24 @@ class SQLProjectCoordinatorRepository(ProjectCoordinatorRepository, SQLRepositor
                 "expected_count": len(project_ids),
             },
         )
+
+
+class SQLProjectMemberRepository(ProjectMemberRepository, SQLRepository):
+    def generate_id(self) -> ProjectMembershipId:
+        return ProjectMembershipId(uuid())
+
+    def save_project_membership(
+        self, membership: ProjectMembership
+    ) -> ProjectMembership:
+        self._get_connection().execute(
+            sql=self.resolve_sql(self.save_project_membership),
+            params={
+                "id": membership.id,
+                "version": membership._version,
+                "project_id": membership.project.id,
+                "person_id": membership.person.id,
+                "created_by": membership.created_by,
+                "created_at": membership.created_at,
+            },
+        )
+        return membership

@@ -33,24 +33,6 @@ class ProjectRepository(ABC):
     def mark_updated(self, project: entities.Project) -> entities.Project:
         pass
 
-
-class ProjectMemberRepository(ABC):
-    @abstractmethod
-    def generate_id(self) -> vo.ProjectMembershipId:
-        pass
-
-    @abstractmethod
-    def save_project_membership(
-        self, membership: entities.ProjectMembership
-    ) -> entities.ProjectMembership:
-        pass
-
-
-class ProjectCoordinatorRepository(ABC):
-    @abstractmethod
-    def generate_id(self) -> vo.ProjectCoordinatorId:
-        pass
-
     @abstractmethod
     def find_all_coordinators_by_project_ids(
         self, project_ids: list[str]
@@ -61,4 +43,16 @@ class ProjectCoordinatorRepository(ABC):
     def is_coordinator_in_projects(
         self, coordinator_id: str, project_ids: list[str]
     ) -> bool:
+        pass
+
+
+class ProjectMemberRepository(ABC):
+    @abstractmethod
+    def generate_id(self) -> vo.ProjectMembershipId:
+        pass
+
+    @abstractmethod
+    def save_project_membership(
+        self, membership: entities.ProjectMembership
+    ) -> entities.ProjectMembership:
         pass

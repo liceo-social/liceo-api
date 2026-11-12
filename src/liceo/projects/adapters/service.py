@@ -13,11 +13,7 @@ from liceo.projects.application.dtos import (
     IsCoordinatorInProjectsDTO,
     AddMemberToProjectsDTO,
 )
-from ..application.repository import (
-    ProjectRepository,
-    ProjectMemberRepository,
-    ProjectCoordinatorRepository,
-)
+from ..application.repository import ProjectRepository, ProjectMemberRepository
 from ..application.service import ProjectService
 from ..domain import entities, vo
 from ..adapters import mappers
@@ -28,7 +24,6 @@ from ..adapters import mappers
 class DatabaseAwareProjectService(ProjectService, AbstractService):
     projects: ProjectRepository
     project_members: ProjectMemberRepository
-    project_coordinators: ProjectCoordinatorRepository
     users: AbstractUsersService
     event_store: EventStoreService
 
@@ -119,11 +114,9 @@ class DatabaseAwareProjectService(ProjectService, AbstractService):
     def find_all_coordinators_by_project_ids(
         self, dto: FindAllCoordinatorsByProjectIdsDTO
     ) -> Paged[vo.ProjectCoordinator]:
-        return self.project_coordinators.find_all_coordinators_by_project_ids(
-            dto.projects
-        )
+        return self.projects.find_all_coordinators_by_project_ids(dto.projects)
 
     def is_coordinator_in_projects(self, dto: IsCoordinatorInProjectsDTO) -> bool:
-        return self.project_coordinators.is_coordinator_in_projects(
+        return self.projects.is_coordinator_in_projects(
             dto.coordinator_id, dto.project_ids
         )
