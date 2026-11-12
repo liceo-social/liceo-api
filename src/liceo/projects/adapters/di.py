@@ -8,12 +8,9 @@ from liceo.infra.adapters.di import (
     EventStoreDependency,
 )
 from liceo.security.common.adapters.di import UserInfo
-from ..application.repository import ProjectRepository, ProjectMemberRepository
+from ..application.repository import ProjectRepository
 from ..application.service import ProjectService
-from .repository import (
-    SQLProjectRepository,
-    SQLProjectMemberRepository,
-)
+from .repository import SQLProjectRepository
 from .service import DatabaseAwareProjectService
 from .requests import (
     CreateProjectRequest,
@@ -39,24 +36,12 @@ ProjectRepositoryDependency = Annotated[
     ProjectRepository, Depends(create_project_repository)
 ]
 
-
-def create_project_members_repository(
-    factory: ConnectionFactoryDependency,
-) -> ProjectMemberRepository:
-    return SQLProjectMemberRepository(factory=factory)
-
-
-ProjectMemberRepositoryDependency = Annotated[
-    ProjectMemberRepository, Depends(create_project_members_repository)
-]
-
 # ------ SERVICES
 
 
 def create_project_service(
     projects: ProjectRepositoryDependency,
     users: UsersServiceDependency,
-    project_members: ProjectMemberRepositoryDependency,
     transaction_manager_factory: TransactionManagerDependency,
     connection_manager_factory: ConnectionManagerDependency,
     event_store: EventStoreDependency,
@@ -64,7 +49,6 @@ def create_project_service(
     return DatabaseAwareProjectService(
         projects=projects,
         users=users,
-        project_members=project_members,
         transaction_manager_factory=transaction_manager_factory,
         connection_manager_factory=connection_manager_factory,
         event_store=event_store,

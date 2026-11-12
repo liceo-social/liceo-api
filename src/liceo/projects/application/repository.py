@@ -45,14 +45,8 @@ class ProjectRepository(ABC):
     ) -> bool:
         pass
 
-
-class ProjectMemberRepository(ABC):
-    @abstractmethod
-    def generate_id(self) -> vo.ProjectMembershipId:
-        pass
-
     @abstractmethod
     def save_project_membership(
-        self, membership: entities.ProjectMembership
-    ) -> entities.ProjectMembership:
+        self, membership: vo.ProjectMember
+    ) -> vo.ProjectMember:
         pass

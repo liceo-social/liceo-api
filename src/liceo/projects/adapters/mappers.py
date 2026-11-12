@@ -65,3 +65,21 @@ def from_add_coordinator_dto_to_command(
         is_owner=dto.is_owner,
         added_by=dto.added_by,
     )
+
+
+def from_add_member_dto_to_cmd(
+    dto: dtos.AddMemberToProjectDTO,
+) -> entities.Project.CreateMembershipCommand:
+    return entities.Project.CreateMembershipCommand(
+        project_id=dto.project_id,
+        person_id=dto.person_id,
+        created_by=dto.created_by,
+    )
+
+
+def from_add_member_dto_to_vo(dto: dtos.AddMemberToProjectDTO) -> vo.ProjectMember:
+    return vo.ProjectMember(
+        person_id=vo.PersonId(dto.person_id),
+        project_id=vo.ProjectId(dto.project_id),
+        added_by=vo.UserId(dto.created_by),
+    )

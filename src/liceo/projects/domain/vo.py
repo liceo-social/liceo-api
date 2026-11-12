@@ -33,3 +33,10 @@ class ProjectCoordinator:
 @dataclass
 class PersonId(AggregateId):
     id: str
+
+
+@dataclass
+class ProjectMember:
+    person_id: PersonId
+    project_id: ProjectId
+    added_by: UserId

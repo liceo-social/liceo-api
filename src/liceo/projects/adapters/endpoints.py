@@ -40,7 +40,7 @@ def create(
 
 
 @router.post(
-    path="/{id}/memberships/{person_id}",
+    path="/{project_id}/memberships/{person_id}",
     summary="Adds a person membership to the project",
     dependencies=[has_permission(permissions.PROJECTS_ADD_MEMBERSHIP)],
     openapi_extra={**open_api_permissions([permissions.PROJECTS_ADD_MEMBERSHIP])},

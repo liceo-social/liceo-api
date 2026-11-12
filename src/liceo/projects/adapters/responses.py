@@ -1,7 +1,7 @@
 from pydantic import BaseModel
 from liceo.infra.domain.vo import Paged
-from ..domain.entities import Project, ProjectMembership
-from ..domain.vo import ProjectCoordinator
+from ..domain.entities import Project
+from ..domain.vo import ProjectCoordinator, ProjectMember
 
 
 class MinimalProjectResponse(BaseModel):
@@ -42,19 +42,15 @@ class ListProjectsResponse(BaseModel):
 
 
 class ProjectMembershipResponse(BaseModel):
-    id: str
-    version: int
-    person_id: str
-    project_id: str
+    person: str
+    project: str
 
     @staticmethod
-    def from_project_membership(membership: ProjectMembership | None):
+    def from_project_membership(membership: ProjectMember | None):
         if membership:
             return ProjectMembershipResponse(
-                id=membership.id.id,
-                version=membership._version,
-                person_id=membership.person.id,
-                project_id=membership.project.id,
+                person=membership.person_id.id,
+                project=membership.project_id.id,
             )
 
 

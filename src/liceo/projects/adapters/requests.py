@@ -33,7 +33,7 @@ class ListProjectsRequest(BaseModel):
 
 
 class AddMemberToProjectPath(BaseModel):
-    id: str
+    project_id: str
     person_id: str
 
 
@@ -43,7 +43,7 @@ class AddMemberToProjectRequest(BaseModel):
 
     def to_dto(self) -> dtos.AddMemberToProjectDTO:
         return dtos.AddMemberToProjectDTO(
-            project_id=self.details.id,
+            project_id=self.details.project_id,
             person_id=self.details.person_id,
             created_by=self.created_by.id,
         )

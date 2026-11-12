@@ -2,14 +2,14 @@ from datetime import datetime
 from shortuuid import uuid
 from typing import override
 from liceo.infra.domain.vo import Paged, Pagination
-from liceo.projects.domain.entities import Project, ProjectMembership
+from liceo.projects.domain.entities import Project
 from liceo.labs.db.sql import SQLRepository, sql
 from liceo.projects.domain.vo import (
     ProjectId,
-    ProjectMembershipId,
     ProjectCoordinator,
+    ProjectMember
 )
-from ..application.repository import ProjectRepository, ProjectMemberRepository
+from ..application.repository import ProjectRepository
 from ..adapters import mappers
 
 
@@ -109,23 +109,16 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
             },
         )
 
-
-class SQLProjectMemberRepository(ProjectMemberRepository, SQLRepository):
-    def generate_id(self) -> ProjectMembershipId:
-        return ProjectMembershipId(uuid())
-
     def save_project_membership(
-        self, membership: ProjectMembership
-    ) -> ProjectMembership:
+        self, membership: ProjectMember
+    ) -> ProjectMember:
         self._get_connection().execute(
             sql=self.resolve_sql(self.save_project_membership),
             params={
-                "id": membership.id,
-                "version": membership._version,
-                "project_id": membership.project.id,
-                "person_id": membership.person.id,
-                "created_by": membership.created_by,
-                "created_at": membership.created_at,
+                "project_id": membership.project_id.id,
+                "person_id": membership.person_id.id,
+                "created_by": membership.added_by.id,
+                "created_at": datetime.now(),
             },
         )
         return membership

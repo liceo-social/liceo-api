@@ -13,7 +13,7 @@ from liceo.projects.application.dtos import (
     IsCoordinatorInProjectsDTO,
     AddMemberToProjectsDTO,
 )
-from ..application.repository import ProjectRepository, ProjectMemberRepository
+from ..application.repository import ProjectRepository
 from ..application.service import ProjectService
 from ..domain import entities, vo
 from ..adapters import mappers
@@ -23,7 +23,6 @@ from ..adapters import mappers
 @managed_service
 class DatabaseAwareProjectService(ProjectService, AbstractService):
     projects: ProjectRepository
-    project_members: ProjectMemberRepository
     users: AbstractUsersService
     event_store: EventStoreService
 
@@ -75,31 +74,35 @@ class DatabaseAwareProjectService(ProjectService, AbstractService):
             name=dto.name, pagination=dto.pagination
         )
 
+    def find_all_coordinators_by_project_ids(
+        self, dto: FindAllCoordinatorsByProjectIdsDTO
+    ) -> Paged[vo.ProjectCoordinator]:
+        return self.projects.find_all_coordinators_by_project_ids(dto.projects)
+
+    def is_coordinator_in_projects(self, dto: IsCoordinatorInProjectsDTO) -> bool:
+        return self.projects.is_coordinator_in_projects(
+            dto.coordinator_id, dto.project_ids
+        )
+
     @transactional()
-    def add_new_member(
-        self, dto: AddMemberToProjectDTO
-    ) -> entities.ProjectMembership | None:
+    def add_new_member(self, dto: AddMemberToProjectDTO) -> vo.ProjectMember | None:
         project = self.projects.find_project_by_id(dto.project_id)
 
         if not project:
             return
 
-        project_membership = entities.ProjectMembership.create(
-            entities.ProjectMembership.CreateMembershipCommand(
-                id=self.project_members.generate_id(),
-                project_id=dto.project_id,
-                person_id=dto.person_id,
-                created_by=dto.created_by,
-            )
+        project = project.add_member(mappers.from_add_member_dto_to_cmd(dto))
+        project = self.projects.mark_updated(project)
+        self.event_store.append(project)
+
+        return self.projects.save_project_membership(
+            mappers.from_add_member_dto_to_vo(dto)
         )
-        self.project_members.save_project_membership(project_membership)
-        self.event_store.append(project_membership)
-        return project_membership
 
     @transactional()
     def add_new_member_to_projects(
         self, dto: AddMemberToProjectsDTO
-    ) -> list[entities.ProjectMembership]:
+    ) -> list[vo.ProjectMember]:
         return [
             self.add_new_member(
                 AddMemberToProjectDTO(
@@ -110,13 +113,3 @@ class DatabaseAwareProjectService(ProjectService, AbstractService):
             )
             for project_id in dto.project_ids
         ]
-
-    def find_all_coordinators_by_project_ids(
-        self, dto: FindAllCoordinatorsByProjectIdsDTO
-    ) -> Paged[vo.ProjectCoordinator]:
-        return self.projects.find_all_coordinators_by_project_ids(dto.projects)
-
-    def is_coordinator_in_projects(self, dto: IsCoordinatorInProjectsDTO) -> bool:
-        return self.projects.is_coordinator_in_projects(
-            dto.coordinator_id, dto.project_ids
-        )

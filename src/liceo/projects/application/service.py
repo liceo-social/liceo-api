@@ -14,18 +14,6 @@ class ProjectService(ABC):
         pass
 
     @abstractmethod
-    def add_new_member(
-        self, dto: dtos.AddMemberToProjectDTO
-    ) -> entities.ProjectMembership | None:
-        pass
-
-    @abstractmethod
-    def add_new_member_to_projects(
-        self, dto: dtos.AddMemberToProjectsDTO
-    ) -> list[entities.ProjectMembership]:
-        pass
-
-    @abstractmethod
     def add_coordinator(
         self, dto: dtos.AddCoordinatorToProjectDTO
     ) -> vo.ProjectCoordinator | None:
@@ -39,4 +27,16 @@ class ProjectService(ABC):
 
     @abstractmethod
     def is_coordinator_in_projects(self, dto: dtos.IsCoordinatorInProjectsDTO) -> bool:
+        pass
+
+    @abstractmethod
+    def add_new_member(
+        self, dto: dtos.AddMemberToProjectDTO
+    ) -> vo.ProjectMember | None:
+        pass
+
+    @abstractmethod
+    def add_new_member_to_projects(
+        self, dto: dtos.AddMemberToProjectsDTO
+    ) -> list[vo.ProjectMember]:
         pass
