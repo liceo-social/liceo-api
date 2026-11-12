@@ -17,7 +17,7 @@ class CreateProjectRequest(BaseModel):
         return dtos.CreateProjectDTO(
             name=self.details.name,
             description=self.details.description,
-            created_by=self.created_by.id
+            created_by=self.created_by.id,
         )
 
 
@@ -28,8 +28,7 @@ class ListProjectsRequest(BaseModel):
 
     def to_dto(self) -> dtos.FilterProjectsDTO:
         return dtos.FilterProjectsDTO(
-            name=self.name,
-            pagination=Pagination(max=self.max, page=self.page)
+            name=self.name, pagination=Pagination(max=self.max, page=self.page)
         )
 
 
@@ -46,12 +45,12 @@ class AddMemberToProjectRequest(BaseModel):
         return dtos.AddMemberToProjectDTO(
             project_id=self.details.id,
             person_id=self.details.person_id,
-            created_by=self.created_by.id
+            created_by=self.created_by.id,
         )
 
 
 class AddCoordinatorPayload(BaseModel):
-    id: str
+    project_id: str
     user_id: str
 
 
@@ -63,9 +62,9 @@ class AddCoordinatorRequest(BaseModel):
     def to_dto(self) -> dtos.AddCoordinatorToProjectDTO:
         return dtos.AddCoordinatorToProjectDTO(
             user_id=self.details.user_id,
-            project_id=self.details.id,
+            project_id=self.details.project_id,
             added_by=self.added_by.id,
-            is_owner=self.is_owner
+            is_owner=self.is_owner,
         )
 
 

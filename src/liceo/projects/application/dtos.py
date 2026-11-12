@@ -21,11 +21,13 @@ class AddMemberToProjectDTO:
     person_id: str
     created_by: str
 
+
 @dataclass
 class AddMemberToProjectsDTO:
     person_id: str
     project_ids: list[str]
     created_by: str
+
 
 @dataclass
 class AddCoordinatorToProjectDTO:

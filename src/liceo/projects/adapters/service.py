@@ -19,7 +19,7 @@ from ..application.repository import (
     ProjectCoordinatorRepository,
 )
 from ..application.service import ProjectService
-from ..domain import entities
+from ..domain import entities, vo
 from ..adapters import mappers
 
 
@@ -35,7 +35,10 @@ class DatabaseAwareProjectService(ProjectService, AbstractService):
     @transactional()
     def create_project(self, dto: CreateProjectDTO) -> entities.Project:
         # create entity
-        project = entities.Project.create(mappers.from_create_dto_to_create_command(dto))
+        command = mappers.from_create_dto_to_create_command(
+            self.projects.generate_id(), dto
+        )
+        project = entities.Project.create(command)
         # save entity
         saved_project = self.projects.save_project(project)
         # save owner coordinator
@@ -44,6 +47,33 @@ class DatabaseAwareProjectService(ProjectService, AbstractService):
         self.event_store.append(saved_project)
         # return entity
         return project
+
+    @transactional()
+    def add_coordinator(
+        self, dto: AddCoordinatorToProjectDTO
+    ) -> vo.ProjectCoordinator | None:
+        project = self.projects.find_project_by_id(dto.project_id)
+
+        if not project:
+            return
+
+        coordinator = self.users.get_user(GetUserDTO(dto.user_id))
+
+        if not coordinator:
+            return
+
+        # domain entity updated
+        project = project.add_coordinator(
+            mappers.from_add_coordinator_dto_to_command(dto)
+        )
+        # materialize update in aggregation table
+        project = self.projects.mark_updated(project)
+        # dump events
+        self.event_store.append(project)
+        # adding new coordinator in the database
+        return self.projects.save_project_coordinator(
+            mappers.from_add_coordinator_dto_to_vo(dto)
+        )
 
     def filter_projects(self, dto: FilterProjectsDTO) -> Paged[entities.Project]:
         return self.projects.filter_projects_by_name(
@@ -86,36 +116,9 @@ class DatabaseAwareProjectService(ProjectService, AbstractService):
             for project_id in dto.project_ids
         ]
 
-    @transactional()
-    def add_coordinator(
-        self, dto: AddCoordinatorToProjectDTO
-    ) -> entities.ProjectCoordinator | None:
-        project = self.projects.find_project_by_id(dto.project_id)
-
-        if not project:
-            return
-
-        coordinator = self.users.get_user(GetUserDTO(dto.user_id))
-
-        if not coordinator:
-            return
-
-        coordinator_to_add = entities.ProjectCoordinator.create(
-            entities.ProjectCoordinator.CreateProjectCoordinatorCommand(
-                id=self.project_coordinators.generate_id(),
-                user_id=dto.user_id,
-                project_id=dto.project_id,
-                is_owner=dto.is_owner,
-                added_by=dto.added_by,
-            )
-        )
-        self.project_coordinators.save_project_coordinator(coordinator_to_add)
-        self.event_store.append(coordinator_to_add)
-        return coordinator_to_add
-
     def find_all_coordinators_by_project_ids(
         self, dto: FindAllCoordinatorsByProjectIdsDTO
-    ) -> Paged[entities.ProjectCoordinator]:
+    ) -> Paged[vo.ProjectCoordinator]:
         return self.project_coordinators.find_all_coordinators_by_project_ids(
             dto.projects
         )

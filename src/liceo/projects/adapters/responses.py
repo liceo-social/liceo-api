@@ -1,6 +1,7 @@
 from pydantic import BaseModel
 from liceo.infra.domain.vo import Paged
-from ..domain.entities import Project, ProjectMembership, ProjectCoordinator
+from ..domain.entities import Project, ProjectMembership
+from ..domain.vo import ProjectCoordinator
 
 
 class MinimalProjectResponse(BaseModel):
@@ -25,7 +26,7 @@ class ProjectResponse(BaseModel):
             id=project.id.id,
             version=project._version,
             name=project.name,
-            description=project.description
+            description=project.description,
         )
 
 
@@ -36,8 +37,7 @@ class ListProjectsResponse(BaseModel):
     @staticmethod
     def from_paged(paged: Paged[Project]) -> "ListProjectsResponse":
         return ListProjectsResponse(
-            data=paged.map(ProjectResponse.from_project).data,
-            total=paged.total
+            data=paged.map(ProjectResponse.from_project).data, total=paged.total
         )
 
 
@@ -54,13 +54,11 @@ class ProjectMembershipResponse(BaseModel):
                 id=membership.id.id,
                 version=membership._version,
                 person_id=membership.person.id,
-                project_id=membership.project.id
+                project_id=membership.project.id,
             )
 
 
 class ProjectCoordinatorResponse(BaseModel):
-    id: str
-    version: int
     user: str
     project: str
     is_owner: bool
@@ -69,11 +67,9 @@ class ProjectCoordinatorResponse(BaseModel):
     def from_coordinator(coordinator: ProjectCoordinator | None):
         if coordinator:
             return ProjectCoordinatorResponse(
-                id=coordinator.id.id,
-                version=coordinator._version,
-                user=coordinator.user.id,
-                project=coordinator.project.id,
-                is_owner=coordinator.is_owner
+                user=coordinator.user_id.id,
+                project=coordinator.project_id.id,
+                is_owner=coordinator.is_owner,
             )
 
 
@@ -85,6 +81,5 @@ class ListProjectsCoordinatorsResponse(BaseModel):
     def from_paged(paged: Paged[ProjectCoordinator]):
         coordinators = map(ProjectCoordinatorResponse.from_coordinator, paged.data)
         return ListProjectsCoordinatorsResponse(
-            data=[c for c in coordinators if c],
-            total=paged.total
+            data=[c for c in coordinators if c], total=paged.total
         )

@@ -1,5 +1,6 @@
 from liceo.infra.domain.error import I18Error
 
+
 class ProjectCreateRequiredFieldError(I18Error):
     def __init__(self, field: str):
         return super().__init__(

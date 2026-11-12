@@ -234,8 +234,6 @@ CREATE TABLE IF NOT EXISTS liceo_projects (
 );
 
 CREATE TABLE IF NOT EXISTS liceo_projects_members (
-    id TEXT PRIMARY KEY,
-    version INTEGER NOT NULL,
     project_id TEXT NOT NULL,
     person_id TEXT NOT NULL,
     created_at TIMESTAMP NOT NULL,
@@ -250,8 +248,6 @@ CREATE TABLE IF NOT EXISTS liceo_projects_members (
 );
 
 CREATE TABLE IF NOT EXISTS liceo_projects_coordinators (
-    id TEXT PRIMARY KEY,
-    version INTEGER NOT NULL,
     project_id TEXT NOT NULL,
     user_id TEXT NOT NULL,
     is_owner BOOLEAN,

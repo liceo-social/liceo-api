@@ -1,7 +1,5 @@
 INSERT INTO liceo_projects_coordinators
 (
-    id,
-    version,
     project_id,
     user_id,
     is_owner,
@@ -10,11 +8,9 @@ INSERT INTO liceo_projects_coordinators
 )
 VALUES
 (
-    :id,
-    :version,
     :project_id,
     :user_id,
     :is_owner,
     :created_by,
     :created_at
-) RETURNING id;
+) RETURNING (project_id, user_id);

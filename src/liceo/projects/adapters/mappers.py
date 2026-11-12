@@ -16,7 +16,7 @@ def from_row_to_project(row: dict) -> entities.Project | None:
     return project
 
 
-def from_row_to_project_coordinator(row: dict) -> entities.ProjectCoordinator:
+def from_row_to_project_coordinator(row: dict) -> vo.ProjectCoordinator:
     coordinator = entities.ProjectCoordinator(vo.ProjectCoordinatorId(row["id"]))
     coordinator._version = row["version"]
     coordinator.project = vo.ProjectId(row["project_id"])
@@ -27,17 +27,41 @@ def from_row_to_project_coordinator(row: dict) -> entities.ProjectCoordinator:
     return coordinator
 
 
-def from_create_dto_to_create_command(dto: dtos.CreateProjectDTO):
+def from_create_dto_to_create_command(id: vo.ProjectId, dto: dtos.CreateProjectDTO):
     return entities.Project.CreateProjectCommand(
+        id=id,
         name=dto.name,
         description=dto.description,
         created_by=dto.created_by,
     )
 
+
 def from_coordinator_to_dto(vo: vo.ProjectCoordinator):
     return dtos.AddCoordinatorToProjectDTO(
         is_owner=vo.is_owner,
-        user_id=vo.id,
+        user_id=vo.user_id.id,
         project_id=vo.project_id,
         added_by=vo.created_by,
+    )
+
+
+def from_add_coordinator_dto_to_vo(
+    dto: dtos.AddCoordinatorToProjectDTO,
+) -> vo.ProjectCoordinator:
+    return vo.ProjectCoordinator(
+        user_id=vo.UserId(dto.user_id),
+        project_id=vo.ProjectId(dto.project_id),
+        created_by=vo.UserId(dto.added_by),
+        is_owner=dto.is_owner,
+    )
+
+
+def from_add_coordinator_dto_to_command(
+    dto: dtos.AddCoordinatorToProjectDTO,
+) -> entities.Project.AddProjectCoordinatorCommand:
+    return entities.Project.AddProjectCoordinatorCommand(
+        user_id=dto.user_id,
+        project_id=dto.project_id,
+        is_owner=dto.is_owner,
+        added_by=dto.added_by,
     )
