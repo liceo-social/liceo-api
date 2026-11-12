@@ -1,5 +1,7 @@
 from pydantic import BaseModel
+
 from liceo.infra.domain.vo import Paged
+
 from ..domain.entities import Project
 from ..domain.vo import ProjectCoordinator, ProjectMember
 

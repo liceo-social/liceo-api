@@ -1,6 +1,7 @@
 from liceo.infra.adapters.rest.endpoints import RestGroupSpec, open_api_permissions
 from liceo.security.common.adapters.di import has_permission
-from ..adapters import permissions, responses, di
+
+from ..adapters import di, permissions, responses
 
 specs = RestGroupSpec(
     name="PROJECTS",

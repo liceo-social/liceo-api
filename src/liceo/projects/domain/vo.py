@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+
 from liceo.labs.sherlock.domain.entities import AggregateId
 
 

@@ -1,7 +1,9 @@
 from dataclasses import dataclass
 from typing import override
+
 from liceo.infra.domain.entities import AuditableAggregate
 from liceo.labs.sherlock.domain.entities import AggregateEvent
+
 from ..domain import vo
 
 
@@ -69,11 +71,13 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
 
         def handle(self, aggregate: "Project"):
             aggregate.mark_updated_by(vo.UserId(self.created_by))
-            aggregate.members.append(vo.ProjectMember(
-                person_id = vo.PersonId(self.person_id),
-                project_id=vo.ProjectId(self.project_id),
-                added_by=vo.UserId(self.created_by)
-            ))
+            aggregate.members.append(
+                vo.ProjectMember(
+                    person_id=vo.PersonId(self.person_id),
+                    project_id=vo.ProjectId(self.project_id),
+                    added_by=vo.UserId(self.created_by),
+                )
+            )
 
     name: str
     description: str

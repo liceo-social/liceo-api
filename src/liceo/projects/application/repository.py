@@ -1,7 +1,8 @@
 from abc import ABC, abstractmethod
-from liceo.infra.domain.vo import Pagination, Paged
-from ..domain import vo
-from ..domain import entities
+
+from liceo.infra.domain.vo import Paged, Pagination
+
+from ..domain import entities, vo
 
 
 class ProjectRepository(ABC):
@@ -24,7 +25,7 @@ class ProjectRepository(ABC):
         pass
 
     @abstractmethod
-    def save_project_coordinator(
+    def add_coordinator_to_project(
         self, project_coordinator: vo.ProjectCoordinator
     ) -> vo.ProjectCoordinator | None:
         pass
@@ -46,7 +47,5 @@ class ProjectRepository(ABC):
         pass
 
     @abstractmethod
-    def save_project_membership(
-        self, membership: vo.ProjectMember
-    ) -> vo.ProjectMember:
+    def add_member_to_project(self, membership: vo.ProjectMember) -> vo.ProjectMember:
         pass

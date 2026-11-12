@@ -1,6 +1,7 @@
 from liceo.infra.domain.entities import AuditInfo
-from ..domain import vo, entities
+
 from ..application import dtos
+from ..domain import entities, vo
 
 
 def from_row_to_project(row: dict) -> entities.Project | None:

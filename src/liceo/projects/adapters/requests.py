@@ -1,7 +1,9 @@
 from pydantic import BaseModel, Field
-from ..application import dtos
+
 from liceo.infra.domain.vo import Pagination
 from liceo.security.common.adapters.requests import UserContextModel
+
+from ..application import dtos
 
 
 class CreateProjectDetails(BaseModel):

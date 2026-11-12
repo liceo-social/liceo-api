@@ -1,27 +1,19 @@
 from typing import Annotated
-from fastapi import Depends, Body, Query, Path
-from liceo.security.users.adapters.di import UsersServiceDependency
+
+from fastapi import Body, Depends, Path, Query
+
 from liceo.infra.adapters.di import (
     ConnectionFactoryDependency,
     ConnectionManagerDependency,
-    TransactionManagerDependency,
     EventStoreDependency,
+    TransactionManagerDependency,
 )
 from liceo.security.common.adapters.di import UserInfo
+from liceo.security.users.adapters.di import UsersServiceDependency
+
+from ..adapters import repository, requests, service
 from ..application.repository import ProjectRepository
 from ..application.service import ProjectService
-from .repository import SQLProjectRepository
-from .service import DatabaseAwareProjectService
-from .requests import (
-    CreateProjectRequest,
-    CreateProjectDetails,
-    ListProjectsRequest,
-    AddMemberToProjectRequest,
-    AddMemberToProjectPath,
-    AddCoordinatorRequest,
-    AddCoordinatorPayload,
-    FindAllCoordinatorsByProjectsRequest,
-)
 
 # ------ REPOSITORIES
 
@@ -29,7 +21,7 @@ from .requests import (
 def create_project_repository(
     factory: ConnectionFactoryDependency,
 ) -> ProjectRepository:
-    return SQLProjectRepository(factory=factory)
+    return repository.SQLProjectRepository(factory=factory)
 
 
 ProjectRepositoryDependency = Annotated[
@@ -46,7 +38,7 @@ def create_project_service(
     connection_manager_factory: ConnectionManagerDependency,
     event_store: EventStoreDependency,
 ) -> ProjectService:
-    return DatabaseAwareProjectService(
+    return service.DatabaseAwareProjectService(
         projects=projects,
         users=users,
         transaction_manager_factory=transaction_manager_factory,
@@ -61,46 +53,46 @@ ProjectServiceDependency = Annotated[ProjectService, Depends(create_project_serv
 
 
 def create_project_request(
-    user_info: UserInfo, details: CreateProjectDetails = Body()
-) -> CreateProjectRequest:
-    return CreateProjectRequest(created_by=user_info, details=details)
+    user_info: UserInfo, details: requests.CreateProjectDetails = Body()
+) -> requests.CreateProjectRequest:
+    return requests.CreateProjectRequest(created_by=user_info, details=details)
 
 
 CreateProjectRequestDependency = Annotated[
-    CreateProjectRequest, Depends(create_project_request)
+    requests.CreateProjectRequest, Depends(create_project_request)
 ]
 
 
-ListProjectsRequestDependency = Annotated[ListProjectsRequest, Query()]
+ListProjectsRequestDependency = Annotated[requests.ListProjectsRequest, Query()]
 
 
 def created_add_project_member_request(
-    user_info: UserInfo, details: AddMemberToProjectPath = Path()
+    user_info: UserInfo, details: requests.AddMemberToProjectPath = Path()
 ):
-    return AddMemberToProjectRequest(created_by=user_info, details=details)
+    return requests.AddMemberToProjectRequest(created_by=user_info, details=details)
 
 
 AddMemberToProjectRequestDependency = Annotated[
-    AddMemberToProjectRequest, Depends(created_add_project_member_request)
+    requests.AddMemberToProjectRequest, Depends(created_add_project_member_request)
 ]
 
 
 def create_add_cordinator_payload(project_id: str = Path(), user_id: str = Path()):
-    return AddCoordinatorPayload(project_id=project_id, user_id=user_id)
+    return requests.AddCoordinatorPayload(project_id=project_id, user_id=user_id)
 
 
 def create_add_coordinator_request(
     user_info: UserInfo,
-    payload: AddCoordinatorPayload = Depends(create_add_cordinator_payload),
+    payload: requests.AddCoordinatorPayload = Depends(create_add_cordinator_payload),
 ):
-    return AddCoordinatorRequest(added_by=user_info, details=payload, is_owner=False)
+    return requests.AddCoordinatorRequest(added_by=user_info, details=payload, is_owner=False)
 
 
 AddCoordinatorRequestDependency = Annotated[
-    AddCoordinatorRequest, Depends(create_add_coordinator_request)
+    requests.AddCoordinatorRequest, Depends(create_add_coordinator_request)
 ]
 
 
 FindAllCoordinatorsByProjectsRequestDependency = Annotated[
-    FindAllCoordinatorsByProjectsRequest, Body()
+    requests.FindAllCoordinatorsByProjectsRequest, Body()
 ]
