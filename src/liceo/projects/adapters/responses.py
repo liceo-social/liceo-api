@@ -43,17 +43,26 @@ class ListProjectsResponse(BaseModel):
         )
 
 
-class ProjectMembershipResponse(BaseModel):
+class ProjectMemberResponse(BaseModel):
     person: str
     project: str
 
+
+class ListProjectMembersResponse(BaseModel):
+    data: list[ProjectMemberResponse]
+    total: int
+
     @staticmethod
-    def from_project_membership(membership: ProjectMember | None):
-        if membership:
-            return ProjectMembershipResponse(
-                person=membership.person_id.id,
-                project=membership.project_id.id,
-            )
+    def from_list(members: list[ProjectMember]):
+        return ListProjectMembersResponse(
+            data=[
+                ProjectMemberResponse(
+                    person=member.person_id, project=member.project_id
+                )
+                for member in members
+            ],
+            total=len(members),
+        )
 
 
 class ProjectCoordinatorResponse(BaseModel):
@@ -81,3 +90,12 @@ class ListProjectsCoordinatorsResponse(BaseModel):
         return ListProjectsCoordinatorsResponse(
             data=[c for c in coordinators if c], total=paged.total
         )
+
+    @staticmethod
+    def from_list(coordinators: list[ProjectCoordinator]):
+        result = []
+        for coordinator in coordinators:
+            next = ProjectCoordinatorResponse.from_coordinator(coordinator)
+            if next:
+                result.append(next)
+        return ListProjectsCoordinatorsResponse(data=result, total=len(result))

@@ -38,7 +38,7 @@ def from_create_dto_to_create_command(id: vo.ProjectId, dto: dtos.CreateProjectD
 
 
 def from_coordinator_to_dto(vo: vo.ProjectCoordinator):
-    return dtos.AddCoordinatorToProjectDTO(
+    return dtos.AddMultipleCoordinatorsDTO(
         is_owner=vo.is_owner,
         user_id=vo.user_id.id,
         project_id=vo.project_id,
@@ -47,21 +47,24 @@ def from_coordinator_to_dto(vo: vo.ProjectCoordinator):
 
 
 def from_add_coordinator_dto_to_vo(
-    dto: dtos.AddCoordinatorToProjectDTO,
-) -> vo.ProjectCoordinator:
-    return vo.ProjectCoordinator(
-        user_id=vo.UserId(dto.user_id),
-        project_id=vo.ProjectId(dto.project_id),
-        created_by=vo.UserId(dto.added_by),
-        is_owner=dto.is_owner,
-    )
+    dto: dtos.AddMultipleCoordinatorsDTO,
+) -> list[vo.ProjectCoordinator]:
+    return [
+        vo.ProjectCoordinator(
+            user_id=vo.UserId(user_id),
+            project_id=vo.ProjectId(dto.project_id),
+            created_by=vo.UserId(dto.added_by),
+            is_owner=dto.is_owner,
+        )
+        for user_id in dto.user_ids
+    ]
 
 
-def from_add_coordinator_dto_to_command(
-    dto: dtos.AddCoordinatorToProjectDTO,
-) -> entities.Project.AddProjectCoordinatorCommand:
-    return entities.Project.AddProjectCoordinatorCommand(
-        user_id=dto.user_id,
+def from_add_coordinators_dto_to_command(
+    dto: dtos.AddMultipleCoordinatorsDTO,
+) -> entities.Project.AddMultipleCoordinatorsCommand:
+    return entities.Project.AddMultipleCoordinatorsCommand(
+        user_ids=dto.user_ids,
         project_id=dto.project_id,
         is_owner=dto.is_owner,
         added_by=dto.added_by,
@@ -69,18 +72,10 @@ def from_add_coordinator_dto_to_command(
 
 
 def from_add_member_dto_to_cmd(
-    dto: dtos.AddMemberToProjectDTO,
-) -> entities.Project.CreateMembershipCommand:
-    return entities.Project.CreateMembershipCommand(
+    dto: dtos.AddMultipleMembersDTO,
+) -> entities.Project.AddMultipleMembersCommand:
+    return entities.Project.AddMultipleMembersCommand(
         project_id=dto.project_id,
-        person_id=dto.person_id,
+        person_id=dto.people_ids,
         created_by=dto.created_by,
-    )
-
-
-def from_add_member_dto_to_vo(dto: dtos.AddMemberToProjectDTO) -> vo.ProjectMember:
-    return vo.ProjectMember(
-        person_id=vo.PersonId(dto.person_id),
-        project_id=vo.ProjectId(dto.project_id),
-        added_by=vo.UserId(dto.created_by),
     )

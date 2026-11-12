@@ -67,29 +67,32 @@ ListProjectsRequestDependency = Annotated[requests.ListProjectsRequest, Query()]
 
 
 def created_add_project_member_request(
-    user_info: UserInfo, details: requests.AddMemberToProjectPath = Path()
+    user_info: UserInfo,
+    project_id: str = Path(),
+    payload: requests.AddMembersToProjectBody = Body(),
 ):
-    return requests.AddMemberToProjectRequest(created_by=user_info, details=details)
+    return requests.AddMembersToProjectRequest(
+        created_by=user_info, project_id=project_id, payload=payload
+    )
 
 
-AddMemberToProjectRequestDependency = Annotated[
-    requests.AddMemberToProjectRequest, Depends(created_add_project_member_request)
+AddMembersToProjectRequestDependency = Annotated[
+    requests.AddMembersToProjectRequest, Depends(created_add_project_member_request)
 ]
-
-
-def create_add_cordinator_payload(project_id: str = Path(), user_id: str = Path()):
-    return requests.AddCoordinatorPayload(project_id=project_id, user_id=user_id)
 
 
 def create_add_coordinator_request(
     user_info: UserInfo,
-    payload: requests.AddCoordinatorPayload = Depends(create_add_cordinator_payload),
+    project_id: str = Path(),
+    payload: requests.AddCoordinatorPayload = Body(),
 ):
-    return requests.AddCoordinatorRequest(added_by=user_info, details=payload, is_owner=False)
+    return requests.AddCoordinatorsToProjectRequest(
+        project_id=project_id, payload=payload, added_by=user_info, is_owner=False
+    )
 
 
 AddCoordinatorRequestDependency = Annotated[
-    requests.AddCoordinatorRequest, Depends(create_add_coordinator_request)
+    requests.AddCoordinatorsToProjectRequest, Depends(create_add_coordinator_request)
 ]
 
 

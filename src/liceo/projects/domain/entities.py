@@ -31,53 +31,55 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
             aggregate.description = self.description
 
     @dataclass
-    class AddProjectCoordinatorCommand:
-        user_id: str
+    class AddMultipleCoordinatorsCommand:
+        user_ids: list[str]
         project_id: str
         is_owner: bool
         added_by: str
 
     @dataclass(kw_only=True)
     class ProjectCoordinatorAdded(AggregateEvent):
-        event_type: str = "COORDINATOR_ADDED"
-        user_id: str
+        event_type: str = "MULTIPLE_COORDINATORS_ADDED"
+        user_ids: list[str]
         project_id: str
         is_owner: bool
         added_by: str
 
         def handle(self, aggregate: "Project"):
             aggregate.mark_updated_by(vo.UserId(self.added_by))
-            aggregate.coordinators.append(
-                vo.ProjectCoordinator(
-                    project_id=aggregate.id,
-                    user_id=vo.UserId(self.user_id),
-                    created_by=vo.UserId(self.added_by),
-                    is_owner=self.is_owner,
+            for user_id in self.user_ids:
+                aggregate.coordinators.append(
+                    vo.ProjectCoordinator(
+                        project_id=aggregate.id,
+                        user_id=vo.UserId(user_id),
+                        created_by=vo.UserId(self.added_by),
+                        is_owner=self.is_owner,
+                    )
                 )
-            )
 
     @dataclass
-    class CreateMembershipCommand:
+    class AddMultipleMembersCommand:
         person_id: str
-        project_id: str
+        people_ids: list[str]
         created_by: str
 
     @dataclass(kw_only=True)
-    class MembershipCreated(AggregateEvent):
-        event_type: str = "MEMBERSHIP_ADDED"
-        person_id: str
+    class MultipleMembersAdded(AggregateEvent):
+        event_type: str = "MULTIPLE_MEMBERS_ADDED"
+        people_ids: list[str]
         project_id: str
         created_by: str
 
         def handle(self, aggregate: "Project"):
             aggregate.mark_updated_by(vo.UserId(self.created_by))
-            aggregate.members.append(
-                vo.ProjectMember(
-                    person_id=vo.PersonId(self.person_id),
-                    project_id=vo.ProjectId(self.project_id),
-                    added_by=vo.UserId(self.created_by),
+            for id in self.people_ids:
+                aggregate.members.append(
+                    vo.ProjectMember(
+                        person_id=vo.PersonId(id),
+                        project_id=vo.ProjectId(self.project_id),
+                        added_by=vo.UserId(self.created_by),
+                    )
                 )
-            )
 
     name: str
     description: str
@@ -97,8 +99,8 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
             )
         )
 
-        return project.add_coordinator(
-            Project.AddProjectCoordinatorCommand(
+        return project.add_coordinators(
+            Project.AddMultipleCoordinatorsCommand(
                 id=vo.ProjectCoordinatorId(id=cmd.created_by),
                 user_id=cmd.created_by,
                 project_id=project.id.id,
@@ -107,7 +109,7 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
             )
         )
 
-    def add_coordinator(self, cmd: AddProjectCoordinatorCommand):
+    def add_coordinators(self, cmd: AddMultipleCoordinatorsCommand):
         return self.append(
             Project.ProjectCoordinatorAdded(
                 user_id=cmd.user_id,
@@ -118,10 +120,10 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
             )
         )
 
-    def add_member(self, cmd: CreateMembershipCommand):
+    def add_members(self, cmd: AddMultipleMembersCommand):
         return self.append(
-            Project.MembershipCreated(
-                person_id=cmd.person_id,
+            Project.MultipleMembersAdded(
+                people_ids=cmd.people_ids,
                 project_id=cmd.project_id,
                 created_by=cmd.created_by,
                 event_by=vo.UserId(cmd.created_by),

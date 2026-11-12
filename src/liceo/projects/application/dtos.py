@@ -17,9 +17,9 @@ class FilterProjectsDTO:
 
 
 @dataclass
-class AddMemberToProjectDTO:
+class AddMultipleMembersDTO:
     project_id: str
-    person_id: str
+    people_ids: list[str]
     created_by: str
 
 
@@ -31,8 +31,8 @@ class AddMemberToProjectsDTO:
 
 
 @dataclass
-class AddCoordinatorToProjectDTO:
-    user_id: str
+class AddMultipleCoordinatorsDTO:
+    user_ids: list[str]
     project_id: str
     is_owner: bool
     added_by: str

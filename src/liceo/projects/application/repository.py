@@ -25,9 +25,9 @@ class ProjectRepository(ABC):
         pass
 
     @abstractmethod
-    def add_coordinator_to_project(
-        self, project_coordinator: vo.ProjectCoordinator
-    ) -> vo.ProjectCoordinator | None:
+    def add_coordinators_to_project(
+        self, coordinators: list[vo.ProjectCoordinator]
+    ) -> list[vo.ProjectCoordinator]:
         pass
 
     @abstractmethod
@@ -47,5 +47,7 @@ class ProjectRepository(ABC):
         pass
 
     @abstractmethod
-    def add_member_to_project(self, membership: vo.ProjectMember) -> vo.ProjectMember:
+    def add_members_to_project(
+        self, project_id: str, people_ids: list[str], added_by: str
+    ) -> list[vo.ProjectMember]:
         pass

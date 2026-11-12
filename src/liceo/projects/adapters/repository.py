@@ -54,20 +54,22 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
             data=[t for t in transformed if t],
         )
 
-    def add_coordinator_to_project(
-        self, project_coordinator: vo.ProjectCoordinator
-    ) -> vo.ProjectCoordinator | None:
-        self._get_connection().execute(
-            sql=self.resolve_sql(self.add_coordinator_to_project),
-            params={
-                "project_id": project_coordinator.project_id.id,
-                "user_id": project_coordinator.user_id.id,
-                "is_owner": project_coordinator.is_owner,
-                "created_by": project_coordinator.created_by.id,
-                "created_at": datetime.now(),
-            },
-        )
-        return project_coordinator
+    def add_coordinators_to_project(
+        self, coordinators: list[vo.ProjectCoordinator]
+    ) -> list[vo.ProjectCoordinator]:
+        # TODO: batch insert
+        for coordinator in coordinators:
+            self._get_connection().execute(
+                sql=self.resolve_sql(self.add_coordinators_to_project),
+                params={
+                    "project_id": coordinator.project_id.id,
+                    "user_id": coordinator.user_id.id,
+                    "is_owner": coordinator.is_owner,
+                    "created_by": coordinator.created_by.id,
+                    "created_at": datetime.now(),
+                },
+            )
+        return coordinators
 
     def mark_updated(self, project: entities.Project) -> entities.Project:
         self._get_connection().execute(
@@ -107,14 +109,26 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
             },
         )
 
-    def add_member_to_project(self, membership: vo.ProjectMember) -> vo.ProjectMember:
-        self._get_connection().execute(
-            sql=self.resolve_sql(self.add_member_to_project),
-            params={
-                "project_id": membership.project_id.id,
-                "person_id": membership.person_id.id,
-                "created_by": membership.added_by.id,
-                "created_at": datetime.now(),
-            },
-        )
-        return membership
+    def add_members_to_project(
+        self, project_id: str, people_ids: list[str], added_by: str
+    ) -> list[vo.ProjectMember]:
+        result = []
+        # TODO: batch insert
+        for person_id in people_ids:
+            self._get_connection().execute(
+                sql=self.resolve_sql(self.add_member_to_project),
+                params={
+                    "project_id": project_id,
+                    "person_id": person_id,
+                    "created_by": added_by,
+                    "created_at": datetime.now(),
+                },
+            )
+            result.append(
+                vo.ProjectMember(
+                    project_id=project_id,
+                    person_id=vo.PersonId(person_id),
+                    added_by=vo.UserId(added_by),
+                )
+            )
+        return result

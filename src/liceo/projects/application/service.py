@@ -16,9 +16,9 @@ class ProjectService(ABC):
         pass
 
     @abstractmethod
-    def add_coordinator(
-        self, dto: dtos.AddCoordinatorToProjectDTO
-    ) -> vo.ProjectCoordinator | None:
+    def add_multiple_coordinators(
+        self, dto: dtos.AddMultipleCoordinatorsDTO
+    ) -> list[vo.ProjectCoordinator]:
         pass
 
     @abstractmethod
@@ -32,9 +32,9 @@ class ProjectService(ABC):
         pass
 
     @abstractmethod
-    def add_new_member(
-        self, dto: dtos.AddMemberToProjectDTO
-    ) -> vo.ProjectMember | None:
+    def add_multiple_members(
+        self, dto: dtos.AddMultipleMembersDTO
+    ) -> list[vo.ProjectMember]:
         pass
 
     @abstractmethod

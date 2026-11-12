@@ -34,37 +34,36 @@ class ListProjectsRequest(BaseModel):
         )
 
 
-class AddMemberToProjectPath(BaseModel):
-    project_id: str
-    person_id: str
+class AddMembersToProjectBody(BaseModel):
+    people_ids: list[str]
 
 
-class AddMemberToProjectRequest(BaseModel):
+class AddMembersToProjectRequest(BaseModel):
     created_by: UserContextModel
-    details: AddMemberToProjectPath
+    project_id: str
+    payload: AddMembersToProjectBody
 
-    def to_dto(self) -> dtos.AddMemberToProjectDTO:
-        return dtos.AddMemberToProjectDTO(
-            project_id=self.details.project_id,
-            person_id=self.details.person_id,
+    def to_dto(self) -> dtos.AddMultipleMembersDTO:
+        return dtos.AddMultipleMembersDTO(
+            project_id=self.payload.project_id,
+            people_ids=self.payload.people_ids,
             created_by=self.created_by.id,
         )
 
 
 class AddCoordinatorPayload(BaseModel):
-    project_id: str
-    user_id: str
+    user_ids: list[str]
 
 
-class AddCoordinatorRequest(BaseModel):
+class AddCoordinatorsToProjectRequest(BaseModel):
     added_by: UserContextModel
     is_owner: bool = Field(default=False)
-    details: AddCoordinatorPayload
+    payload: AddCoordinatorPayload
 
-    def to_dto(self) -> dtos.AddCoordinatorToProjectDTO:
-        return dtos.AddCoordinatorToProjectDTO(
-            user_id=self.details.user_id,
-            project_id=self.details.project_id,
+    def to_dto(self) -> dtos.AddMultipleCoordinatorsDTO:
+        return dtos.AddMultipleCoordinatorsDTO(
+            user_id=self.payload.user_ids,
+            project_id=self.project_id,
             added_by=self.added_by.id,
             is_owner=self.is_owner,
         )
