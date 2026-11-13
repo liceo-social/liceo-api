@@ -1,7 +1,10 @@
 from dataclasses import dataclass
-from ..domain import entities, vo
-from ..application import dtos
+
 from liceo.infra.domain.vo import Paged
+
+from ..application import dtos
+from ..domain import entities, vo
+
 
 @dataclass
 class PersonDetailsResponse:
@@ -40,22 +43,20 @@ class CreatePersonResponse:
             id=person.id.id,
             version=person._version,
             details=PersonDetailsResponse(
-                name=person.basic_details.name,
-                surname=person.basic_details.surname
+                name=person.basic_details.name, surname=person.basic_details.surname
             ),
             emergency_contact=EmergencyContactResponse(
                 type=person.emergency_contact.type.value,
                 value=person.emergency_contact.value,
                 relationship=person.emergency_contact.relationship.value,
-                notes=person.emergency_contact.notes
+                notes=person.emergency_contact.notes,
             ),
-            main_id=None
+            main_id=None,
         )
 
         if person.main_id:
             response.main_id = MainIdentificationResponse(
-                type=person.main_id.type,
-                value=person.main_id.value
+                type=person.main_id.type, value=person.main_id.value
             )
 
         return response
@@ -79,3 +80,15 @@ class ChangePersonResponse:
     @staticmethod
     def from_person(person: entities.Person) -> "ChangePersonResponse":
         return ChangePersonResponse(person_id=person.id.id, photo_id=person.photo.id)
+
+
+@dataclass
+class UpdateBasicDetailsResponse:
+    id: str
+
+    @staticmethod
+    def from_entity(
+        person: entities.Person | None,
+    ) -> "UpdateBasicDetailsResponse | None":
+        if person:
+            return UpdateBasicDetailsResponse(id=person.id.id)

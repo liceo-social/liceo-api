@@ -1,7 +1,7 @@
 from liceo.infra.adapters.rest.endpoints import RestGroupSpec, open_api_permissions
 from liceo.security.common.adapters.di import has_permission
-from ...people.adapters import permissions, responses
-from ...people.adapters import di
+
+from ...people.adapters import di, permissions, responses
 
 specs = RestGroupSpec(
     name="PEOPLE",
@@ -17,37 +17,51 @@ router = specs.create_router()
     path="/",
     summary="Adds a new person",
     dependencies=[has_permission(permissions.PEOPLE_CREATE)],
-    openapi_extra={**open_api_permissions([permissions.PEOPLE_CREATE])}
+    openapi_extra={**open_api_permissions([permissions.PEOPLE_CREATE])},
 )
 def create(
-    request: di.CreatePersonRequestDependency,
-    service: di.PersonServiceDependency
+    request: di.CreatePersonRequestDependency, service: di.PersonServiceDependency
 ) -> responses.CreatePersonResponse | None:
     responses.CreatePersonResponse.from_person(service.save_person(request.to_dto()))
 
 
 @router.put(
     path="/{id}/photo",
-    summary="Changes person profile's photo",
+    summary="Updates person profile's photo",
     dependencies=[has_permission(permissions.PEOPLE_CREATE)],
-    openapi_extra={**open_api_permissions([permissions.PEOPLE_CREATE])}
+    openapi_extra={**open_api_permissions([permissions.PEOPLE_CREATE])},
 )
-def change_photo(
-    request: di.ChangePersonPhotoRequestDependency,
-    service: di.PersonServiceDependency
+def update_photo(
+    request: di.ChangePersonPhotoRequestDependency, service: di.PersonServiceDependency
 ):
-    return responses.ChangePersonResponse.from_person(service.change_person_photo(request.to_dto()))
+    return responses.ChangePersonResponse.from_person(
+        service.change_person_photo(request.to_dto())
+    )
+
+
+@router.put(
+    path="/{id}/basic",
+    summary="Updates person basic details",
+    dependencies=[has_permission(permissions.PEOPLE_UPDATE_BASIC_DETAILS)],
+    openapi_extra={**open_api_permissions([permissions.PEOPLE_UPDATE_BASIC_DETAILS])},
+)
+def update_basic_details(
+    request: di.UpdateBasicDetailsRequestDependency, service: di.PersonServiceDependency
+) -> responses.UpdateBasicDetailsResponse | None:
+    return responses.UpdateBasicDetailsResponse.from_entity(
+        service.update_basic_details(request.to_dto())
+    )
 
 
 @router.get(
     path="/",
     summary="Allows to list and filters people",
     dependencies=[has_permission(permissions.PEOPLE_LIST)],
-    openapi_extra={**open_api_permissions([permissions.PEOPLE_LIST])}
+    openapi_extra={**open_api_permissions([permissions.PEOPLE_LIST])},
 )
 def list_people(
-    request: di.FilteringPeopleRequestDependency,
-    service: di.PersonServiceDependency
+    request: di.FilteringPeopleRequestDependency, service: di.PersonServiceDependency
 ) -> responses.ListPeopleResponse:
-    return responses.ListPeopleResponse.from_dto(dto=service.filter_people(request.toDTO()))
-
+    return responses.ListPeopleResponse.from_dto(
+        dto=service.filter_people(request.toDTO())
+    )

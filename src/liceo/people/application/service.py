@@ -15,3 +15,7 @@ class PersonService(ABC):
     @abstractmethod
     def change_person_photo(self, dto: dtos.ChangePersonPhotoDTO) -> entities.Person:
         pass
+
+    @abstractmethod
+    def update_basic_details(self, dto: dtos.UpdateBasicDetailsDTO) -> entities.Person | None:
+        pass

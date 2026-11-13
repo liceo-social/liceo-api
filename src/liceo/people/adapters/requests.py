@@ -1,12 +1,15 @@
 from datetime import datetime
+from typing import Optional
+
+import filetype
 from fastapi import UploadFile
 from pydantic import BaseModel, Field
-from typing import Optional
-from liceo.security.common.adapters.requests import UserContextModel
+
 from liceo.infra.domain.vo import Pagination
+from liceo.security.common.adapters.requests import UserContextModel
+
 from ..application import dtos
 from ..domain import vo
-import filetype
 
 
 class EmergencyContactRequest(BaseModel):
@@ -40,7 +43,7 @@ class CreatePersonRequest(BaseModel):
     user: UserContextModel
     details: CreatePersonDetails
 
-    def to_dto(self) -> dtos.CreatePersonDTO:        
+    def to_dto(self) -> dtos.CreatePersonDTO:
         return dtos.CreatePersonDTO(
             name=self.details.name,
             surname=self.details.surname,
@@ -48,28 +51,38 @@ class CreatePersonRequest(BaseModel):
             birthdate=self.details.birthdate,
             sex=self.details.sex.value,
             genre=self.details.genre.value,
-            official_id_type=self.details.official_id.type.value if self.details.official_id else None,
-            official_id_value=self.details.official_id.value if self.details.official_id else None,
-            official_id_expiration_date=self.details.official_id.expiration_date if self.details.official_id else None,
+            official_id_type=(
+                self.details.official_id.type.value
+                if self.details.official_id
+                else None
+            ),
+            official_id_value=(
+                self.details.official_id.value if self.details.official_id else None
+            ),
+            official_id_expiration_date=(
+                self.details.official_id.expiration_date
+                if self.details.official_id
+                else None
+            ),
             emergency_contact_type=self.details.emergency_contact.type.value,
             emergency_contact_value=self.details.emergency_contact.value,
             emergency_contact_relationship=self.details.emergency_contact.relationship.value,
             emergency_contact_notes=self.details.emergency_contact.notes,
             projects=self.details.projects,
             responsible=self.details.responsible,
-            created_by=self.user.id
+            created_by=self.user.id,
         )
 
 
 class ChangePersonPhotoRequest(BaseModel):
     # def _create_photo(self, file: UploadFile | None):
     #     if (file):
-    #         content = self.file.read()            
+    #         content = self.file.read()
     #         file_type = filetype.guess(content)
     #         return dtos.PhotoDTO(filename=self.file.filename,filetype=file_type, content=content)
     #     return None
-    
-    id: str    
+
+    id: str
     filename: str
     filetype: str
     content: bytes
@@ -81,7 +94,7 @@ class ChangePersonPhotoRequest(BaseModel):
             filename=self.filename,
             filetype=self.filetype,
             content=self.content,
-            changed_by=self.changed_by.id
+            changed_by=self.changed_by.id,
         )
 
 
@@ -94,7 +107,33 @@ class FilteringPeopleRequest(BaseModel):
         return Pagination(self.max, self.page)
 
     def toDTO(self):
-        return dtos.FilterPeopleDTO(
-            name=self.name,
-            pagination=self.to_pagination()
+        return dtos.FilterPeopleDTO(name=self.name, pagination=self.to_pagination())
+
+
+class UpdatePersonDetails(BaseModel):
+    name: str = Field(max_length=100)
+    surname: str = Field(max_length=200)
+    alias: str | None = Field(max_length=100)
+    birthdate: datetime
+    sex: vo.Sex
+    genre: vo.Genre
+    responsible: str
+
+
+class UpdateBasicDetailsRequest(BaseModel):
+    user: UserContextModel
+    person_id: str
+    details: UpdatePersonDetails
+
+    def to_dto(self):
+        return dtos.UpdateBasicDetailsDTO(
+            person_id=self.person_id,
+            name=self.details.name,
+            surname=self.details.surname,
+            alias=self.details.alias,
+            birthdate=self.details.birthdate,
+            sex=self.details.sex.value,
+            genre=self.details.genre.value,
+            responsible=self.details.responsible,
+            updated_by=self.user.id,
         )

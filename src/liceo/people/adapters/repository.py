@@ -1,18 +1,19 @@
 from datetime import datetime
-from shortuuid import uuid
-from liceo.labs.db.sql import SQLRepository
-from liceo.infra.domain.vo import Paged
 
-from ..application import dtos
-from ..application import repository
+from shortuuid import uuid
+
+from liceo.infra.domain.vo import Paged
+from liceo.labs.db.sql import SQLRepository
+
+from ..application import dtos, repository
 from ..domain import entities, vo
 from . import mappers
+
 
 class SQLPersonRepository(repository.PersonRepository, SQLRepository):
     def load(self, id: vo.PersonId) -> entities.Person | None:
         row = self._get_connection().one(
-            sql=self.resolve_sql(self.load),
-            params={"id": id.id}
+            sql=self.resolve_sql(self.load), params={"id": id.id}
         )
 
         return mappers.Load.from_row_to_person(row)
@@ -39,7 +40,7 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
                 "responsible_id": person.responsible.id,
                 "created_at": person.created_at,
                 "created_by": person.created_by.id,
-            }
+            },
         )
         return person
 
@@ -47,19 +48,16 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
         sql = self.resolve_sql(self.filter_people)
         params: dict = {
             "offset": filter.pagination.get_offset(),
-            "max": filter.pagination.max
+            "max": filter.pagination.max,
         }
 
-        if (filter.name is not None):
+        if filter.name is not None:
             params.update({"name": f"%{filter.name}%"})
 
         sql = self.sql_optimize(sql, params, {"created_at": False})
-        result = self._get_connection().all(
-            sql,
-            params=params
-        )
+        result = self._get_connection().all(sql, params=params)
 
-        data = list(map(mappers.Filter.map_to_person_dto, result))        
+        data = list(map(mappers.Filter.map_to_person_dto, result))
         total_count = result[0]["total_count"] if len(result) > 0 else 0
 
         return Paged(total=total_count, data=data)
@@ -76,21 +74,23 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
             "created_at": dto.created_at,
             "created_by": dto.created_by,
             "last_updated_by": dto.last_updated_by,
-            "last_updated_at": dto.last_updated_at
+            "last_updated_at": dto.last_updated_at,
         }
         self._get_connection().execute(sql, params)
         return vo.PersonFile(
-            id=id.id, 
+            id=id.id,
             filename=dto.filename,
-            path=dto.path, 
-            person_id=vo.PersonId(dto.person_id), 
-            created_by=vo.UserId(dto.created_by)
+            path=dto.path,
+            person_id=vo.PersonId(dto.person_id),
+            created_by=vo.UserId(dto.created_by),
         )
 
     def generate_identification_id(self) -> vo.PersonIdentificationId:
         return vo.PersonIdentificationId(id=uuid())
 
-    def save_person_identification(self, identification: dtos.CreatePersonIdentificationDTO) -> vo.PersonIdentificationId | None:
+    def save_person_identification(
+        self, identification: dtos.CreatePersonIdentificationDTO
+    ) -> vo.PersonIdentificationId | None:
         sql = self.resolve_sql(self.save_person_identification)
         id = self.generate_identification_id()
         self._get_connection().execute(
@@ -101,15 +101,17 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
                 "value": identification.value,
                 "person_id": identification.person_id,
                 "created_at": identification.created_at,
-                "created_by": identification.created_by
-            }
+                "created_by": identification.created_by,
+            },
         )
         return id
 
     def generate_contact_id(self) -> vo.PersonContactId:
         return vo.PersonContactId(id=uuid())
 
-    def save_person_contact(self, contact: dtos.CreatePersonContactDTO) -> vo.PersonContactId | None:
+    def save_person_contact(
+        self, contact: dtos.CreatePersonContactDTO
+    ) -> vo.PersonContactId | None:
         sql = self.resolve_sql(self.save_person_contact)
         id = self.generate_contact_id()
         self._get_connection().execute(
@@ -124,18 +126,13 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
                 "is_emergency": contact.is_emergency,
                 "created_at": datetime.now(),
                 "created_by": contact.created_by,
-            }
+            },
         )
         return id
-
 
     def update_person_photo(self, person_id: str, photo_id: str) -> vo.PersonId:
         self._get_connection().execute(
             sql=self.resolve_sql(self.update_person_photo),
-            params={
-                "person_id": person_id,
-                "photo_id": photo_id
-            }
+            params={"person_id": person_id, "photo_id": photo_id},
         )
         return vo.PersonId(id=person_id)
-

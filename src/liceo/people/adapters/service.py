@@ -1,17 +1,26 @@
 from dataclasses import dataclass
+
+from liceo.infra.domain.vo import Paged
 from liceo.labs.db.core import AbstractService, managed_service, transactional
 from liceo.labs.sherlock.application.service import EventStoreService
-from liceo.projects.application.service import ProjectService
 from liceo.projects.application.dtos import IsCoordinatorInProjectsDTO
-from liceo.infra.domain.vo import Paged
+from liceo.projects.application.service import ProjectService
 from liceo.storage.application.storage import Storage
-from ..application.service import PersonService
-from ..application.repository import PersonRepository
-from ..application.dtos import PersonDTO, CreatePersonDTO, FilterPeopleDTO, AddPersonFileDTO, ChangePersonPhotoDTO
-from ..domain.entities import Person
-from ..domain.vo import PersonId
-from ..domain.errors import PersonNotFound
+
 from ..adapters import mappers
+from ..application.dtos import (
+    AddPersonFileDTO,
+    ChangePersonPhotoDTO,
+    CreatePersonDTO,
+    FilterPeopleDTO,
+    PersonDTO,
+    UpdateBasicDetailsDTO,
+)
+from ..application.repository import PersonRepository
+from ..application.service import PersonService
+from ..domain.entities import Person
+from ..domain.errors import PersonNotFound
+from ..domain.vo import PersonId
 
 
 @dataclass
@@ -36,11 +45,17 @@ class DatabasePersonService(PersonService, AbstractService):
         # save basic details to db
         saved = self.repository.save_person(Person.create(self.get_create_command(dto)))
         # save emergency contact
-        self.repository.save_person_contact(mappers.Create.create_person_contact_dto(saved.id.id, dto))
+        self.repository.save_person_contact(
+            mappers.Create.create_person_contact_dto(saved.id.id, dto)
+        )
         # save person emergency contact
-        self.repository.save_person_identification(mappers.Create.create_person_identification_dto(saved))
+        self.repository.save_person_identification(
+            mappers.Create.create_person_identification_dto(saved)
+        )
         # add person to projects
-        self.projects.add_new_member_to_projects(mappers.Create.add_member_to_projects_dto(saved, dto.projects))
+        self.projects.add_new_member_to_projects(
+            mappers.Create.add_member_to_projects_dto(saved, dto.projects)
+        )
         # track events
         self.event_store.append(saved)
         return saved
@@ -48,24 +63,42 @@ class DatabasePersonService(PersonService, AbstractService):
     def filter_people(self, dto: FilterPeopleDTO) -> Paged[PersonDTO]:
         return self.repository.filter_people(dto)
 
-    def get_person_file_dto(self, person: Person, photo: ChangePersonPhotoDTO) -> AddPersonFileDTO:
+    def get_person_file_dto(
+        self, person: Person, photo: ChangePersonPhotoDTO
+    ) -> AddPersonFileDTO:
         path = f"person/{person.id.id}/images/{photo.filename}"
         self.storage.write(path, photo.content)
-        return mappers.Create.from_person_to_image_dto(photo=photo, path=path, person=person)
+        return mappers.Create.from_person_to_image_dto(
+            photo=photo, path=path, person=person
+        )
 
     @transactional()
     def change_person_photo(self, dto: ChangePersonPhotoDTO) -> Person:
         # loading person we want to change the photo
         person = self.repository.load(PersonId(dto.person_id))
         # nothing to do if there is no person
-        if (not person):
+        if not person:
             raise PersonNotFound()
         # save foreign table (storage)
-        photo_file = self.repository.add_person_file(self.get_person_file_dto(person, dto))
+        photo_file = self.repository.add_person_file(
+            self.get_person_file_dto(person, dto)
+        )
         # update domain table (person)
-        self.repository.update_person_photo(person_id=person.id.id, photo_id=photo_file.id)
+        self.repository.update_person_photo(
+            person_id=person.id.id, photo_id=photo_file.id
+        )
         # update domain entity (person aggregate)
-        person = person.change_photo(mappers.Edit.photo_file_to_change_photo_cmd(photo_file))
+        person = person.change_photo(
+            mappers.Edit.photo_file_to_change_photo_cmd(photo_file)
+        )
         # return entity domain updated
         self.event_store.append(person)
+        return person
+
+    def update_basic_details(self, dto: UpdateBasicDetailsDTO) -> Person | None:
+        person = self.repository.load(dto.person_id)
+
+        if not person:
+            return
+
         return person
