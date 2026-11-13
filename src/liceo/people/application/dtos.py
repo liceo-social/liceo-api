@@ -1,6 +1,8 @@
-from datetime import datetime
 from dataclasses import dataclass, field
+from datetime import datetime
+
 from liceo.infra.domain.vo import Pagination
+
 
 @dataclass
 class PhotoDTO:

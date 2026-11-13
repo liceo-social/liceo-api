@@ -1,6 +1,7 @@
-from enum import Enum
 from dataclasses import dataclass
 from datetime import datetime
+from enum import Enum
+
 from liceo.labs.sherlock.domain.entities import AggregateId
 
 
@@ -122,8 +123,9 @@ class UserId(AggregateId):
 class PersonId(AggregateId):
     id: str
 
-from enum import Enum
 from dataclasses import dataclass
+from enum import Enum
+
 from liceo.labs.sherlock.domain.entities import AggregateId
 
 

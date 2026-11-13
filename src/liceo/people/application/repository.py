@@ -1,7 +1,9 @@
 from abc import ABC, abstractmethod
+
 from liceo.infra.domain.vo import Paged
-from ..domain import entities, vo
+
 from ..application import dtos
+from ..domain import entities, vo
 
 
 class PersonRepository(ABC):
@@ -48,4 +50,8 @@ class PersonRepository(ABC):
 
     @abstractmethod
     def update_person_photo(self, person_id: str, photo_id: str) -> vo.PersonId:
+        pass
+
+    @abstractmethod
+    def update_person_basic_details(self, person: entities.Person) -> entities.Person:
         pass

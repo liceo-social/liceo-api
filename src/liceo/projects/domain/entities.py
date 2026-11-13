@@ -101,8 +101,7 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
 
         return project.add_coordinators(
             Project.AddMultipleCoordinatorsCommand(
-                id=vo.ProjectCoordinatorId(id=cmd.created_by),
-                user_id=cmd.created_by,
+                user_ids=[cmd.created_by],
                 project_id=project.id.id,
                 added_by=cmd.created_by,
                 is_owner=True,
@@ -112,7 +111,7 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
     def add_coordinators(self, cmd: AddMultipleCoordinatorsCommand):
         return self.append(
             Project.ProjectCoordinatorAdded(
-                user_id=cmd.user_id,
+                user_ids=cmd.user_ids,
                 project_id=cmd.project_id,
                 is_owner=cmd.is_owner,
                 added_by=cmd.added_by,

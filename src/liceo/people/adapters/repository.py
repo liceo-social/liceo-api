@@ -136,3 +136,23 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
             params={"person_id": person_id, "photo_id": photo_id},
         )
         return vo.PersonId(id=person_id)
+
+    def update_person_basic_details(self, person: entities.Person) -> entities.Person:
+        sql = self.resolve_sql(self.update_person_basic_details)
+        self._get_connection().execute(
+            sql=sql,
+            params={
+                "id": person.id.id,
+                "version": person._version,
+                "name": person.basic_details.name,
+                "surname": person.basic_details.surname,
+                "alias": person.basic_details.alias,
+                "birthdate": person.basic_details.birthdate,
+                "sex": person.basic_details.sex,
+                "genre": person.basic_details.genre,
+                "responsible_id": person.responsible.id,
+                "last_updated_at": person.last_updated_at,
+                "last_updated_by": person.last_updated_by.id,
+            },
+        )
+        return person

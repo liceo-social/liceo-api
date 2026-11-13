@@ -162,6 +162,21 @@ class Edit:
             photo=vo.PhotoId(id=photo_file.id), changed_by=photo_file.created_by
         )
 
+    @staticmethod
+    def from_update_dto_to_cmd(
+        dto: dtos.UpdateBasicDetailsDTO,
+    ) -> entities.Person.UpdateBasicDetailsCommand:
+        return entities.Person.UpdateBasicDetailsCommand(
+            name=dto.name,
+            surname=dto.surname,
+            alias=dto.alias,
+            birthdate=dto.birthdate,
+            sex=vo.Sex(dto.sex),
+            genre=vo.Genre(dto.genre),
+            responsible=vo.UserId(dto.responsible),
+            updated_by=vo.UserId(dto.updated_by),
+        )
+
 
 class Filter:
     @staticmethod

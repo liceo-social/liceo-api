@@ -1,7 +1,10 @@
 from abc import ABC, abstractmethod
+
 from liceo.infra.domain.vo import Paged
+
 from ..application import dtos
 from ..domain import entities, vo
+
 
 class PersonService(ABC):
     @abstractmethod

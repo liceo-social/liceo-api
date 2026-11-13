@@ -85,10 +85,18 @@ class ChangePersonResponse:
 @dataclass
 class UpdateBasicDetailsResponse:
     id: str
+    version: int
+    details: PersonDetailsResponse
 
     @staticmethod
     def from_entity(
         person: entities.Person | None,
     ) -> "UpdateBasicDetailsResponse | None":
         if person:
-            return UpdateBasicDetailsResponse(id=person.id.id)
+            return UpdateBasicDetailsResponse(
+                id=person.id.id,
+                version=person._version,
+                details=PersonDetailsResponse(
+                    name=person.basic_details.name, surname=person.basic_details.surname
+                ),
+            )

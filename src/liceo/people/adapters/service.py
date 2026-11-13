@@ -95,10 +95,14 @@ class DatabasePersonService(PersonService, AbstractService):
         self.event_store.append(person)
         return person
 
+    @transactional()
     def update_basic_details(self, dto: UpdateBasicDetailsDTO) -> Person | None:
-        person = self.repository.load(dto.person_id)
+        person = self.repository.load(PersonId(dto.person_id))
 
         if not person:
             return
 
+        person.update_basic_details(mappers.Edit.from_update_dto_to_cmd(dto))
+        self.repository.update_person_basic_details(person)
+        self.event_store.append(person)
         return person
