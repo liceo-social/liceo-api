@@ -188,6 +188,7 @@ class Filter:
             active=row.get("active", True),  # TODO
             age=row["age"],
             created_at=row["created_at"],
+            created_by=row["created_by"],
             responsible=dtos.UserDTO(
                 id=row["responsible_id"], full_name=row["responsible_name"]
             ),

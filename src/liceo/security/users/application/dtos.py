@@ -34,6 +34,7 @@ class UserDTO:
     photo: str | None
     roles: list[str]
     created_by: str
+    created_at: datetime
     password_expired: bool
     account_active: bool
     account_blocked: bool

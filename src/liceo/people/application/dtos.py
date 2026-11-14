@@ -56,6 +56,7 @@ class PersonDTO:
     active: bool
     age: int
     created_at: datetime
+    created_by: str
     responsible: UserDTO
 
 @dataclass

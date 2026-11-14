@@ -19,6 +19,7 @@ SELECT
     lu.account_blocked,
     lu.account_expired,    
     lu.created_at,
+    lu.created_by,
     lui.storage_id AS photo
 FROM liceo_users lu
 LEFT JOIN liceo_roles_users lru
@@ -37,6 +38,7 @@ GROUP BY
     lu.password_expired,
     lu.account_active,
     lu.created_at,
+    lu.created_by,
     lui.storage_id
 ) AS x 
 ORDER BY x.created_at DESC

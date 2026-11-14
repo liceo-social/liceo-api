@@ -17,7 +17,8 @@ SELECT
     lp.genre,
     lp.responsible_id,
     lu.name || ' ' || lu.surname AS responsible_name,
-    lp.created_at
+    lp.created_at,
+    lp.created_by
 FROM liceo_people lp
 LEFT JOIN liceo_users lu
 ON lp.responsible_id = lu.id
@@ -35,7 +36,8 @@ GROUP BY
     lp.genre,
     lp.responsible_id,
     responsible_name,
-    lp.created_at
+    lp.created_at,
+    lp.created_by
 ) AS x 
 ORDER BY x.created_at DESC
 LIMIT :max
