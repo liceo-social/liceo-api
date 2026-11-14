@@ -40,9 +40,9 @@ def from_create_dto_to_create_command(id: vo.ProjectId, dto: dtos.CreateProjectD
 def from_coordinator_to_dto(vo: vo.ProjectCoordinator):
     return dtos.AddMultipleCoordinatorsDTO(
         is_owner=vo.is_owner,
-        user_id=vo.user_id.id,
-        project_id=vo.project_id,
-        added_by=vo.created_by,
+        user_ids=[vo.user_id.id],
+        project_id=vo.project_id.id,
+        added_by=vo.created_by.id,
     )
 
 

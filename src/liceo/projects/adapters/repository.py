@@ -57,18 +57,19 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
     def add_coordinators_to_project(
         self, coordinators: list[vo.ProjectCoordinator]
     ) -> list[vo.ProjectCoordinator]:
-        # TODO: batch insert
-        for coordinator in coordinators:
-            self._get_connection().execute(
-                sql=self.resolve_sql(self.add_coordinators_to_project),
-                params={
+        self._get_connection().execute(
+            sql=self.resolve_sql(self.add_coordinators_to_project),
+            params=[
+                {
                     "project_id": coordinator.project_id.id,
                     "user_id": coordinator.user_id.id,
                     "is_owner": coordinator.is_owner,
                     "created_by": coordinator.created_by.id,
                     "created_at": datetime.now(),
-                },
-            )
+                }
+                for coordinator in coordinators
+            ],
+        )
         return coordinators
 
     def mark_updated(self, project: entities.Project) -> entities.Project:

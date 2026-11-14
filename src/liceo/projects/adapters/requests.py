@@ -59,10 +59,11 @@ class AddCoordinatorsToProjectRequest(BaseModel):
     added_by: UserContextModel
     is_owner: bool = Field(default=False)
     payload: AddCoordinatorPayload
+    project_id: str
 
     def to_dto(self) -> dtos.AddMultipleCoordinatorsDTO:
         return dtos.AddMultipleCoordinatorsDTO(
-            user_id=self.payload.user_ids,
+            user_ids=self.payload.user_ids,
             project_id=self.project_id,
             added_by=self.added_by.id,
             is_owner=self.is_owner,
