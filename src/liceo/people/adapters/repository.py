@@ -51,8 +51,23 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
             "max": filter.pagination.max,
         }
 
-        if filter.name is not None:
+        if filter.name:
             params.update({"name": f"%{filter.name}%"})
+
+        if filter.sex:
+            params.update({"sex": filter.sex.value})
+
+        if filter.genre:
+            params.update({"genre": filter.genre.value})
+
+        if filter.age_from:
+            params.update({"age_from": None})
+
+        if filter.age_to:
+            params.update({"age_to": None})
+
+        if filter.responsibles:
+            params.update({"responsible_ids": filter.responsibles})
 
         sql = self.sql_optimize(sql, params, {"created_at": False})
         result = self._get_connection().all(sql, params=params)

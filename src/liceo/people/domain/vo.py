@@ -98,6 +98,7 @@ class PersonFile:
     person_id: PersonId
     created_by: UserId
 
+
 @dataclass
 class BasicDetails:
     name: str
@@ -106,7 +107,6 @@ class BasicDetails:
     birthdate: datetime
     sex: Sex
     genre: Genre
-
 
 
 @dataclass
@@ -122,6 +122,7 @@ class UserId(AggregateId):
 @dataclass
 class PersonId(AggregateId):
     id: str
+
 
 from dataclasses import dataclass
 from enum import Enum

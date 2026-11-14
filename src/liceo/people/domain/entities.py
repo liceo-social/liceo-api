@@ -38,14 +38,14 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
                 alias=self.alias,
                 birthdate=self.birthdate,
                 sex=self.sex,
-                genre=self.genre
+                genre=self.genre,
             )
             aggregate.responsible = self.responsible
             aggregate.emergency_contact = self.emergency_contact
             aggregate.main_id = self.main_id
 
     @dataclass
-    class ChangePhotoCommand():
+    class ChangePhotoCommand:
         photo: vo.PhotoId
         changed_by: vo.UserId
 
@@ -59,7 +59,6 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
             aggregate.mark_updated_by(self.changed_by)
             aggregate.photo = self.photo
 
-
     @dataclass
     class UpdateBasicDetailsCommand(vo.BasicDetails):
         responsible: vo.UserId
@@ -67,7 +66,7 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
 
     @dataclass(kw_only=True)
     class BasicDetailsUpdated(AggregateEvent, vo.BasicDetails):
-        event_type: str = "BASIC_DETAILS_UPDATED"        
+        event_type: str = "BASIC_DETAILS_UPDATED"
         responsible: vo.UserId
         updated_by: vo.UserId
 
@@ -79,7 +78,7 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
                 alias=self.alias,
                 birthdate=self.birthdate,
                 sex=self.sex,
-                genre=self.genre
+                genre=self.genre,
             )
             aggregate.responsible = self.responsible
 
@@ -119,16 +118,14 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
                 main_id=cmd.main_id,
                 emergency_contact=cmd.emergency_contact,
                 responsible=cmd.responsible,
-                projects=cmd.projects
+                projects=cmd.projects,
             )
         )
 
     def change_photo(self, cmd: ChangePhotoCommand):
         return self.append(
             Person.PhotoChanged(
-                event_by=cmd.changed_by,
-                changed_by=cmd.changed_by,
-                photo=cmd.photo                
+                event_by=cmd.changed_by, changed_by=cmd.changed_by, photo=cmd.photo
             )
         )
 
@@ -137,7 +134,7 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
 
         if not cmd.responsible:
             raise errors.NoResponsible()
-        
+
         return self.append(
             Person.BasicDetailsUpdated(
                 name=cmd.name,
@@ -148,7 +145,7 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
                 genre=cmd.genre,
                 responsible=cmd.responsible,
                 updated_by=cmd.updated_by,
-                event_by=cmd.updated_by
+                event_by=cmd.updated_by,
             )
         )
 

@@ -102,12 +102,29 @@ class FilteringPeopleRequest(BaseModel):
     max: int = Field(100, gt=0, le=100)
     page: int = Field(0, ge=0)
     name: str | None = None
+    sex: vo.Sex | None = None
+    genre: vo.Genre | None = None
+    age_from: int | None = None
+    age_to: int | None = None
+    active: bool | None = None
+    projects: list[str] = []
+    responsibles: list[str] = []
 
     def to_pagination(self):
         return Pagination(self.max, self.page)
 
     def toDTO(self):
-        return dtos.FilterPeopleDTO(name=self.name, pagination=self.to_pagination())
+        return dtos.FilterPeopleDTO(
+            name=self.name,
+            sex=self.sex,
+            genre=self.genre,
+            age_from=self.age_from,
+            age_to=self.age_to,
+            active=self.active,
+            projects=self.projects,
+            responsibles=self.responsibles,
+            pagination=self.to_pagination(),
+        )
 
 
 class UpdatePersonDetails(BaseModel):

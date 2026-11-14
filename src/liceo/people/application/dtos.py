@@ -2,6 +2,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 
 from liceo.infra.domain.vo import Pagination
+from ..domain import vo
 
 
 @dataclass
@@ -9,6 +10,7 @@ class PhotoDTO:
     filename: str
     filetype: str
     content: str
+
 
 @dataclass
 class BasicDetailsDTO:
@@ -19,6 +21,7 @@ class BasicDetailsDTO:
     sex: str
     genre: str
     responsible: str
+
 
 @dataclass
 class CreatePersonDTO(BasicDetailsDTO):
@@ -40,13 +43,21 @@ class CreatePersonDTO(BasicDetailsDTO):
 @dataclass
 class FilterPeopleDTO:
     name: str | None
+    projects: list[str]
+    responsibles: list[str]
     pagination: Pagination
+    sex: vo.Sex | None = None
+    genre: vo.Genre | None = None
+    age_from: int | None = None
+    age_to: int | None = None
+    active: bool | None = None
 
 
 @dataclass
 class UserDTO:
     id: str
     full_name: str
+
 
 @dataclass
 class PersonDTO:
@@ -58,6 +69,7 @@ class PersonDTO:
     created_at: datetime
     created_by: str
     responsible: UserDTO
+
 
 @dataclass
 class AddPersonFileDTO:
@@ -81,6 +93,7 @@ class CreatePersonIdentificationDTO:
     is_main_id: bool
     expiration_date: datetime | None
 
+
 @dataclass
 class CreatePersonContactDTO:
     person_id: str
@@ -99,6 +112,7 @@ class ChangePersonPhotoDTO:
     filename: str
     content: bytes
     changed_by: str
+
 
 @dataclass
 class UpdateBasicDetailsDTO(BasicDetailsDTO):

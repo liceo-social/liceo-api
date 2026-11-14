@@ -22,7 +22,13 @@ SELECT
 FROM liceo_people lp
 LEFT JOIN liceo_users lu
 ON lp.responsible_id = lu.id
-WHERE lp.name ilike :name
+WHERE 1 = 1
+AND lp.name ilike :name
+AND lp.sex=:sex
+AND lp.genre=:genre
+AND lp.birthdate >= :age_from
+AND lp.birthdate <= :age_to
+AND lp.responsible_id IN (:responsible_ids)
 GROUP BY
     lp.id,
     lp.name,

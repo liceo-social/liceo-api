@@ -55,7 +55,7 @@ def update_basic_details(
 
 @router.get(
     path="/",
-    summary="Allows to list and filters people",
+    summary="Allows to list and filter people",
     dependencies=[has_permission(permissions.PEOPLE_LIST)],
     openapi_extra={**open_api_permissions([permissions.PEOPLE_LIST])},
 )

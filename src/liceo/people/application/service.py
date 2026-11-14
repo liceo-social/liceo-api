@@ -20,5 +20,7 @@ class PersonService(ABC):
         pass
 
     @abstractmethod
-    def update_basic_details(self, dto: dtos.UpdateBasicDetailsDTO) -> entities.Person | None:
+    def update_basic_details(
+        self, dto: dtos.UpdateBasicDetailsDTO
+    ) -> entities.Person | None:
         pass

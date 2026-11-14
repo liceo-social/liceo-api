@@ -15,7 +15,6 @@ class PersonRepository(ABC):
     def generate_person_id(self) -> vo.PersonId:
         pass
 
-
     @abstractmethod
     def generate_person_file_id(self) -> vo.PhotoId:
         pass
@@ -37,7 +36,9 @@ class PersonRepository(ABC):
         pass
 
     @abstractmethod
-    def save_person_identification(self, identification: dtos.CreatePersonIdentificationDTO) -> vo.PersonIdentificationId | None:
+    def save_person_identification(
+        self, identification: dtos.CreatePersonIdentificationDTO
+    ) -> vo.PersonIdentificationId | None:
         pass
 
     @abstractmethod
@@ -45,7 +46,9 @@ class PersonRepository(ABC):
         pass
 
     @abstractmethod
-    def save_person_contact(self, contact: dtos.CreatePersonContactDTO) -> vo.PersonContactId | None:
+    def save_person_contact(
+        self, contact: dtos.CreatePersonContactDTO
+    ) -> vo.PersonContactId | None:
         pass
 
     @abstractmethod

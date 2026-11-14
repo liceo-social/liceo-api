@@ -10,6 +10,7 @@ class PersonNotFound(I18Error):
             "person not found",
         )
 
+
 @dataclass
 class BasicDetailsError(Exception):
     field: str
