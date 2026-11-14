@@ -59,7 +59,7 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
 
     @dataclass
     class AddMultipleMembersCommand:
-        person_id: str
+        project_id: str
         people_ids: list[str]
         created_by: str
 

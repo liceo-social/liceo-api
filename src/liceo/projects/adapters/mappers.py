@@ -76,6 +76,16 @@ def from_add_member_dto_to_cmd(
 ) -> entities.Project.AddMultipleMembersCommand:
     return entities.Project.AddMultipleMembersCommand(
         project_id=dto.project_id,
-        person_id=dto.people_ids,
+        people_ids=dto.people_ids,
         created_by=dto.created_by,
+    )
+
+
+def from_inserted_members_to_cmd(
+    inserted: list[vo.ProjectMember],
+) -> entities.Project.AddMultipleMembersCommand:
+    return entities.Project.AddMultipleMembersCommand(
+        project_id=inserted[0].project_id.id,
+        people_ids=[x.person_id.id for x in inserted],
+        created_by=inserted[0].added_by.id,
     )

@@ -85,15 +85,20 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         if not project:
             return
 
-        project = project.add_members(mappers.from_add_member_dto_to_cmd(dto))
-        project = self.projects.mark_updated(project)
-        self.event_store.append(project)
-
-        return self.projects.add_members_to_project(
+        inserted = self.projects.add_members_to_project(
             project_id=dto.project_id,
             people_ids=dto.people_ids,
             added_by=dto.created_by,
         )
+
+        if inserted:
+            project = project.add_members(
+                mappers.from_inserted_members_to_cmd(inserted)
+            )
+            project = self.projects.mark_updated(project)
+            self.event_store.append(project)
+
+        return inserted
 
     @transactional()
     def add_new_member_to_projects(
@@ -103,7 +108,7 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
             self.add_multiple_members(
                 dtos.AddMultipleMembersDTO(
                     created_by=dto.created_by,
-                    people_ids=dto.person_id,
+                    people_ids=[dto.person_id],
                     project_id=project_id,
                 )
             )

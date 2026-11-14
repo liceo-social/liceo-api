@@ -11,4 +11,7 @@ VALUES
     :person_id,
     :created_by,
     :created_at
-) RETURNING (project_id, person_id);
+) 
+ON CONFLICT(project_id, person_id)
+DO NOTHING
+RETURNING (project_id, person_id);

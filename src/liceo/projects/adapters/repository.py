@@ -113,23 +113,23 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
     def add_members_to_project(
         self, project_id: str, people_ids: list[str], added_by: str
     ) -> list[vo.ProjectMember]:
-        result = []
-        # TODO: batch insert
-        for person_id in people_ids:
-            self._get_connection().execute(
-                sql=self.resolve_sql(self.add_member_to_project),
-                params={
+        inserted_rows = self._get_connection().execute(
+            sql=self.resolve_sql(self.add_members_to_project),
+            params=[
+                {
                     "project_id": project_id,
                     "person_id": person_id,
                     "created_by": added_by,
                     "created_at": datetime.now(),
-                },
+                }
+                for person_id in people_ids
+            ],
+        )
+        return [
+            vo.ProjectMember(
+                project_id=project,
+                person_id=vo.PersonId(person),
+                added_by=vo.UserId(added_by),
             )
-            result.append(
-                vo.ProjectMember(
-                    project_id=project_id,
-                    person_id=vo.PersonId(person_id),
-                    added_by=vo.UserId(added_by),
-                )
-            )
-        return result
+            for project, person in inserted_rows
+        ]

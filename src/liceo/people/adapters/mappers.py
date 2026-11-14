@@ -141,7 +141,7 @@ class Create:
     ) -> AddMemberToProjectsDTO:
         return AddMemberToProjectsDTO(
             project_ids=project_ids,
-            person_id=person.id,
+            person_id=person.id.id,
             created_by=person.responsible.id,
         )
 

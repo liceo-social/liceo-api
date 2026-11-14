@@ -57,7 +57,7 @@ class ListProjectMembersResponse(BaseModel):
         return ListProjectMembersResponse(
             data=[
                 ProjectMemberResponse(
-                    person=member.person_id, project=member.project_id
+                    person=member.person_id.id, project=member.project_id.id
                 )
                 for member in members
             ],
