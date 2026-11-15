@@ -1,8 +1,6 @@
 from datetime import datetime
 from typing import Optional
 
-import filetype
-from fastapi import UploadFile
 from pydantic import BaseModel, Field
 
 from liceo.infra.domain.vo import Pagination
