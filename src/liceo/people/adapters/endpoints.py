@@ -38,6 +38,18 @@ def update_photo(
         service.change_person_photo(request.to_dto())
     )
 
+@router.get(
+    path="/{id}/photo",
+    summary="Downloads person profile's photo",
+    dependencies=[has_permission(permissions.PEOPLE_PHOTO_DOWNLOAD)],
+    openapi_extra={**open_api_permissions([permissions.PEOPLE_PHOTO_DOWNLOAD])},
+)
+def download_photo(
+    request: di.DownloadPhotoRequestDependency,
+    service: di.PersonServiceDependency
+):
+    return responses.from_dto_to_streaming_response(service.download_photo(request.to_dto()))
+
 
 @router.put(
     path="/{id}/basic",

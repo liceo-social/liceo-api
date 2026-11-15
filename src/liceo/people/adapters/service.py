@@ -14,13 +14,14 @@ from ..application.dtos import (
     CreatePersonDTO,
     FilterPeopleDTO,
     PersonDTO,
+    PhotoDownloadDTO,
     UpdateBasicDetailsDTO,
 )
 from ..application.repository import PersonRepository
 from ..application.service import PersonService
 from ..domain.entities import Person
 from ..domain.errors import PersonNotFound
-from ..domain.vo import PersonId
+from ..domain.vo import File, PersonId
 
 
 @dataclass
@@ -106,3 +107,11 @@ class DatabasePersonService(PersonService, AbstractService):
         self.repository.update_person_basic_details(person)
         self.event_store.append(person)
         return person
+
+    def download_photo(self, dto: PhotoDownloadDTO) -> File | None:
+        photo = self.repository.find_person_photo(dto.person_id)
+
+        if not photo:
+            return
+
+        return File(data=self.storage.read(photo.path), content_type=photo.filetype)

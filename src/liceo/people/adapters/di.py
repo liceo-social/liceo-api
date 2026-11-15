@@ -96,3 +96,12 @@ def update_basic_details_request(
 UpdateBasicDetailsRequestDependency = Annotated[
     requests.UpdateBasicDetailsRequest, Depends(update_basic_details_request)
 ]
+
+
+def create_download_photo_request(user: UserInfo, id: str = Path()):
+    return requests.DownloadPhotoRequest(person_id=id, downloaded_by=user.id)
+
+
+DownloadPhotoRequestDependency = Annotated[
+    requests.DownloadPhotoRequest, Depends(create_download_photo_request)
+]

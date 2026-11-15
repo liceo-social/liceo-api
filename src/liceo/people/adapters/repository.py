@@ -171,3 +171,9 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
             },
         )
         return person
+
+    def find_person_photo(self, person_id: str) -> vo.FileMetadata:
+        sql = self.resolve_sql(self.find_person_photo)
+        row = self._get_connection().one(sql=sql, params={"person_id": person_id})
+
+        return mappers.Files.from_row_to_metadata(row)

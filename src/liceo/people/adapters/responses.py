@@ -1,5 +1,8 @@
 from dataclasses import dataclass
 
+from fastapi import status
+from fastapi.responses import Response, StreamingResponse
+
 from liceo.infra.domain.vo import Paged
 
 from ..application import dtos
@@ -100,3 +103,10 @@ class UpdateBasicDetailsResponse:
                     name=person.basic_details.name, surname=person.basic_details.surname
                 ),
             )
+
+
+def from_dto_to_streaming_response(vo: vo.File | None) -> Response:
+    if not vo:
+        return Response(status_code=status.HTTP_404_NOT_FOUND)
+
+    return StreamingResponse(vo.data, media_type=vo.content_type)

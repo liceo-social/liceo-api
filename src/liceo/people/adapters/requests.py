@@ -154,3 +154,13 @@ class UpdateBasicDetailsRequest(BaseModel):
             responsible=self.details.responsible,
             updated_by=self.user.id,
         )
+
+
+class DownloadPhotoRequest(BaseModel):
+    person_id: str
+    downloaded_by: str
+
+    def to_dto(self):
+        return dtos.PhotoDownloadDTO(
+            person_id=self.person_id, downloaded_by=self.downloaded_by
+        )

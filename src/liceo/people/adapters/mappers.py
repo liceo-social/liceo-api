@@ -1,3 +1,6 @@
+from fastapi import status
+from fastapi.responses import Response, StreamingResponse
+
 from liceo.projects.application.dtos import AddMemberToProjectsDTO
 
 from ..application import dtos
@@ -193,3 +196,9 @@ class Filter:
                 id=row["responsible_id"], full_name=row["responsible_name"]
             ),
         )
+
+
+class Files:
+    @staticmethod
+    def from_row_to_metadata(row: dict) -> vo.FileMetadata:
+        return vo.FileMetadata(id=row["id"], path=row["path"], filetype=row["filetype"])

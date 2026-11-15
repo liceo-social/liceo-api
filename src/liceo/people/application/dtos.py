@@ -1,7 +1,9 @@
 from dataclasses import dataclass, field
 from datetime import datetime
+from typing import Iterator
 
 from liceo.infra.domain.vo import Pagination
+
 from ..domain import vo
 
 
@@ -118,3 +120,8 @@ class ChangePersonPhotoDTO:
 class UpdateBasicDetailsDTO(BasicDetailsDTO):
     person_id: str
     updated_by: str
+
+@dataclass
+class PhotoDownloadDTO:
+    person_id: str
+    downloaded_by: str

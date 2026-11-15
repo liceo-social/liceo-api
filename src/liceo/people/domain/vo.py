@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum
+from typing import Iterator
 
 from liceo.labs.sherlock.domain.entities import AggregateId
 
@@ -159,3 +160,16 @@ class ContactRelationship(Enum):
     FRIEND = "FRIEND"
     OWN = "OWN"
     OTHER = "OTHER"
+
+
+@dataclass
+class File:
+    data: Iterator[bytes]
+    content_type: str
+
+
+@dataclass
+class FileMetadata:
+    id: str
+    path: str
+    filetype: str

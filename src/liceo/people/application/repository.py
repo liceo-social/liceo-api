@@ -58,3 +58,7 @@ class PersonRepository(ABC):
     @abstractmethod
     def update_person_basic_details(self, person: entities.Person) -> entities.Person:
         pass
+
+    @abstractmethod
+    def find_person_photo(self, person_id: str) -> vo.FileMetadata:
+        pass

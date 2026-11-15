@@ -24,3 +24,7 @@ class PersonService(ABC):
         self, dto: dtos.UpdateBasicDetailsDTO
     ) -> entities.Person | None:
         pass
+
+    @abstractmethod
+    def download_photo(self, dto: dtos.PhotoDownloadDTO) -> vo.File | None:
+        pass
