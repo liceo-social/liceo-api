@@ -3,20 +3,25 @@ from liceo.security.users.domain.vo import UserId
 from liceo.security.users.domain import errors
 
 WRONG_VERSION = 999
-def ALLOWED_PERMISSION_FN(permissions, user_id): return True
+
+
+def ALLOWED_PERMISSION_FN(permissions, user_id):
+    return True
 
 
 def create_user(user_id: UserId = UserId(id="1")):
-    return User.create(User.CreateUserCommand(
-        next_id=lambda: "user-id",
-        created_by=user_id,
-        name="Johnny",
-        surname="Doe",
-        photo=None,
-        username="john.doe@liceo.social",
-        role='ROLE_USER',
-        created_by_admin=True
-    ))
+    return User.create(
+        User.CreateUserCommand(
+            next_id=lambda: "user-id",
+            created_by=user_id,
+            name="Johnny",
+            surname="Doe",
+            photo=None,
+            username="john.doe@liceo.social",
+            role="ROLE_USER",
+            created_by_admin=True,
+        )
+    )
 
 
 def test_change_details():
@@ -48,7 +53,7 @@ def test_try_to_change_name_concurrently():
         role="ROLE_USER",
         photo=None,
         changed_by_admin=False,
-        changed_by=UserId(id="another-user-id")
+        changed_by=UserId(id="another-user-id"),
     )
 
     try:
@@ -71,7 +76,7 @@ def test_try_to_change_name_by_another_user():
         role="ROLE_USER",
         photo=None,
         changed_by_admin=False,
-        changed_by=UserId(id="another-user-id")
+        changed_by=UserId(id="another-user-id"),
     )
 
     try:

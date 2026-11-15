@@ -23,7 +23,7 @@ def test_should_authenticate_successfully_with_proper_credentials():
         password="password",
         password_matches=True,
         token_generator=TOKEN_GENERATOR,
-        user_id="user_id"
+        user_id="user_id",
     )
 
     authenticated_user = create_user().authenticate(command)
@@ -37,7 +37,7 @@ def test_should_fail_when_missing_credentials():
         username="",
         password="",
         password_matches=True,
-        token_generator=TOKEN_GENERATOR
+        token_generator=TOKEN_GENERATOR,
     )
 
     with pytest.raises(AuthenticationException):
@@ -50,7 +50,7 @@ def test_should_fail_when_credentials_are_empty():
         username="",
         password="",
         password_matches=True,
-        token_generator=TOKEN_GENERATOR
+        token_generator=TOKEN_GENERATOR,
     )
 
     with pytest.raises(AuthenticationException):
@@ -63,7 +63,7 @@ def test_should_fail_when_username_is_not_long_enough():
         username="some",
         password="password",
         password_matches=True,
-        token_generator=TOKEN_GENERATOR
+        token_generator=TOKEN_GENERATOR,
     )
 
     with pytest.raises(AuthenticationException):
@@ -76,7 +76,7 @@ def test_should_fail_when_password_is_not_long_enough():
         username="some",
         password="pass",
         password_matches=True,
-        token_generator=TOKEN_GENERATOR
+        token_generator=TOKEN_GENERATOR,
     )
 
     with pytest.raises(AuthenticationException):

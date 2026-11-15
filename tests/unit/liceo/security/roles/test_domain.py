@@ -2,7 +2,8 @@ from liceo.security.roles.domain.entities import Role
 from liceo.security.roles.domain import vo
 
 
-def ALLOWED_PERMISSION_FN(permissions, user_id): return True
+def ALLOWED_PERMISSION_FN(permissions, user_id):
+    return True
 
 
 def create_role():
@@ -13,7 +14,7 @@ def create_role():
             description="admin",
             created_by=vo.UserId(id="creatorid"),
             is_admin=True,
-            permissions=set([vo.PermissionId(id="p1")])
+            permissions=set([vo.PermissionId(id="p1")]),
         )
     )
 
@@ -36,7 +37,7 @@ def test_add_permissions():
             expected_version=1,
             changed_by=vo.UserId("modifierid"),
             is_admin=True,
-            permissions=set([vo.PermissionId(id="p1"), vo.PermissionId(id="p2")])
+            permissions=set([vo.PermissionId(id="p1"), vo.PermissionId(id="p2")]),
         ),
     )
 
@@ -51,7 +52,7 @@ def test_permissions_are_not_duplicated():
             expected_version=1,
             changed_by=vo.UserId("modifierid"),
             permissions=set([vo.PermissionId("p1"), vo.PermissionId("p2")]),
-            is_admin=True
+            is_admin=True,
         )
     )
 
@@ -60,7 +61,7 @@ def test_permissions_are_not_duplicated():
             expected_version=2,
             changed_by=vo.UserId("modifier2id"),
             permissions=set([vo.PermissionId("p1"), vo.PermissionId("p2")]),
-            is_admin=True
+            is_admin=True,
         )
     )
 
@@ -70,20 +71,24 @@ def test_permissions_are_not_duplicated():
 
 
 def test_delete_role():
-    role = create_role()\
+    role = (
+        create_role()
         .modify_permissions(
             Role.ModifyPermissionsCommand(
                 expected_version=1,
                 changed_by=vo.UserId("modifierid"),
                 permissions=set([vo.PermissionId("p1"), vo.PermissionId("p2")]),
-                is_admin=True
+                is_admin=True,
             )
-    )\
-        .delete(cmd=Role.DeleteRoleCommand(
-            expected_version=2,
-            deleted_by=vo.UserId(id="deletedbyid"),
-            is_admin=True
-        ))
+        )
+        .delete(
+            cmd=Role.DeleteRoleCommand(
+                expected_version=2,
+                deleted_by=vo.UserId(id="deletedbyid"),
+                is_admin=True,
+            )
+        )
+    )
 
     assert len(role.permissions) == 0
     assert role.deleted_by is not None
