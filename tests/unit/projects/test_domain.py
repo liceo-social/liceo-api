@@ -1,6 +1,4 @@
-import pytest
-
-from liceo.projects.domain import entities, vo, errors
+from liceo.projects.domain import entities, vo
 
 
 def test_create_project_succeeds():

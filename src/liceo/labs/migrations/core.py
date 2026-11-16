@@ -28,7 +28,7 @@ class DBM(Repository, logged("liceo.labs.migrations")):
         self.path = path
         self.destroy_path = destroy_path
 
-    def create_db(self) -> Self:
+    def create_migrations_table(self) -> Self:
         MIGRATIONS_TABLE_SQL = """
         CREATE TABLE IF NOT EXISTS migrations (
             id SERIAL,
@@ -43,7 +43,7 @@ class DBM(Repository, logged("liceo.labs.migrations")):
             self._logger.info("migrations table created")
         return self
 
-    def drop_db(self):
+    def drop_migrations_table(self):
         MIGRATIONS_TABLE_DROP_SQL = """
         DROP TABLE migrations;
         """

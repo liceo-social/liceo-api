@@ -13,4 +13,4 @@ VALUES
     :is_owner,
     :created_by,
     :created_at
-) RETURNING (project_id, user_id);
+) RETURNING project_id, user_id;

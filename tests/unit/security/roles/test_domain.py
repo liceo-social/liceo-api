@@ -1,5 +1,5 @@
-from liceo.security.roles.domain.entities import Role
 from liceo.security.roles.domain import vo
+from liceo.security.roles.domain.entities import Role
 
 
 def ALLOWED_PERMISSION_FN(permissions, user_id):

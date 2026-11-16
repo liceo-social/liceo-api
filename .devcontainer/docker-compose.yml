@@ -12,6 +12,7 @@ volumes:
   #####    VOLUMES   #####
   ########################
   liceo_local_postgres_data: {}
+  liceo_local_postgres_data_test: {}
 
 services:
   ########################
@@ -43,6 +44,26 @@ services:
       POSTGRES_DB: liceo
     volumes:
       - liceo_local_postgres_data:/var/lib/postgresql/data
+    networks:
+      - back-tier
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  postgres-test:
+    image: postgres:16-alpine
+    container_name: postgres-test
+    ports:
+      - "15433:5432"
+    shm_size: 128mb
+    environment:
+      POSTGRES_USER: username
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: liceo-test
+    volumes:
+      - liceo_local_postgres_data_test:/var/lib/postgresql/data-test
     networks:
       - back-tier
     healthcheck:

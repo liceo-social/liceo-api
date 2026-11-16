@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from liceo.infra.domain.entities import AuditableAggregate
 from liceo.labs.sherlock.domain.entities import AggregateEvent
@@ -44,6 +44,9 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
             aggregate.emergency_contact = self.emergency_contact
             aggregate.main_id = self.main_id
 
+            for project_id in self.projects:
+                aggregate.projects.append(project_id)
+
     @dataclass
     class ChangePhotoCommand:
         photo: vo.PhotoId
@@ -82,12 +85,17 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
             )
             aggregate.responsible = self.responsible
 
-    main_id: vo.Identification | None
     emergency_contact: vo.EmergencyContact
     basic_details: vo.BasicDetails
-    projects: list[vo.ProjectId]
     responsible: vo.UserId
     photo: vo.PhotoId
+    main_id: vo.Identification | None = field(default=None)
+    projects: list[vo.ProjectId] = field(default_factory=list)
+
+    def __init__(self, person_id: vo.PersonId):
+        super().__init__(person_id)
+        self.projects = []
+        self.main_id = None
 
     @staticmethod
     def create(cmd: CreatePersonCommand):

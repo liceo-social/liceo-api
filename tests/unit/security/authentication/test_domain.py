@@ -1,7 +1,8 @@
 import pytest
+
 from liceo.security.authentication.domain.entities import User
-from liceo.security.authentication.domain.vo import UserId
 from liceo.security.authentication.domain.errors import AuthenticationException
+from liceo.security.authentication.domain.vo import UserId
 
 TOKEN = "token"
 

@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import override
 
 from liceo.infra.domain.entities import AuditableAggregate
@@ -6,7 +6,7 @@ from liceo.labs.sherlock.domain.entities import AggregateEvent
 
 from ..domain import vo
 
-
+@dataclass(kw_only=True)
 class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
     @dataclass
     class CreateProjectCommand:
@@ -81,11 +81,11 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
                     )
                 )
 
-    name: str
-    description: str
-    coordinators: list[vo.ProjectCoordinator] = []
-    members: list[vo.ProjectMember] = []
-    members_count: int
+    name: str | None = field(default=None)
+    description: str | None = field(default=None)
+    coordinators: list[vo.ProjectCoordinator] = field(default_factory=list)
+    members: list[vo.ProjectMember] = field(default_factory=list)
+    members_count: int = field(default=0)
 
     @staticmethod
     def create(cmd: CreateProjectCommand) -> "Project":

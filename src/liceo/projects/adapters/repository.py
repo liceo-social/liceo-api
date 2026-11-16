@@ -127,7 +127,7 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
         )
         return [
             vo.ProjectMember(
-                project_id=project,
+                project_id=vo.ProjectId(project),
                 person_id=vo.PersonId(person),
                 added_by=vo.UserId(added_by),
             )

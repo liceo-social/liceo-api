@@ -1,6 +1,5 @@
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Iterator
 
 from liceo.infra.domain.vo import Pagination
 
@@ -44,15 +43,15 @@ class CreatePersonDTO(BasicDetailsDTO):
 
 @dataclass
 class FilterPeopleDTO:
-    name: str | None
-    projects: list[str]
-    responsibles: list[str]
-    pagination: Pagination
-    sex: vo.Sex | None = None
-    genre: vo.Genre | None = None
-    age_from: int | None = None
-    age_to: int | None = None
-    active: bool | None = None
+    name: str | None = field(default=None)
+    projects: list[str] = field(default_factory=list)
+    responsibles: list[str] = field(default_factory=list)
+    pagination: Pagination = field(default_factory=Pagination)
+    sex: vo.Sex | None = field(default=None)
+    genre: vo.Genre | None = field(default=None)
+    age_from: int | None = field(default=None)
+    age_to: int | None = field(default=None)
+    active: bool | None = field(default=None)
 
 
 @dataclass

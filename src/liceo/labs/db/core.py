@@ -166,6 +166,17 @@ class TransactionManager:
                         self._conn.close()
 
 
+    def force_rollback(self):
+        if self._conn:
+            self._conn.rollback()
+            if self._owns_connection:
+                self._conn.close()
+                if self._conn_token:
+                    _current_connection.reset(self._conn_token)
+                if self._depth_token:
+                    _transaction_depth.reset(self._depth_token)
+
+
 class Repository:
     def __init__(self, factory: ConnectionFactory):
         self._factory = factory

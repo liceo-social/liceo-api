@@ -12,7 +12,7 @@ from liceo.projects.adapters.di import ProjectServiceDependency
 from liceo.security.common.adapters.di import UserInfo
 from liceo.storage.adapters.di import StorageDependency
 
-from ...people.adapters import requests
+from ..adapters import requests
 from ..application import repository, service
 from .repository import SQLPersonRepository
 from .service import DatabasePersonService

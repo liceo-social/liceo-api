@@ -1,6 +1,6 @@
+from liceo.security.users.domain import errors
 from liceo.security.users.domain.entities import User
 from liceo.security.users.domain.vo import UserId
-from liceo.security.users.domain import errors
 
 WRONG_VERSION = 999
 
