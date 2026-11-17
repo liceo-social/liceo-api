@@ -13,34 +13,10 @@ from liceo.projects.adapters.repository import SQLProjectRepository
 from liceo.projects.adapters.service import DatabaseAwareProjectService
 from liceo.projects.application.dtos import CreateProjectDTO
 from liceo.projects.application.service import ProjectService
-from liceo.security.users.adapters.repositories import SQLUsersRepository
-from liceo.security.users.adapters.service import UsersService
-from liceo.security.users.application.repository import UsersRepository
 from liceo.security.users.application.service import AbstractUsersService
 from liceo.storage.application.storage import Storage
 
 from .fixtures import ProjectFixture
-
-
-@pytest.fixture(scope="module")
-def users_service(
-    connection_factory: ConnectionFactory,
-    connection_manager_factory: ConnectionManagerFactory,
-    transaction_factory: TransactionManagerFactory,
-    event_store: EventStoreService,
-) -> AbstractUsersService:
-    users_service = UsersService(
-        transaction_manager_factory=transaction_factory,
-        connection_manager_factory=connection_manager_factory,
-        tokens=None,
-        images=None,
-        security=None,
-        notifications=None,
-        event_store=event_store,
-        users=SQLUsersRepository(factory=connection_factory),
-    )
-
-    return users_service
 
 
 @pytest.fixture(scope="module")

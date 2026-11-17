@@ -8,7 +8,9 @@ from liceo.labs.db.core import (
     TransactionManager,
     TransactionManagerFactory,
 )
-from liceo.labs.migrations.core import DBM
+from liceo.security.users.adapters.repositories import SQLUsersRepository
+from liceo.security.users.adapters.service import UsersService
+from liceo.security.users.application.service import AbstractUsersService
 from liceo.labs.sherlock.adapters.repository import SQLEventStoreRepository
 from liceo.labs.sherlock.adapters.service import DatabaseEventStoreService
 from liceo.labs.sherlock.application.service import EventStoreService
@@ -83,3 +85,24 @@ def transaction_rollback_on_every_test(connection_factory: ConnectionFactory):
 @pytest.fixture(scope="session")
 def admin_user_id() -> str:
     return "ZLP35KRt4jm8EkaebeWjJP"
+
+
+@pytest.fixture(scope="session")
+def users_service(
+    connection_factory: ConnectionFactory,
+    connection_manager_factory: ConnectionManagerFactory,
+    transaction_factory: TransactionManagerFactory,
+    event_store: EventStoreService,
+) -> AbstractUsersService:
+    users_service = UsersService(
+        transaction_manager_factory=transaction_factory,
+        connection_manager_factory=connection_manager_factory,
+        tokens=None,
+        images=None,
+        security=None,
+        notifications=None,
+        event_store=event_store,
+        users=SQLUsersRepository(factory=connection_factory),
+    )
+
+    return users_service

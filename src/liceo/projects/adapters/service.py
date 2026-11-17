@@ -3,7 +3,6 @@ from dataclasses import dataclass
 from liceo.infra.domain.vo import Paged
 from liceo.labs.db.core import AbstractService, managed_service, transactional
 from liceo.labs.sherlock.application.service import EventStoreService
-from liceo.security.users.application.dtos import GetUserDTO
 from liceo.security.users.application.service import AbstractUsersService
 
 from ..adapters import mappers
@@ -42,11 +41,6 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
 
         if not project:
             return
-
-        # coordinator = self.users.get_user(GetUserDTO(dto.user_id))
-
-        # if not coordinator:
-        #     return
 
         # domain entity updated
         project = project.add_coordinators(
