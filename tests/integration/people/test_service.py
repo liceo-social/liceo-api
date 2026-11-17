@@ -49,6 +49,21 @@ def test_save_person_successfully(
     assert paged_people.total == 1
 
 
+def test_filter_people(project_fixture: ProjectFixture, person_service: PersonService):
+    saved_person = person_service.save_person(get_person_dto(project_fixture))
+    empty_paged = person_service.filter_people(
+        dtos.FilterPeopleDTO(name="No name", pagination=Pagination())
+    )
+
+    assert empty_paged.total == 0
+
+    non_empty_paged = person_service.filter_people(
+        dtos.FilterPeopleDTO(name=saved_person.basic_details.name)
+    )
+
+    assert non_empty_paged.total == 1
+
+
 def get_update_basic_details_dto(
     person_id: str, updated_by: str
 ) -> dtos.UpdateBasicDetailsDTO:
