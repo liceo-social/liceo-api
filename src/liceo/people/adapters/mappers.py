@@ -10,7 +10,7 @@ class Load:
         if not row:
             return
 
-        person = entities.Person(id=vo.PersonId(id=row["id"]), _version=row["version"])
+        person = entities.Person(id=vo.PersonId(id=row["id"]), version=row["version"])
         photo_id = row["photo"]
         person.photo = vo.PhotoId(id=photo_id) if photo_id else None
         person.basic_details = (

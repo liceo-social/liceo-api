@@ -92,8 +92,9 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
     main_id: vo.Identification | None = field(default=None)
     projects: list[vo.ProjectId] = field(default_factory=list)
 
-    def __init__(self, person_id: vo.PersonId):
-        super().__init__(person_id)
+    def __init__(self, id: vo.PersonId, version: int = 0):
+        super().__init__(id)
+        self._version = version
         self.projects = []
         self.main_id = None
 

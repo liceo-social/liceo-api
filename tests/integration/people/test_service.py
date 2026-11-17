@@ -1,4 +1,5 @@
 from datetime import datetime
+from pathlib import Path
 
 from liceo.infra.domain.vo import Pagination
 from liceo.people.application import dtos
@@ -8,34 +9,37 @@ from liceo.people.domain import vo
 from .fixtures import ProjectFixture
 
 
-def test_service_dependency_exists(
+def get_person_dto(project: ProjectFixture) -> dtos.CreatePersonDTO:
+    return dtos.CreatePersonDTO(
+        name="Bruce",
+        surname="Dickinson",
+        alias="Bruce",
+        birthdate=datetime.now(),
+        sex=vo.Sex.MALE,
+        genre=vo.Genre.HETERO,
+        emergency_contact_type="EMAIL",
+        emergency_contact_value="bruce@liceo.social",
+        emergency_contact_relationship="FAMILY",
+        emergency_contact_notes="note",
+        official_id_type="DNI",
+        official_id_expiration_date=datetime.now(),
+        official_id_value="national-id",
+        created_by=project.created_by,
+        responsible=project.created_by,
+        projects=[project.id],
+    )
+
+
+def test_save_person_successfully(
     project_fixture: ProjectFixture, person_service: PersonService
 ):
-    saved_person = person_service.save_person(
-        dtos.CreatePersonDTO(
-            name="Bruce",
-            surname="Dickinson",
-            alias="Bruce",
-            birthdate=datetime.now(),
-            sex=vo.Sex.MALE,
-            genre=vo.Genre.HETERO,
-            emergency_contact_type="EMAIL",
-            emergency_contact_value="bruce@liceo.social",
-            emergency_contact_relationship="FAMILY",
-            emergency_contact_notes="note",
-            official_id_type="DNI",
-            official_id_expiration_date=datetime.now(),
-            official_id_value="national-id",
-            created_by=project_fixture.created_by,
-            responsible=project_fixture.created_by,
-            projects=[project_fixture.id],
-        )
-    )
+    saved_person = person_service.save_person(get_person_dto(project_fixture))
 
     assert saved_person
     assert saved_person.id.id
     assert saved_person.responsible.id
     assert saved_person.created_by.id
+    assert len(saved_person._events) == 1
     assert len(saved_person.projects) == 1
 
     paged_people = person_service.filter_people(
@@ -43,3 +47,57 @@ def test_service_dependency_exists(
     )
 
     assert paged_people.total == 1
+
+
+def get_update_basic_details_dto(
+    person_id: str, updated_by: str
+) -> dtos.UpdateBasicDetailsDTO:
+    return dtos.UpdateBasicDetailsDTO(
+        person_id=person_id,
+        name="OtherName",
+        surname="OtherSurname",
+        alias="Alias",
+        birthdate=datetime.now(),
+        sex=vo.Sex.MALE.value,
+        genre=vo.Genre.HETERO.value,
+        responsible=updated_by,
+        updated_by=updated_by,
+    )
+
+
+def test_update_basic_details_successfully(
+    project_fixture: ProjectFixture, person_service: PersonService, admin_user_id: str
+):
+    saved = person_service.save_person(get_person_dto(project_fixture))
+
+    assert saved._version == 1
+
+    updated = person_service.update_basic_details(
+        get_update_basic_details_dto(saved.id.id, admin_user_id)
+    )
+
+    assert updated._version == 2
+
+
+def get_change_photo_dto(person_id: str, changed_by: str) -> dtos.ChangePersonPhotoDTO:
+    source_file = Path(__file__).parent / "files/500px-Albert_Einstein_Head_cleaned.jpg"
+    with open(source_file, "rb") as photo:
+        return dtos.ChangePersonPhotoDTO(
+            person_id=person_id,
+            filetype="image/jpg",
+            filename="albert.jpg",
+            content=photo.read(),
+            changed_by=changed_by,
+        )
+
+
+def test_change_person_photo_successfully(
+    project_fixture: ProjectFixture, person_service: PersonService, admin_user_id: str
+):
+    saved = person_service.save_person(get_person_dto(project_fixture))
+    updated = person_service.change_person_photo(
+        get_change_photo_dto(saved.id.id, admin_user_id)
+    )
+
+    assert updated._version == 2
+    assert updated.photo

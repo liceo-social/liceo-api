@@ -3,8 +3,13 @@ from datetime import datetime
 import pytest
 
 from liceo.people.domain.entities import Person
-from liceo.people.domain.vo import PersonId, UserId, Sex, Genre, ProjectId
-from liceo.people.domain.errors import NoProjectsAttached, NoResponsible, ResponsibleNotFromProjects
+from liceo.people.domain.errors import (
+    NoProjectsAttached,
+    NoResponsible,
+    ResponsibleNotFromProjects,
+)
+from liceo.people.domain.vo import Genre, PersonId, ProjectId, Sex, UserId
+
 from . import fixtures
 
 

@@ -76,7 +76,7 @@ class DatabasePersonService(PersonService, AbstractService):
     @transactional()
     def change_person_photo(self, dto: ChangePersonPhotoDTO) -> Person:
         # loading person we want to change the photo
-        person = self.repository.load(PersonId(dto.person_id))
+        person = self.repository.load(PersonId(id=dto.person_id))
         # nothing to do if there is no person
         if not person:
             raise PersonNotFound()
@@ -98,7 +98,7 @@ class DatabasePersonService(PersonService, AbstractService):
 
     @transactional()
     def update_basic_details(self, dto: UpdateBasicDetailsDTO) -> Person | None:
-        person = self.repository.load(PersonId(dto.person_id))
+        person = self.repository.load(PersonId(id=dto.person_id))
 
         if not person:
             return

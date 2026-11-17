@@ -76,7 +76,7 @@ def transaction_rollback_on_every_test(connection_factory: ConnectionFactory):
     conn = manager.__enter__()
 
     yield conn
-    
+
     manager.force_rollback()
 
 
