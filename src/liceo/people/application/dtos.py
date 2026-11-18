@@ -120,6 +120,7 @@ class UpdateBasicDetailsDTO(BasicDetailsDTO):
     person_id: str
     updated_by: str
 
+
 @dataclass
 class PhotoDownloadDTO:
     person_id: str

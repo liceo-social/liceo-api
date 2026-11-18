@@ -8,7 +8,7 @@ from ..domain import entities, vo
 
 class ProjectService(ABC):
     @abstractmethod
-    def load(self, project_id: vo.ProjectId)-> entities.Project | None:
+    def load(self, project_id: vo.ProjectId) -> entities.Project | None:
         pass
 
     @abstractmethod

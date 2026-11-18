@@ -6,6 +6,12 @@ from liceo.labs.sherlock.application.service import EventStoreService
 from liceo.projects.application.dtos import IsCoordinatorInProjectsDTO
 from liceo.projects.application.service import ProjectService
 from liceo.storage.application.storage import Storage
+from liceo.contracts.projects import (
+    AddMemberToProjectsPort,
+    AddMemberToProjectsInput,
+    IsCoordinatorInProjectsPort,
+    IsCoordinatorInProjectsInput,
+)
 
 from ..adapters import mappers
 from ..application.dtos import (
@@ -28,17 +34,23 @@ from ..domain.vo import File, PersonId
 @managed_service
 class DatabasePersonService(PersonService, AbstractService):
     repository: PersonRepository
-    projects: ProjectService
     storage: Storage
+    add_member_to_projects_port: AddMemberToProjectsPort
+    is_coordinator_in_projects_port: IsCoordinatorInProjectsPort
     event_store: EventStoreService
 
     def get_create_command(self, dto: CreatePersonDTO) -> Person.CreatePersonCommand:
+        is_responsible_from_projects = (
+            self.is_coordinator_in_projects_port.is_coordinator_in_projects(
+                IsCoordinatorInProjectsInput(
+                    coordinator_id=dto.responsible, project_ids=dto.projects
+                )
+            )
+        )
         return mappers.Create.from_dto_to_create_person_command(
             id=self.repository.generate_person_id(),
             dto=dto,
-            is_responsible_from_projects=self.projects.is_coordinator_in_projects(
-                IsCoordinatorInProjectsDTO(dto.responsible, dto.projects)
-            ),
+            is_responsible_from_projects=is_responsible_from_projects,
         )
 
     @transactional()
@@ -54,9 +66,14 @@ class DatabasePersonService(PersonService, AbstractService):
             mappers.Create.create_person_identification_dto(saved)
         )
         # add person to projects
-        self.projects.add_new_member_to_projects(
-            mappers.Create.add_member_to_projects_dto(saved, dto.projects)
+        port_result = self.add_member_to_projects_port.add_member_to_projects(
+            AddMemberToProjectsInput(
+                person_id=saved.id.id, project_ids=dto.projects, added_by=dto.created_by
+            )
         )
+        # self.projects.add_new_member_to_projects(
+        #     mappers.Create.add_member_to_projects_dto(saved, port_result.projects)
+        # )
         # track events
         self.event_store.append(saved)
         return saved

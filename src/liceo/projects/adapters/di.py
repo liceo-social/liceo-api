@@ -2,11 +2,19 @@ from typing import Annotated
 
 from fastapi import Body, Depends, Path, Query
 
+from liceo.contracts.projects import (
+    AddMemberToProjectsPort,
+    IsCoordinatorInProjectsPort,
+)
 from liceo.infra.adapters.di import (
     ConnectionFactoryDependency,
     ConnectionManagerDependency,
     EventStoreDependency,
     TransactionManagerDependency,
+)
+from liceo.projects.adapters.ports import (
+    AddMemberToProjectsPortImpl,
+    IsCoordinatorInProjectsPortImpl,
 )
 from liceo.security.common.adapters.di import UserInfo
 from liceo.security.users.adapters.di import UsersServiceDependency
@@ -28,6 +36,32 @@ ProjectRepositoryDependency = Annotated[
     ProjectRepository, Depends(create_project_repository)
 ]
 
+# ------ PORTS
+
+
+def create_add_member_to_projects_port(
+    project_repository: ProjectRepositoryDependency, event_store: EventStoreDependency
+) -> AddMemberToProjectsPort:
+    return AddMemberToProjectsPortImpl(
+        projects=project_repository, event_store=event_store
+    )
+
+
+AddMemberToProjectsPortDependency = Annotated[
+    AddMemberToProjectsPort, Depends(create_add_member_to_projects_port)
+]
+
+
+def create_is_coordinator_in_projects_port(
+    project_repository: ProjectRepositoryDependency,
+) -> IsCoordinatorInProjectsPort:
+    return IsCoordinatorInProjectsPortImpl(projects=project_repository)
+
+
+IsCoordinatorInProjectsPortDependency = Annotated[
+    IsCoordinatorInProjectsPort, Depends(create_is_coordinator_in_projects_port)
+]
+
 # ------ SERVICES
 
 
@@ -37,6 +71,8 @@ def create_project_service(
     transaction_manager_factory: TransactionManagerDependency,
     connection_manager_factory: ConnectionManagerDependency,
     event_store: EventStoreDependency,
+    is_coordinator_in_projects_port: IsCoordinatorInProjectsPortDependency,
+    add_member_to_projects_port: AddMemberToProjectsPortDependency,
 ) -> ProjectService:
     return service.DatabaseAwareProjectService(
         projects=projects,
@@ -44,6 +80,8 @@ def create_project_service(
         transaction_manager_factory=transaction_manager_factory,
         connection_manager_factory=connection_manager_factory,
         event_store=event_store,
+        is_coordinator_in_projects_port=is_coordinator_in_projects_port,
+        add_member_to_projects_port=add_member_to_projects_port,
     )
 
 

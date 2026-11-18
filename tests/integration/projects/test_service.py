@@ -47,7 +47,7 @@ def test_add_coordinator_to_project(
     assert from_db.total == 2
 
 
-def test_add_member_to_project(
+def test_add_multiple_members_to_project(
     admin_user_id: str,
     created_person_fixture: CreatedPersonFixture,
     project_service: service.ProjectService,
@@ -62,6 +62,23 @@ def test_add_member_to_project(
     )
 
     assert len(members_added) == 1
+
+
+def test_add_member_to_multiple_projects(
+    admin_user_id: str,
+    created_person_fixture: CreatedPersonFixture,
+    project_service: service.ProjectService,
+):
+    new_project = project_service.create_project(get_create_project_dto(admin_user_id))
+    member_projects = project_service.add_new_member_to_projects(
+        dtos.AddMemberToProjectsDTO(
+            project_ids=[new_project.id.id],
+            person_id=created_person_fixture.id,
+            created_by=admin_user_id,
+        )
+    )
+
+    assert len(member_projects) == 1
 
 
 def test_filter_projects_by_name(

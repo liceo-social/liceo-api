@@ -3,6 +3,10 @@ from datetime import datetime
 
 import pytest
 
+from liceo.contracts.projects import (
+    AddMemberToProjectsPort,
+    IsCoordinatorInProjectsPort,
+)
 from liceo.labs.db.core import (
     ConnectionFactory,
     ConnectionManagerFactory,
@@ -14,27 +18,58 @@ from liceo.people.adapters.service import DatabasePersonService
 from liceo.people.application.dtos import CreatePersonDTO
 from liceo.people.application.service import PersonService
 from liceo.people.domain.vo import Genre, Sex
+from liceo.projects.adapters.ports import (
+    AddMemberToProjectsPortImpl,
+    IsCoordinatorInProjectsPortImpl,
+)
 from liceo.projects.adapters.repository import SQLProjectRepository
 from liceo.projects.adapters.service import DatabaseAwareProjectService
-from liceo.projects.application import service
+from liceo.projects.application import repository, service
 from liceo.projects.application.dtos import CreateProjectDTO
 from liceo.security.users.application.service import AbstractUsersService
 from liceo.storage.application.storage import Storage
 
 
 @pytest.fixture(scope="module")
-def project_service(
+def project_repository(
     connection_factory: ConnectionFactory,
+) -> repository.ProjectRepository:
+    return SQLProjectRepository(connection_factory)
+
+
+@pytest.fixture(scope="module")
+def add_member_to_projects_port(
+    project_repository: repository.ProjectRepository, event_store: EventStoreService
+) -> AddMemberToProjectsPort:
+    return AddMemberToProjectsPortImpl(
+        projects=project_repository, event_store=event_store
+    )
+
+
+@pytest.fixture(scope="module")
+def is_coordinator_in_projects_port(
+    project_repository: repository.ProjectRepository,
+) -> IsCoordinatorInProjectsPort:
+    return IsCoordinatorInProjectsPortImpl(projects=project_repository)
+
+
+@pytest.fixture(scope="module")
+def project_service(
     connection_manager_factory: ConnectionManagerFactory,
     transaction_factory: TransactionManagerFactory,
     event_store: EventStoreService,
     users_service: AbstractUsersService,
+    add_member_to_projects_port: AddMemberToProjectsPort,
+    is_coordinator_in_projects_port: IsCoordinatorInProjectsPort,
+    project_repository: repository.ProjectRepository,
 ) -> service.ProjectService:
     return DatabaseAwareProjectService(
         connection_manager_factory=connection_manager_factory,
         transaction_manager_factory=transaction_factory,
         event_store=event_store,
-        projects=SQLProjectRepository(connection_factory),
+        projects=project_repository,
+        add_member_to_projects_port=add_member_to_projects_port,
+        is_coordinator_in_projects_port=is_coordinator_in_projects_port,
         users=users_service,
     )
 
@@ -45,7 +80,8 @@ def person_service(
     connection_manager_factory: ConnectionManagerFactory,
     transaction_factory: TransactionManagerFactory,
     event_store: EventStoreService,
-    project_service: service.ProjectService,
+    add_member_to_projects_port: AddMemberToProjectsPort,
+    is_coordinator_in_projects_port: IsCoordinatorInProjectsPort,
     storage: Storage,
 ) -> PersonService:
     return DatabasePersonService(
@@ -54,7 +90,8 @@ def person_service(
         repository=SQLPersonRepository(factory=connection_factory),
         event_store=event_store,
         storage=storage,
-        projects=project_service,
+        is_coordinator_in_projects_port=is_coordinator_in_projects_port,
+        add_member_to_projects_port=add_member_to_projects_port,
     )
 
 

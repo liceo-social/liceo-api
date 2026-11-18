@@ -6,6 +6,7 @@ from liceo.labs.sherlock.domain.entities import AggregateEvent
 
 from ..domain import vo
 
+
 @dataclass(kw_only=True)
 class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
     @dataclass

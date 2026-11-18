@@ -8,7 +8,10 @@ from liceo.infra.adapters.di import (
     EventStoreDependency,
     TransactionManagerDependency,
 )
-from liceo.projects.adapters.di import ProjectServiceDependency
+from liceo.projects.adapters.di import (
+    AddMemberToProjectsPortDependency,
+    IsCoordinatorInProjectsPortDependency,
+)
 from liceo.security.common.adapters.di import UserInfo
 from liceo.storage.adapters.di import StorageDependency
 
@@ -35,17 +38,19 @@ def create_person_service(
     connection_manager_factory: ConnectionManagerDependency,
     transaction_manager_factory: TransactionManagerDependency,
     repository: PersonRepositoryDependency,
-    projects: ProjectServiceDependency,
     storage: StorageDependency,
     event_store: EventStoreDependency,
+    is_coordinator_in_projects_port: IsCoordinatorInProjectsPortDependency,
+    add_member_to_projects_port: AddMemberToProjectsPortDependency,
 ):
     return DatabasePersonService(
         connection_manager_factory=connection_manager_factory,
         transaction_manager_factory=transaction_manager_factory,
-        projects=projects,
         storage=storage,
         repository=repository,
         event_store=event_store,
+        is_coordinator_in_projects_port=is_coordinator_in_projects_port,
+        add_member_to_projects_port=add_member_to_projects_port,
     )
 
 

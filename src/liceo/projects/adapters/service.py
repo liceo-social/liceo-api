@@ -3,6 +3,13 @@ from dataclasses import dataclass
 from liceo.infra.domain.vo import Paged
 from liceo.labs.db.core import AbstractService, managed_service, transactional
 from liceo.labs.sherlock.application.service import EventStoreService
+from liceo.contracts.projects import (
+    AddMemberToProjectsPort,
+    AddMemberToProjectsInput,
+    IsCoordinatorInProjectsPort,
+    IsCoordinatorInProjectsResult,
+    IsCoordinatorInProjectsInput,
+)
 from liceo.security.users.application.service import AbstractUsersService
 
 from ..adapters import mappers
@@ -16,6 +23,8 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
     users: AbstractUsersService
     projects: repository.ProjectRepository
     event_store: EventStoreService
+    add_member_to_projects_port: AddMemberToProjectsPort
+    is_coordinator_in_projects_port: IsCoordinatorInProjectsPort
 
     def load(self, project_id: vo.ProjectId) -> entities.Project | None:
         return self.projects.find_project_by_id(project_id.id)
@@ -24,7 +33,7 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
     def create_project(self, dto: dtos.CreateProjectDTO) -> entities.Project:
         # create entity
         command = mappers.from_create_dto_to_create_command(
-            self.projects.generate_id(), dto
+            id=self.projects.generate_id(), dto=dto
         )
         project = entities.Project.create(command)
         # save entity
@@ -69,9 +78,11 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         return self.projects.find_all_coordinators_by_project_ids(dto.projects)
 
     def is_coordinator_in_projects(self, dto: dtos.IsCoordinatorInProjectsDTO) -> bool:
-        return self.projects.is_coordinator_in_projects(
-            dto.coordinator_id, dto.project_ids
-        )
+        return self.is_coordinator_in_projects_port.is_coordinator_in_projects(
+            IsCoordinatorInProjectsInput(
+                coordinator_id=dto.coordinator_id, project_ids=dto.project_ids
+            )
+        ).is_in_projects
 
     @transactional()
     def add_multiple_members(
@@ -102,12 +113,16 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         self, dto: dtos.AddMemberToProjectsDTO
     ) -> list[vo.ProjectMember]:
         return [
-            self.add_multiple_members(
-                dtos.AddMultipleMembersDTO(
-                    created_by=dto.created_by,
-                    people_ids=[dto.person_id],
-                    project_id=project_id,
-                )
+            vo.ProjectMember(
+                person_id=dto.person_id,
+                project_id=project_added_id,
+                added_by=dto.created_by,
             )
-            for project_id in dto.project_ids
+            for project_added_id in self.add_member_to_projects_port.add_member_to_projects(
+                AddMemberToProjectsInput(
+                    person_id=dto.person_id,
+                    project_ids=dto.project_ids,
+                    added_by=dto.created_by,
+                )
+            ).projects
         ]
