@@ -1,9 +1,13 @@
 from liceo.projects.application import dtos, service
 
+from .conftest import CreatedPersonFixture
 
-def get_create_project_dto(created_by: str) -> dtos.CreateProjectDTO:
+
+def get_create_project_dto(
+    created_by: str, name: str = "New Project"
+) -> dtos.CreateProjectDTO:
     return dtos.CreateProjectDTO(
-        name="New Project",
+        name=name,
         description="This project is meant to help people",
         created_by=created_by,
     )
@@ -18,3 +22,91 @@ def test_create_project_successfully(
     assert len(saved.coordinators) == 1
     assert saved.owner
     assert saved.id.id
+
+
+def test_add_coordinator_to_project(
+    admin_user_id: str, normal_user_id: str, project_service: service.ProjectService
+):
+    saved = project_service.create_project(get_create_project_dto(admin_user_id))
+    assert len(saved.coordinators) == 1
+
+    added_coordinators = project_service.add_multiple_coordinators(
+        dtos.AddMultipleCoordinatorsDTO(
+            user_ids=[normal_user_id],
+            project_id=saved.id.id,
+            is_owner=False,
+            added_by=admin_user_id,
+        )
+    )
+    assert len(added_coordinators) == 1
+    assert added_coordinators[0].is_owner == False
+
+    from_db = project_service.find_all_coordinators_by_project_ids(
+        dtos.FindAllCoordinatorsByProjectIdsDTO(projects=[saved.id.id])
+    )
+    assert from_db.total == 2
+
+
+def test_add_member_to_project(
+    admin_user_id: str,
+    created_person_fixture: CreatedPersonFixture,
+    project_service: service.ProjectService,
+):
+    new_project = project_service.create_project(get_create_project_dto(admin_user_id))
+    members_added = project_service.add_multiple_members(
+        dtos.AddMultipleMembersDTO(
+            project_id=new_project.id.id,
+            people_ids=[created_person_fixture.id],
+            created_by=admin_user_id,
+        )
+    )
+
+    assert len(members_added) == 1
+
+
+def test_filter_projects_by_name(
+    admin_user_id: str, project_service: service.ProjectService
+):
+    project_a = project_service.create_project(
+        get_create_project_dto(created_by=admin_user_id, name="project_a")
+    )
+    project_b = project_service.create_project(
+        get_create_project_dto(created_by=admin_user_id, name="project_b")
+    )
+
+    result_a = project_service.filter_projects(dtos.FilterProjectsDTO(name="project_a"))
+
+    assert result_a.total == 1
+    assert result_a.data[0].name == project_a.name
+
+    result_b = project_service.filter_projects(dtos.FilterProjectsDTO(name="project_b"))
+
+    assert result_b.total == 1
+    assert result_b.data[0].name == project_b.name
+
+    result_c = project_service.filter_projects(dtos.FilterProjectsDTO())
+
+    assert result_c.total == 2
+
+
+def test_find_coordinators_by_project_ids(
+    admin_user_id: str, normal_user_id: str, project_service: service.ProjectService
+):
+    project = project_service.create_project(
+        get_create_project_dto(created_by=admin_user_id, name="project_a")
+    )
+
+    assert len(project.coordinators) == 1
+
+    project_service.add_multiple_coordinators(
+        dtos.AddMultipleCoordinatorsDTO(
+            user_ids=[normal_user_id],
+            project_id=project.id.id,
+            is_owner=False,
+            added_by=admin_user_id,
+        )
+    )
+
+    reloaded = project_service.load(project.id)
+
+    assert len(reloaded.coordinators) == 2

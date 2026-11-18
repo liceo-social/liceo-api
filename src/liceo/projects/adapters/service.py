@@ -17,6 +17,9 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
     projects: repository.ProjectRepository
     event_store: EventStoreService
 
+    def load(self, project_id: vo.ProjectId) -> entities.Project | None:
+        return self.projects.find_project_by_id(project_id.id)
+
     @transactional()
     def create_project(self, dto: dtos.CreateProjectDTO) -> entities.Project:
         # create entity

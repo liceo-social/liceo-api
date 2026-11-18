@@ -1,3 +1,6 @@
+from dataclasses import dataclass
+from datetime import datetime
+
 import pytest
 
 from liceo.labs.db.core import (
@@ -6,10 +9,17 @@ from liceo.labs.db.core import (
     TransactionManagerFactory,
 )
 from liceo.labs.sherlock.application.service import EventStoreService
+from liceo.people.adapters.repository import SQLPersonRepository
+from liceo.people.adapters.service import DatabasePersonService
+from liceo.people.application.dtos import CreatePersonDTO
+from liceo.people.application.service import PersonService
+from liceo.people.domain.vo import Genre, Sex
 from liceo.projects.adapters.repository import SQLProjectRepository
 from liceo.projects.adapters.service import DatabaseAwareProjectService
 from liceo.projects.application import service
+from liceo.projects.application.dtos import CreateProjectDTO
 from liceo.security.users.application.service import AbstractUsersService
+from liceo.storage.application.storage import Storage
 
 
 @pytest.fixture(scope="module")
@@ -27,3 +37,61 @@ def project_service(
         projects=SQLProjectRepository(connection_factory),
         users=users_service,
     )
+
+
+@pytest.fixture(scope="module")
+def person_service(
+    connection_factory: ConnectionFactory,
+    connection_manager_factory: ConnectionManagerFactory,
+    transaction_factory: TransactionManagerFactory,
+    event_store: EventStoreService,
+    project_service: service.ProjectService,
+    storage: Storage,
+) -> PersonService:
+    return DatabasePersonService(
+        connection_manager_factory=connection_manager_factory,
+        transaction_manager_factory=transaction_factory,
+        repository=SQLPersonRepository(factory=connection_factory),
+        event_store=event_store,
+        storage=storage,
+        projects=project_service,
+    )
+
+
+@dataclass
+class CreatedPersonFixture:
+    id: str
+    created_by: str
+
+
+@pytest.fixture()
+def created_person_fixture(
+    admin_user_id: str, project_service: PersonService, person_service: PersonService
+) -> CreatedPersonFixture:
+    initial_project = project_service.create_project(
+        CreateProjectDTO(
+            name="Initial Project", description="description", created_by=admin_user_id
+        )
+    )
+    person = person_service.save_person(
+        CreatePersonDTO(
+            name="Name",
+            surname="Surname",
+            birthdate=datetime.now(),
+            alias="Alias",
+            sex=Sex.MALE,
+            genre=Genre.HETERO,
+            responsible=admin_user_id,
+            official_id_type="DNI",
+            official_id_value="3",
+            official_id_expiration_date=datetime.now(),
+            emergency_contact_notes="notes",
+            emergency_contact_relationship="FAMILY",
+            emergency_contact_type="PHONE",
+            emergency_contact_value="3333333",
+            projects=[initial_project.id.id],
+            created_by=admin_user_id,
+        )
+    )
+
+    return CreatedPersonFixture(person.id.id, created_by=admin_user_id)

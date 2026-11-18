@@ -1,3 +1,5 @@
+from dataclasses import dataclass
+
 import pytest
 
 from liceo.labs.db.core import (
@@ -16,7 +18,11 @@ from liceo.projects.application.service import ProjectService
 from liceo.security.users.application.service import AbstractUsersService
 from liceo.storage.application.storage import Storage
 
-from .fixtures import ProjectFixture
+
+@dataclass
+class ProjectFixture:
+    id: str
+    created_by: str
 
 
 @pytest.fixture(scope="module")

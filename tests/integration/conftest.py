@@ -8,12 +8,19 @@ from liceo.labs.db.core import (
     TransactionManager,
     TransactionManagerFactory,
 )
-from liceo.security.users.adapters.repositories import SQLUsersRepository
-from liceo.security.users.adapters.service import UsersService
-from liceo.security.users.application.service import AbstractUsersService
 from liceo.labs.sherlock.adapters.repository import SQLEventStoreRepository
 from liceo.labs.sherlock.adapters.service import DatabaseEventStoreService
 from liceo.labs.sherlock.application.service import EventStoreService
+from liceo.security.users.adapters.repositories import SQLUsersRepository
+from liceo.security.users.adapters.service import UsersService
+from liceo.security.users.application.dtos import (
+    SendResetPasswordMessageByMailDTO,
+)
+from liceo.security.users.application.service import (
+    AbstractUsersService,
+    UserNotificationService,
+)
+from liceo.security.users.domain.entities import User
 from liceo.storage.adapters.storage import LocalStorage
 from liceo.storage.application.storage import Storage
 
@@ -82,9 +89,12 @@ def transaction_rollback_on_every_test(connection_factory: ConnectionFactory):
     manager.force_rollback()
 
 
-@pytest.fixture(scope="session")
-def admin_user_id() -> str:
-    return "ZLP35KRt4jm8EkaebeWjJP"
+class MockedNotificationService(UserNotificationService):
+    def send_activation_message(self, user: User) -> User:
+        pass
+
+    def send_reset_password_message(self, dto: SendResetPasswordMessageByMailDTO):
+        pass
 
 
 @pytest.fixture(scope="session")
@@ -100,9 +110,18 @@ def users_service(
         tokens=None,
         images=None,
         security=None,
-        notifications=None,
+        notifications=MockedNotificationService(),
         event_store=event_store,
         users=SQLUsersRepository(factory=connection_factory),
     )
-
     return users_service
+
+
+@pytest.fixture()
+def admin_user_id() -> str:
+    return "ZLP35KRt4jm8EkaebeWjJP"
+
+
+@pytest.fixture()
+def normal_user_id() -> str:
+    return "UAF65EbeDYf7X8CfjZfoqM"

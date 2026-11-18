@@ -4,28 +4,31 @@ from ..application import dtos
 from ..domain import entities, vo
 
 
+def from_row_to_project_coordinator(row: dict) -> vo.ProjectCoordinator:
+    return vo.ProjectCoordinator(
+        project_id=vo.ProjectId(row["project_id"]),
+        user_id=vo.UserId(row["user_id"]),
+        is_owner=row["is_owner"],
+        created_by=vo.UserId(row["created_by"]),
+    )
+
+
 def from_row_to_project(row: dict) -> entities.Project | None:
     print(row)
     if not row:
         return
-    project = entities.Project(vo.ProjectId(row["id"]))
+    project = entities.Project(id=vo.ProjectId(id=row["id"]))
     project._version = row["version"]
     project.name = row["name"]
     project.description = row["description"]
     project.audit = AuditInfo(created_by=vo.UserId(row["created_by"]))
     project.audit.created_at = row["created_at"]
+
+    if row.get("coordinators", None):
+        for coordinator in row["coordinators"]:
+            project.coordinators.append(from_row_to_project_coordinator(coordinator))
+
     return project
-
-
-def from_row_to_project_coordinator(row: dict) -> vo.ProjectCoordinator:
-    coordinator = entities.ProjectCoordinator(vo.ProjectCoordinatorId(row["id"]))
-    coordinator._version = row["version"]
-    coordinator.project = vo.ProjectId(row["project_id"])
-    coordinator.user = vo.UserId(row["user_id"])
-    coordinator.is_owner = row["is_owner"]
-    coordinator.audit = AuditInfo(created_by=vo.UserId(row["created_by"]))
-    coordinator.audit.created_at = row["created_at"]
-    return coordinator
 
 
 def from_create_dto_to_create_command(id: vo.ProjectId, dto: dtos.CreateProjectDTO):

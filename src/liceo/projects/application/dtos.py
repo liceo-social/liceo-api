@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from liceo.infra.domain.vo import Pagination
 
@@ -12,8 +12,8 @@ class CreateProjectDTO:
 
 @dataclass
 class FilterProjectsDTO:
-    name: str | None
-    pagination: Pagination
+    name: str | None = field(default=None)
+    pagination: Pagination | None = field(default_factory=Pagination)
 
 
 @dataclass

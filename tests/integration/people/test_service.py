@@ -6,7 +6,7 @@ from liceo.people.application import dtos
 from liceo.people.application.service import PersonService
 from liceo.people.domain import vo
 
-from .fixtures import ProjectFixture
+from .conftest import ProjectFixture
 
 
 def get_person_dto(project: ProjectFixture) -> dtos.CreatePersonDTO:
