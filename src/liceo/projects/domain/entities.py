@@ -4,7 +4,7 @@ from typing import override
 from liceo.infra.domain.entities import AuditableAggregate
 from liceo.labs.sherlock.domain.entities import AggregateEvent
 
-from ..domain import vo
+from ..domain import errors, vo
 
 
 @dataclass(kw_only=True)
@@ -82,6 +82,24 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
                     )
                 )
 
+    @dataclass
+    class RemoveMembersCommand:
+        removed_by: vo.UserId
+        member_ids: list[vo.PersonId]
+
+    @dataclass(kw_only=True)
+    class MembersRemoved(AggregateEvent):
+        event_type: str = "MULTIPLE_MEMBERS_REMOVED"
+        people_ids: list[str]
+        project_id: str
+        removed_by: str
+
+        def handle(self, aggregate: "Project"):
+            aggregate.mark_updated_by(vo.UserId(self.removed_by))
+            for member in aggregate.members:
+                if member.person_id.id in self.people_ids:
+                    aggregate.members.remove(member)
+
     name: str | None = field(default=None)
     description: str | None = field(default=None)
     coordinators: list[vo.ProjectCoordinator] = field(default_factory=list)
@@ -127,6 +145,19 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
                 project_id=cmd.project_id,
                 created_by=cmd.created_by,
                 event_by=vo.UserId(cmd.created_by),
+            )
+        )
+
+    def remove_members(self, cmd: RemoveMembersCommand):
+        if not cmd.removed_by:
+            raise errors.MissingRemovedBy()
+
+        return self.append(
+            self.MembersRemoved(
+                people_ids=[id.id for id in cmd.member_ids],
+                project_id=self.id.id,
+                removed_by=cmd.removed_by.id,
+                event_by=cmd.removed_by,
             )
         )
 

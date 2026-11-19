@@ -51,3 +51,9 @@ class ProjectRepository(ABC):
         self, project_id: str, people_ids: list[str], added_by: str
     ) -> list[vo.ProjectMember]:
         pass
+
+    @abstractmethod
+    def remove_members_from_project(
+        self, project_id: str, people_ids: list[str], removed_by: str
+    ) -> list[vo.ProjectMember]:
+        pass

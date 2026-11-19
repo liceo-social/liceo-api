@@ -2,7 +2,10 @@ from typing import Any, List, Sequence
 from liceo.labs.utils import singleton
 from liceo.infra.domain.vo import DatabaseConfig
 from sqlalchemy import Connection as SAConnection, create_engine, text, bindparam
-from liceo.labs.db.core import Connection as LiceoConnection, ConnectionFactory as LiceoConnectionFactory
+from liceo.labs.db.core import (
+    Connection as LiceoConnection,
+    ConnectionFactory as LiceoConnectionFactory,
+)
 from liceo.labs.db.core import ExecutionParams, Mapping
 
 
@@ -45,8 +48,20 @@ class SQLAlchemyConnection(LiceoConnection):
         result = self._conn.execute(statement=text(sql), parameters=params)
         return [dict(one._mapping) for one in result.fetchall() if one]
 
-    def execute(self, sql: str, params: ExecutionParams | None = None) -> Any:
-        return self._conn.execute(statement=text(sql), parameters=params)
+    def execute(
+        self,
+        sql: str,
+        params: ExecutionParams | None = None,
+        expanded_params: ExecutionParams | None = None,
+    ) -> Any:
+        final_params = params
+        final_query = text(sql)
+        if expanded_params:
+            query, bind_params = self._prepare_query(sql, expanded_params)
+            final_params = self.join_params(params, bind_params)
+            final_query = query
+
+        return self._conn.execute(statement=final_query, parameters=final_params)
 
     def begin(self) -> None:
         self._conn.begin()
@@ -81,7 +96,7 @@ class SQLAlchemyConnectionFactory(LiceoConnectionFactory):
             pool_timeout=database_config.pool_timeout,
             max_overflow=database_config.max_overflow,
             pool_recycle=database_config.pool_recycle,
-            pool_pre_ping=database_config.pool_pre_ping
+            pool_pre_ping=database_config.pool_pre_ping,
         )
 
     def create(self) -> LiceoConnection:

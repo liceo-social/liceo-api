@@ -1,13 +1,15 @@
 from dataclasses import dataclass
-from liceo.labs.sherlock.application.service import EventStoreService
+
 from liceo.contracts.projects import (
-    AddMemberToProjectsPort,
     AddMemberToProjectsInput,
+    AddMemberToProjectsPort,
     AddMemberToProjectsResult,
-    IsCoordinatorInProjectsPort,
     IsCoordinatorInProjectsInput,
+    IsCoordinatorInProjectsPort,
     IsCoordinatorInProjectsResult,
 )
+from liceo.labs.sherlock.application.service import EventStoreService
+
 from ..application.repository import ProjectRepository
 from ..domain.entities import Project
 from . import mappers
@@ -38,6 +40,11 @@ class AddMemberToProjectsPortImpl(AddMemberToProjectsPort):
                 )
             )
             project = self.projects.mark_updated(project)
+            self.projects.add_members_to_project(
+                project_id=project.id.id,
+                people_ids=[input.person_id],
+                added_by=input.added_by,
+            )
             self.event_store.append(project)
 
         return AddMemberToProjectsResult(success=True, projects=input.project_ids)

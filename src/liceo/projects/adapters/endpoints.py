@@ -85,3 +85,17 @@ def find_all_coordinators_by_project_ids(
     return responses.ListProjectsCoordinatorsResponse.from_paged(
         service.find_all_coordinators_by_project_ids(request.to_dto())
     )
+
+
+@router.delete(
+    path="{project_id}/members",
+    summary="Deletes members from the project",
+    dependencies=[has_permission(permissions.PROJECTS_REMOVE_MEMBERSHIP)],
+    openapi_extra={**open_api_permissions([permissions.PROJECTS_REMOVE_MEMBERSHIP])},
+)
+def remove_members_from_project(
+    request: di.RemoveMembersRequestDependency, service: di.ProjectServiceDependency
+) -> responses.RemoveMembersResponse:
+    return responses.RemoveMembersResponse.from_list(
+        service.remove_members_from_project(request.to_dto())
+    )

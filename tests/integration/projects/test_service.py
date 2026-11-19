@@ -127,3 +127,35 @@ def test_find_coordinators_by_project_ids(
     reloaded = project_service.load(project.id)
 
     assert len(reloaded.coordinators) == 2
+
+
+def test_remove_members_from_project(
+    admin_user_id: str,
+    project_service: service.ProjectService,
+    created_person_fixture: CreatedPersonFixture,
+):
+    new_project = project_service.create_project(get_create_project_dto(admin_user_id))
+    member_projects = project_service.add_new_member_to_projects(
+        dtos.AddMemberToProjectsDTO(
+            project_ids=[new_project.id.id],
+            person_id=created_person_fixture.id,
+            created_by=admin_user_id,
+        )
+    )
+
+    assert len(member_projects) == 1
+
+    removed_members = project_service.remove_members_from_project(
+        dtos.RemoveMembersFromProjectDTO(
+            project_id=new_project.id.id,
+            people_ids=[created_person_fixture.id],
+            removed_by=admin_user_id,
+        )
+    )
+
+    assert len(removed_members) == 1
+    assert removed_members[0].person_id.id == created_person_fixture.id
+
+    reloaded_project = project_service.load(new_project.id)
+
+    assert len(reloaded_project.members) == 0

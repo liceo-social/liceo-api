@@ -29,7 +29,12 @@ class Connection(ABC):
         pass
 
     @abstractmethod
-    def execute(self, sql: str, params: ExecutionParams | None = None) -> Any:
+    def execute(
+        self,
+        sql: str,
+        params: ExecutionParams | None = None,
+        expanded_params: ExecutionParams | None = None,
+    ) -> Any:
         pass
 
     @abstractmethod
@@ -60,6 +65,13 @@ class Connection(ABC):
     def close(self) -> None:
         pass
 
+    def join_params(self, left: ExecutionParams, right: ExecutionParams)-> ExecutionParams:
+        if isinstance(left, Mapping) and isinstance(right, Mapping):
+            return {**left, **right}
+
+        if isinstance(left, Sequence) and isinstance(right, Sequence):
+            return [*left, *right]
+
 
 class ConnectionFactory(ABC):
     @abstractmethod
@@ -78,7 +90,9 @@ _transaction_depth: ContextVar[int] = ContextVar(
 )
 
 
-class ConnectionManager(AbstractContextManager, logged("liceo.db.core.ConnectionManager")):
+class ConnectionManager(
+    AbstractContextManager, logged("liceo.db.core.ConnectionManager")
+):
     """
     Ambient connection scope without transaction semantics.
     """
@@ -164,7 +178,6 @@ class TransactionManager:
                     _current_connection.reset(self._conn_token)
                     if self._conn:
                         self._conn.close()
-
 
     def force_rollback(self):
         if self._conn:
@@ -264,6 +277,7 @@ def _wrap_with_connection(fn):
     def wrapper(self, *args, **kwargs):
         with self.connection_manager_factory():
             return fn(self, *args, **kwargs)
+
     return wrapper
 
 
@@ -278,5 +292,7 @@ def transactional():
         def wrapper(self, *args, **kwargs):
             with self.transaction_manager_factory():
                 return fn(self, *args, **kwargs)
+
         return wrapper
+
     return decorator

@@ -92,3 +92,12 @@ def from_inserted_members_to_cmd(
         people_ids=[x.person_id.id for x in inserted],
         created_by=inserted[0].added_by.id,
     )
+
+
+def from_remove_members_dto_to_cmd(
+    dto: dtos.RemoveMembersFromProjectDTO,
+) -> entities.Project.RemoveMembersCommand:
+    return entities.Project.RemoveMembersCommand(
+        removed_by=vo.UserId(dto.removed_by),
+        member_ids=[vo.PersonId(person) for person in dto.people_ids],
+    )

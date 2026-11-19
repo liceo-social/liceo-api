@@ -1,15 +1,14 @@
 from dataclasses import dataclass
 
+from liceo.contracts.projects import (
+    AddMemberToProjectsInput,
+    AddMemberToProjectsPort,
+    IsCoordinatorInProjectsInput,
+    IsCoordinatorInProjectsPort,
+)
 from liceo.infra.domain.vo import Paged
 from liceo.labs.db.core import AbstractService, managed_service, transactional
 from liceo.labs.sherlock.application.service import EventStoreService
-from liceo.contracts.projects import (
-    AddMemberToProjectsPort,
-    AddMemberToProjectsInput,
-    IsCoordinatorInProjectsPort,
-    IsCoordinatorInProjectsResult,
-    IsCoordinatorInProjectsInput,
-)
 from liceo.security.users.application.service import AbstractUsersService
 
 from ..adapters import mappers
@@ -125,4 +124,34 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
                     added_by=dto.created_by,
                 )
             ).projects
+        ]
+
+    @transactional()
+    def remove_members_from_project(
+        self, dto: dtos.RemoveMembersFromProjectDTO
+    ) -> list[vo.ProjectMember]:
+        project = self.projects.find_project_by_id(dto.project_id)
+
+        # silently end if no project is found
+        if not project:
+            return []
+
+        # modify domain entity
+        project = project.remove_members(mappers.from_remove_members_dto_to_cmd(dto))
+        # persist change in entity
+        self.projects.mark_updated(project)
+        # update event sourcing
+        self.event_store.append(project)
+        # persist removal from project
+        removed_members = self.projects.remove_members_from_project(
+            dto.project_id, dto.people_ids, dto.removed_by
+        )
+
+        return [
+            vo.ProjectMember(
+                project_id=vo.ProjectId(dto.project_id),
+                person_id=member.person_id,
+                added_by=vo.UserId(dto.removed_by),
+            )
+            for member in removed_members
         ]

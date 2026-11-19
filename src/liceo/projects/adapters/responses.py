@@ -99,3 +99,20 @@ class ListProjectsCoordinatorsResponse(BaseModel):
             if next:
                 result.append(next)
         return ListProjectsCoordinatorsResponse(data=result, total=len(result))
+
+
+class RemoveMembersResponse(BaseModel):
+    data: list[ProjectMemberResponse]
+    total: int
+
+    @staticmethod
+    def from_list(members: list[ProjectMember]):
+        return ListProjectMembersResponse(
+            data=[
+                ProjectMemberResponse(
+                    person=member.person_id.id, project=member.project_id.id
+                )
+                for member in members
+            ],
+            total=len(members),
+        )

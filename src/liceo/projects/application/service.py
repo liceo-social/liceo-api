@@ -46,3 +46,9 @@ class ProjectService(ABC):
         self, dto: dtos.AddMemberToProjectsDTO
     ) -> list[vo.ProjectMember]:
         pass
+
+    @abstractmethod
+    def remove_members_from_project(
+        self, dto: dtos.RemoveMembersFromProjectDTO
+    ) -> list[vo.ProjectMember]:
+        pass

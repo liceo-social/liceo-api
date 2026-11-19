@@ -75,3 +75,20 @@ class FindAllCoordinatorsByProjectsRequest(BaseModel):
 
     def to_dto(self) -> dtos.FindAllCoordinatorsByProjectIdsDTO:
         return dtos.FindAllCoordinatorsByProjectIdsDTO(projects=self.projects)
+
+
+class RemoveMembersPyaload(BaseModel):
+    people_ids: list[str]
+
+
+class RemoveMembersRequest(BaseModel):
+    project_id: str
+    people_ids: list[str]
+    removed_by: str
+
+    def to_dto(self):
+        return dtos.RemoveMembersFromProjectDTO(
+            project_id=self.project_id,
+            people_ids=self.people_ids,
+            removed_by=self.removed_by,
+        )

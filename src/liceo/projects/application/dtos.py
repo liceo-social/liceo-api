@@ -31,6 +31,13 @@ class AddMemberToProjectsDTO:
 
 
 @dataclass
+class RemoveMembersFromProjectDTO:
+    project_id: str
+    people_ids: list[str]
+    removed_by: str
+
+
+@dataclass
 class AddMultipleCoordinatorsDTO:
     user_ids: list[str]
     project_id: str

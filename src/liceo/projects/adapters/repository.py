@@ -79,7 +79,7 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
                 "project_id": project.id.id,
                 "version": project._version,
                 "last_updated_at": project.last_updated_at,
-                "last_updated_by": project.last_updated_by,
+                "last_updated_by": project.last_updated_by.id,
             },
         )
         return project
@@ -132,4 +132,21 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
                 added_by=vo.UserId(added_by),
             )
             for project, person in inserted_rows
+        ]
+
+    def remove_members_from_project(
+        self, project_id: str, people_ids: list[str], removed_by: str
+    ) -> list[vo.ProjectMember]:
+        removed_rows = self._get_connection().execute(
+            sql=self.resolve_sql(self.remove_members_from_project),
+            params={"project_id": project_id},
+            expanded_params={"people_ids": people_ids},
+        )
+        return [
+            vo.ProjectMember(
+                project_id=vo.ProjectId(project),
+                person_id=vo.PersonId(person),
+                added_by=vo.UserId(removed_by),
+            )
+            for project, person in removed_rows
         ]

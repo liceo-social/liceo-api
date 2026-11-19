@@ -54,7 +54,6 @@ def test_create_fails_because_missing_projects():
                 is_responsible_from_projects=True,
                 created_by=UserId(id="user-id"),
                 projects=[],
-
             )
         )
 
