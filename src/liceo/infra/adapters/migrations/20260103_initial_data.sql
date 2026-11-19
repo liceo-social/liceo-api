@@ -102,6 +102,8 @@ INSERT INTO liceo_permissions (id, name, description) VALUES ('LGoiyMGdNGPFXhzVP
 INSERT INTO liceo_permissions (id, name, description) VALUES ('KrMBkC2Qg5aBFo2GoTMe7z', 'PROJECTS_ADD_MEMBERSHIP', 'allows to add a person to the project');
 INSERT INTO liceo_permissions (id, name, description) VALUES ('8fvxbEm9GZ96gAmF67EExy', 'PROJECTS_ADD_COORDINATOR', 'allows to add a coordinator to the project');
 INSERT INTO liceo_permissions (id, name, description) VALUES ('JEaWqpg6guams3awBJ2QTb', 'PROJECTS_QUERY_COORDINATORS_BY_PROJECTS', 'allows to find coordinators in the projects passed');
+INSERT INTO liceo_permissions (id, name, description) VALUES ('B7PK6uemcSQC55EpAxE6rm', 'PROJECTS_REMOVE_MEMBERSHIP', 'allows to remove members from projects');
+INSERT INTO liceo_permissions (id, name, description) VALUES ('gJkuitqMPw9wEnjgsNpLWA', 'PROJECTS_REMOVE_COORDINATOR', 'allows to remove coordinators from projects');
 
 
 -- #######################
@@ -203,7 +205,10 @@ INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeG
 INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeGLfmboVS7PkXC', '8fvxbEm9GZ96gAmF67EExy');
 -- ADMIN/PROJECTS_QUERY_COORDINATORS_BY_PROJECTS
 INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeGLfmboVS7PkXC', 'JEaWqpg6guams3awBJ2QTb');
-
+-- ADMIN/PROJECT_REMOVE_MEMBER
+INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeGLfmboVS7PkXC', 'B7PK6uemcSQC55EpAxE6rm');
+-- ADMIN/PROJECT_REMOVE_COORDINATOR
+INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeGLfmboVS7PkXC', 'gJkuitqMPw9wEnjgsNpLWA');
 
 -- #######################
 -- ###   ROLES_USERS   ###
