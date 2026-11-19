@@ -181,3 +181,24 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
             )
             for member in removed_members
         ]
+
+    def remove_coordinators_from_project(
+        self, dto: dtos.RemoveCoordinatorsFromProjectDTO
+    ) -> list[vo.ProjectCoordinator]:
+        project = self.load(vo.ProjectId(dto.project_id))
+
+        if not project:
+            raise errors.ProjectNoutFoundError()
+
+        if not self.is_coordinator_in_projects_port.is_coordinator_in_projects(
+            IsCoordinatorInProjectsInput(
+                coordinator_id=dto.removed_by, project_ids=[dto.project_id]
+            )
+        ):
+            raise errors.UserIsNotACoordinator()
+
+        return self.projects.remove_coordinators_from_project(
+            project_id=dto.project_id,
+            coordinator_ids=dto.coordinator_ids,
+            removed_by=dto.removed_by,
+        )

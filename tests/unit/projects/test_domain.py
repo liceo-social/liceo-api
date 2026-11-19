@@ -1,4 +1,5 @@
-from liceo.projects.domain import entities, vo
+import pytest
+from liceo.projects.domain import entities, vo, errors
 
 
 def test_create_project_succeeds():
@@ -50,3 +51,56 @@ def test_remove_projects_from_project():
     assert project.members[0].person_id == vo.PersonId("person-2")
     assert project.members[0].project_id == project.id
     assert project.members[0].added_by == vo.UserId("admin-user")
+
+
+def test_remove_coordinators_from_project():
+    project = entities.Project.create(
+        entities.Project.CreateProjectCommand(
+            id=vo.ProjectId(id="project-id"),
+            name="my project",
+            description="description of my project",
+            created_by="user-id",
+        )
+    )
+
+    assert len(project.coordinators) == 1
+    assert project._version == 2
+
+    project = project.add_coordinators(
+        entities.Project.AddMultipleCoordinatorsCommand(
+            user_ids=["new_coordinator_id"],
+            project_id=project.id.id,
+            is_owner=False,
+            added_by="user-id",
+        )
+    )
+
+    assert len(project.coordinators) == 2
+    assert project._version == 3
+
+    project = project.remove_coordinators(
+        entities.Project.RemoveCoordinatorsCommand(
+            coordinator_ids=["new_coordinator_id"], removed_by=vo.UserId("user-id")
+        )
+    )
+
+    assert len(project.coordinators) == 1
+    assert project._version == 4
+
+
+def test_remove_coordinator_fails_because_there_is_only_one():
+    with pytest.raises(errors.CantRemoveTheOnlyRemainingCoordinator):
+        project = entities.Project.create(
+            entities.Project.CreateProjectCommand(
+                id=vo.ProjectId(id="project-id"),
+                name="my project",
+                description="description of my project",
+                created_by="user-id",
+            )
+        )
+
+        project.remove_coordinators(
+            entities.Project.RemoveCoordinatorsCommand(
+                coordinator_ids=["user_id"], removed_by=vo.UserId("user-id")
+            )
+        )

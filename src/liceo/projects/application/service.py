@@ -52,3 +52,8 @@ class ProjectService(ABC):
         self, dto: dtos.RemoveMembersFromProjectDTO
     ) -> list[vo.ProjectMember]:
         pass
+
+    def remove_coordinators_from_project(
+        self, dto: dtos.RemoveCoordinatorsFromProjectDTO
+    ) -> list[vo.ProjectCoordinator]:
+        pass

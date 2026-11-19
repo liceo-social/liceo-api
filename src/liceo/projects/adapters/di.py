@@ -142,7 +142,7 @@ FindAllCoordinatorsByProjectsRequestDependency = Annotated[
 def create_remove_members_from_project(
     user_info: UserInfo,
     project_id: str = Path(),
-    payload: requests.RemoveMembersPyaload = Body(),
+    payload: requests.RemoveMembersPayload = Body(),
 ):
     return requests.RemoveMembersRequest(
         project_id=project_id, removed_by=user_info.id, people_ids=payload.people_ids
@@ -151,4 +151,21 @@ def create_remove_members_from_project(
 
 RemoveMembersRequestDependency = Annotated[
     requests.RemoveMembersRequest, Depends(create_remove_members_from_project)
+]
+
+
+def create_remove_coordinators_from_project(
+    user_info: UserInfo,
+    project_id: str = Path(),
+    payload: requests.RemoveCoordinatorsPayload = Body(),
+):
+    return requests.RemoveCoordinatorsRequest(
+        project_id=project_id,
+        coordinator_ids=payload.coordinator_ids,
+        removed_by=user_info.id,
+    )
+
+
+RemoveCoordinatorsRequestDependency = Annotated[
+    requests.RemoveCoordinatorsRequest, Depends(create_remove_coordinators_from_project)
 ]

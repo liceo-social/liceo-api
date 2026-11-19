@@ -150,3 +150,21 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
             )
             for project, person in removed_rows
         ]
+
+    def remove_coordinators_from_project(
+        self, project_id: str, coordinator_ids: list[str], removed_by: str
+    ) -> list[vo.ProjectCoordinator]:
+        removed_rows = self._get_connection().execute(
+            sql=self.resolve_sql(self.remove_coordinators_from_project),
+            params={"project_id": project_id},
+            expanded_params={"coordinator_ids": coordinator_ids},
+        )
+        return [
+            vo.ProjectCoordinator(
+                project_id=vo.ProjectId(project),
+                user_id=vo.UserId(user),
+                created_by=vo.UserId(removed_by),
+                is_owner=is_owner,
+            )
+            for project, user, is_owner in removed_rows
+        ]

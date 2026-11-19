@@ -116,3 +116,22 @@ class RemoveMembersResponse(BaseModel):
             ],
             total=len(members),
         )
+
+
+class RemoveCoordinatorsResponse(BaseModel):
+    data: list[ProjectCoordinatorResponse]
+    total: int
+
+    @staticmethod
+    def from_list(members: list[ProjectCoordinator]):
+        return ListProjectMembersResponse(
+            data=[
+                ProjectCoordinatorResponse(
+                    project=member.project_id,
+                    user=member.user_id,
+                    is_owner=member.is_owner,
+                )
+                for member in members
+            ],
+            total=len(members),
+        )

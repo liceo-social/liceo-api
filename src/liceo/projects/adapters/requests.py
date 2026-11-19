@@ -77,7 +77,7 @@ class FindAllCoordinatorsByProjectsRequest(BaseModel):
         return dtos.FindAllCoordinatorsByProjectIdsDTO(projects=self.projects)
 
 
-class RemoveMembersPyaload(BaseModel):
+class RemoveMembersPayload(BaseModel):
     people_ids: list[str]
 
 
@@ -90,5 +90,22 @@ class RemoveMembersRequest(BaseModel):
         return dtos.RemoveMembersFromProjectDTO(
             project_id=self.project_id,
             people_ids=self.people_ids,
+            removed_by=self.removed_by,
+        )
+
+
+class RemoveCoordinatorsPayload(BaseModel):
+    coordinator_ids: list[str]
+
+
+class RemoveCoordinatorsRequest(BaseModel):
+    project_id: str
+    coordinator_ids: list[str]
+    removed_by: str
+
+    def to_dto(self):
+        return dtos.RemoveCoordinatorsFromProjectDTO(
+            project_id=self.project_id,
+            coordinator_ids=self.coordinator_ids,
             removed_by=self.removed_by,
         )

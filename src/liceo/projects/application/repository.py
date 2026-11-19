@@ -57,3 +57,8 @@ class ProjectRepository(ABC):
         self, project_id: str, people_ids: list[str], removed_by: str
     ) -> list[vo.ProjectMember]:
         pass
+
+    def remove_coordinators_from_project(
+        self, project_id: str, coordinator_ids: list[str], removed_by: str
+    ) -> list[vo.ProjectCoordinator]:
+        pass

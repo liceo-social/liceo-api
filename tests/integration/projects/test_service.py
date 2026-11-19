@@ -159,3 +159,42 @@ def test_remove_members_from_project(
     reloaded_project = project_service.load(new_project.id)
 
     assert len(reloaded_project.members) == 0
+
+
+def test_remove_coordinators_from_project(
+    admin_user_id: str, normal_user_id: str, project_service: service.ProjectService
+):
+    saved = project_service.create_project(get_create_project_dto(admin_user_id))
+    assert len(saved.coordinators) == 1
+
+    added_coordinators = project_service.add_multiple_coordinators(
+        dtos.AddMultipleCoordinatorsDTO(
+            user_ids=[normal_user_id],
+            project_id=saved.id.id,
+            is_owner=False,
+            added_by=admin_user_id,
+        )
+    )
+
+    assert len(added_coordinators) == 1
+    assert added_coordinators[0].is_owner == False
+
+    from_db = project_service.find_all_coordinators_by_project_ids(
+        dtos.FindAllCoordinatorsByProjectIdsDTO(projects=[saved.id.id])
+    )
+
+    assert from_db.total == 2
+
+    removed_coordinators = project_service.remove_coordinators_from_project(
+        dtos.RemoveCoordinatorsFromProjectDTO(
+            project_id=saved.id.id,
+            coordinator_ids=[normal_user_id],
+            removed_by=admin_user_id,
+        )
+    )
+
+    assert len(removed_coordinators) == 1
+
+    reloaded = project_service.load(project_id=saved.id)
+
+    assert len(reloaded.coordinators) == 1

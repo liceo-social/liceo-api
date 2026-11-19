@@ -5,7 +5,7 @@ from liceo.infra.domain.entities import AuditableAggregate
 from liceo.infra.domain.error import ValidationError
 from liceo.labs.sherlock.domain.entities import AggregateEvent
 
-from ..domain import vo
+from ..domain import errors, vo
 
 
 @dataclass(kw_only=True)
@@ -101,6 +101,24 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
                 if member.person_id.id in self.people_ids:
                     aggregate.members.remove(member)
 
+    @dataclass
+    class RemoveCoordinatorsCommand:
+        removed_by: vo.UserId
+        coordinator_ids: list[str]
+
+    @dataclass(kw_only=True)
+    class CoordinatorsRemoved(AggregateEvent):
+        event_type: str = "MULTIPLE_COORDINATORS_REMOVED"
+        project_id: str
+        coordinator_ids: list[str]
+        removed_by: str
+
+        def handle(self, aggregate: "Project"):
+            aggregate.mark_updated_by(vo.UserId(self.removed_by))
+            for coordinator in aggregate.coordinators:
+                if coordinator.user_id.id in self.coordinator_ids:
+                    aggregate.coordinators.remove(coordinator)
+
     name: str | None = field(default=None)
     description: str | None = field(default=None)
     coordinators: list[vo.ProjectCoordinator] = field(default_factory=list)
@@ -158,6 +176,22 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
                 people_ids=[id.id for id in cmd.member_ids],
                 project_id=self.id.id,
                 removed_by=cmd.removed_by.id,
+                event_by=cmd.removed_by,
+            )
+        )
+
+    def remove_coordinators(self, cmd: RemoveCoordinatorsCommand):
+        if not cmd.removed_by:
+            raise ValidationError(field="removed_by")
+
+        if len(self.coordinators) == 1:
+            raise errors.CantRemoveTheOnlyRemainingCoordinator()
+
+        return self.append(
+            self.CoordinatorsRemoved(
+                coordinator_ids=cmd.coordinator_ids,
+                removed_by=cmd.removed_by.id,
+                project_id=self.id.id,
                 event_by=cmd.removed_by,
             )
         )
