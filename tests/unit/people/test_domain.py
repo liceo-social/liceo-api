@@ -2,12 +2,8 @@ from datetime import datetime
 
 import pytest
 
+from liceo.infra.domain.error import ValidationError
 from liceo.people.domain.entities import Person
-from liceo.people.domain.errors import (
-    NoProjectsAttached,
-    NoResponsible,
-    ResponsibleNotFromProjects,
-)
 from liceo.people.domain.vo import Genre, PersonId, ProjectId, Sex, UserId
 
 from . import fixtures
@@ -38,7 +34,7 @@ def test_create_a_new_person_successfully():
 
 
 def test_create_fails_because_missing_projects():
-    with pytest.raises(NoProjectsAttached):
+    with pytest.raises(ValidationError):
         Person.create(
             Person.CreatePersonCommand(
                 id=PersonId("person-id"),
@@ -59,7 +55,7 @@ def test_create_fails_because_missing_projects():
 
 
 def test_create_fails_because_missing_responsible():
-    with pytest.raises(NoResponsible):
+    with pytest.raises(ValidationError):
         Person.create(
             Person.CreatePersonCommand(
                 id=PersonId("person-id"),
@@ -80,7 +76,7 @@ def test_create_fails_because_missing_responsible():
 
 
 def test_create_fails_because_responsible_is_not_from_projects():
-    with pytest.raises(ResponsibleNotFromProjects):
+    with pytest.raises(ValidationError):
         Person.create(
             Person.CreatePersonCommand(
                 id=PersonId("person-id"),

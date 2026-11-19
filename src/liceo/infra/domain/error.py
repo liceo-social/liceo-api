@@ -7,22 +7,27 @@ class I18Error(Exception):
     message: str
 
 
+# HTTP (400)
 @dataclass
 class ValidationError(I18Error):
-    pass
+    def __init__(self, field: str = "unknown"):
+        return super().__init__("VALIDATION", field)
 
 
+# HTTP (404)
 class NotFoundError(I18Error):
     def __init__(self, entity_name: str, id: str = "unknown"):
         return super().__init__(
-            "not_found.{}.{}".format(entity_name, id),
-            "entity {} ({}) not found".format(entity_name, id),
+            "NOT-FOUND",
+            "{} ({}) not found".format(entity_name, id),
         )
 
 
+# HTTP (403)
 @dataclass
 class NotAuthorizedError(I18Error):
-    pass
+    def __init__(self, message: str = "not allowed"):
+        return super().__init__("FORBIDDEN", message)
 
 
 @dataclass

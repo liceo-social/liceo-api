@@ -1,17 +1,15 @@
 from dataclasses import dataclass
 
+from liceo.contracts.projects import (
+    AddMemberToProjectsInput,
+    AddMemberToProjectsPort,
+    IsCoordinatorInProjectsInput,
+    IsCoordinatorInProjectsPort,
+)
 from liceo.infra.domain.vo import Paged
 from liceo.labs.db.core import AbstractService, managed_service, transactional
 from liceo.labs.sherlock.application.service import EventStoreService
-from liceo.projects.application.dtos import IsCoordinatorInProjectsDTO
-from liceo.projects.application.service import ProjectService
 from liceo.storage.application.storage import Storage
-from liceo.contracts.projects import (
-    AddMemberToProjectsPort,
-    AddMemberToProjectsInput,
-    IsCoordinatorInProjectsPort,
-    IsCoordinatorInProjectsInput,
-)
 
 from ..adapters import mappers
 from ..application.dtos import (
@@ -66,14 +64,11 @@ class DatabasePersonService(PersonService, AbstractService):
             mappers.Create.create_person_identification_dto(saved)
         )
         # add person to projects
-        port_result = self.add_member_to_projects_port.add_member_to_projects(
+        self.add_member_to_projects_port.add_member_to_projects(
             AddMemberToProjectsInput(
                 person_id=saved.id.id, project_ids=dto.projects, added_by=dto.created_by
             )
         )
-        # self.projects.add_new_member_to_projects(
-        #     mappers.Create.add_member_to_projects_dto(saved, port_result.projects)
-        # )
         # track events
         self.event_store.append(saved)
         return saved

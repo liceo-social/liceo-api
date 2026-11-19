@@ -2,9 +2,10 @@ from dataclasses import dataclass, field
 from typing import override
 
 from liceo.infra.domain.entities import AuditableAggregate
+from liceo.infra.domain.error import ValidationError
 from liceo.labs.sherlock.domain.entities import AggregateEvent
 
-from ..domain import errors, vo
+from ..domain import vo
 
 
 @dataclass(kw_only=True)
@@ -150,7 +151,7 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
 
     def remove_members(self, cmd: RemoveMembersCommand):
         if not cmd.removed_by:
-            raise errors.MissingRemovedBy()
+            raise ValidationError(field="removed_by")
 
         return self.append(
             self.MembersRemoved(

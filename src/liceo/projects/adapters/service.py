@@ -13,7 +13,7 @@ from liceo.security.users.application.service import AbstractUsersService
 
 from ..adapters import mappers
 from ..application import dtos, repository, service
-from ..domain import entities, vo
+from ..domain import entities, errors, vo
 
 
 @dataclass
@@ -51,7 +51,18 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         project = self.projects.find_project_by_id(dto.project_id)
 
         if not project:
-            return
+            raise errors.ProjectNoutFoundError()
+
+        is_new_creation = (
+            project.created_by.id == dto.added_by and len(project.coordinators) == 0
+        )
+
+        if not is_new_creation and not self.is_coordinator_in_projects(
+            dtos.IsCoordinatorInProjectsDTO(
+                coordinator_id=dto.added_by, project_ids=[project.id.id]
+            )
+        ):
+            raise errors.UserIsNotACoordinator()
 
         # domain entity updated
         project = project.add_coordinators(
@@ -90,7 +101,14 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         project = self.projects.find_project_by_id(dto.project_id)
 
         if not project:
-            return
+            raise errors.ProjectNoutFoundError()
+
+        if not self.is_coordinator_in_projects(
+            dtos.IsCoordinatorInProjectsDTO(
+                coordinator_id=dto.created_by, project_ids=[project.id.id]
+            )
+        ):
+            raise errors.UserIsNotACoordinator()
 
         inserted = self.projects.add_members_to_project(
             project_id=dto.project_id,
@@ -134,7 +152,15 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
 
         # silently end if no project is found
         if not project:
-            return []
+            raise errors.ProjectNoutFoundError()
+
+        # if removed_by is not a coordinator of the project
+        if not self.is_coordinator_in_projects(
+            dtos.IsCoordinatorInProjectsDTO(
+                coordinator_id=dto.removed_by, project_ids=[project.id.id]
+            )
+        ):
+            raise errors.UserIsNotACoordinator()
 
         # modify domain entity
         project = project.remove_members(mappers.from_remove_members_dto_to_cmd(dto))

@@ -1,9 +1,10 @@
 from dataclasses import dataclass, field
 
 from liceo.infra.domain.entities import AuditableAggregate
+from liceo.infra.domain.error import ValidationError
 from liceo.labs.sherlock.domain.entities import AggregateEvent
 
-from ..domain import checks, errors, vo
+from ..domain import checks, vo
 
 
 @dataclass(init=False)
@@ -103,16 +104,16 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
         checks.check_basic_details(cmd)
 
         if not cmd.has_projects():
-            raise errors.NoProjectsAttached()
+            raise ValidationError(field="projects")
 
         if not cmd.responsible:
-            raise errors.NoResponsible()
+            raise ValidationError(field="responsible")
 
         if not cmd.is_responsible_from_projects:
-            raise errors.ResponsibleNotFromProjects()
+            raise ValidationError(field="responsible.not_coordinator")
 
         if not cmd.emergency_contact:
-            raise errors.NoEmergencyContact()
+            raise ValidationError(field="emergency_contact")
 
         return Person(cmd.id).append(
             Person.PersonCreated(
@@ -142,7 +143,7 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
         checks.check_basic_details(cmd)
 
         if not cmd.responsible:
-            raise errors.NoResponsible()
+            raise ValidationError(field="responsible")
 
         return self.append(
             Person.BasicDetailsUpdated(
