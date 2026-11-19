@@ -38,7 +38,9 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         # save entity
         saved_project = self.projects.save_project(project)
         # save owner coordinator
-        self.add_multiple_coordinators(mappers.from_coordinator_to_dto(project.owner))
+        self.projects.add_coordinators_to_project(
+            coordinators=[mappers.from_create_project_dto_to_owner_dto(project.id, dto)]
+        )
         # save event
         self.event_store.append(saved_project)
         # return entity
@@ -53,11 +55,7 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         if not project:
             raise errors.ProjectNoutFoundError()
 
-        is_new_creation = (
-            project.created_by.id == dto.added_by and len(project.coordinators) == 0
-        )
-
-        if not is_new_creation and not self.is_coordinator_in_projects(
+        if not self.is_coordinator_in_projects(
             dtos.IsCoordinatorInProjectsDTO(
                 coordinator_id=dto.added_by, project_ids=[project.id.id]
             )
@@ -197,6 +195,15 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         ):
             raise errors.UserIsNotACoordinator()
 
+        # remove coordinators from entity
+        project = project.remove_coordinators(
+            mappers.from_remove_coordinators_dto_to_cmd(dto)
+        )
+        # update the entity
+        self.projects.mark_updated(project)
+        # update event sourcing
+        self.event_store.append(project)
+        # remove coordinators from database
         return self.projects.remove_coordinators_from_project(
             project_id=dto.project_id,
             coordinator_ids=dto.coordinator_ids,

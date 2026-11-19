@@ -101,3 +101,21 @@ def from_remove_members_dto_to_cmd(
         removed_by=vo.UserId(dto.removed_by),
         member_ids=[vo.PersonId(person) for person in dto.people_ids],
     )
+
+
+def from_remove_coordinators_dto_to_cmd(dto: dtos.RemoveCoordinatorsFromProjectDTO):
+    return entities.Project.RemoveCoordinatorsCommand(
+        removed_by=vo.UserId(dto.removed_by),
+        coordinator_ids=dto.coordinator_ids,
+    )
+
+
+def from_create_project_dto_to_owner_dto(
+    project_id: vo.ProjectId, dto: dtos.CreateProjectDTO
+):
+    return vo.ProjectCoordinator(
+        user_id=vo.UserId(dto.created_by),
+        project_id=project_id,
+        created_by=vo.UserId(dto.created_by),
+        is_owner=True,
+    )

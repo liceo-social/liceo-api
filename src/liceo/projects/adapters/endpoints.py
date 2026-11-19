@@ -2,7 +2,7 @@ from liceo.infra.adapters.rest.endpoints import RestGroupSpec, open_api_permissi
 from liceo.security.common.adapters.di import has_permission
 
 from ..adapters import di, permissions, responses
-from ..domain import vo
+from ..domain import errors, vo
 
 specs = RestGroupSpec(
     name="PROJECTS",
@@ -92,6 +92,16 @@ def find_all_coordinators_by_project_ids(
     summary="Deletes members from the project",
     dependencies=[has_permission(permissions.PROJECTS_REMOVE_MEMBERSHIP)],
     openapi_extra={**open_api_permissions([permissions.PROJECTS_REMOVE_MEMBERSHIP])},
+    responses={
+        403: {
+            "model": errors.UserIsNotACoordinator,
+            "description": "user is not coordinator in the project",
+        },
+        404: {
+            "model": errors.ProjectNoutFoundError,
+            "description": "If the project is not found",
+        },
+    },
 )
 def remove_members_from_project(
     request: di.RemoveMembersRequestDependency, service: di.ProjectServiceDependency
@@ -106,11 +116,21 @@ def remove_members_from_project(
     summary="Deletes coordinators from the project",
     dependencies=[has_permission(permissions.PROJECTS_REMOVE_COORDINATOR)],
     openapi_extra={**open_api_permissions([permissions.PROJECTS_REMOVE_COORDINATOR])},
+    responses={
+        403: {
+            "model": errors.UserIsNotACoordinator,
+            "description": "user is not coordinator in the project",
+        },
+        404: {
+            "model": errors.ProjectNoutFoundError,
+            "description": "If the project is not found",
+        },
+    },
 )
 def remove_coordinators_from_project(
     request: di.RemoveCoordinatorsRequestDependency,
     service: di.ProjectServiceDependency,
-):
+) -> responses.RemoveCoordinatorsResponse:
     return responses.RemoveCoordinatorsResponse.from_list(
         service.remove_coordinators_from_project(request.to_dto())
     )

@@ -166,6 +166,7 @@ def test_remove_coordinators_from_project(
 ):
     saved = project_service.create_project(get_create_project_dto(admin_user_id))
     assert len(saved.coordinators) == 1
+    assert saved._version == 2
 
     added_coordinators = project_service.add_multiple_coordinators(
         dtos.AddMultipleCoordinatorsDTO(
@@ -176,6 +177,9 @@ def test_remove_coordinators_from_project(
         )
     )
 
+    reloaded = project_service.load(project_id=saved.id)
+
+    assert reloaded._version == 3
     assert len(added_coordinators) == 1
     assert added_coordinators[0].is_owner == False
 
@@ -197,4 +201,5 @@ def test_remove_coordinators_from_project(
 
     reloaded = project_service.load(project_id=saved.id)
 
+    assert reloaded._version == 4
     assert len(reloaded.coordinators) == 1
