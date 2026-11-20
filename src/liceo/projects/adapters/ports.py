@@ -35,7 +35,7 @@ class AddMemberToProjectsPortImpl(AddMemberToProjectsPort):
             project = project.add_members(
                 Project.AddMultipleMembersCommand(
                     project_id=project_id,
-                    people_ids=[input.person_id],
+                    ids=[input.person_id],
                     created_by=input.added_by,
                 )
             )

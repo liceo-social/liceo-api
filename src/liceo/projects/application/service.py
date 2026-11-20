@@ -20,6 +20,10 @@ class ProjectService(ABC):
         pass
 
     @abstractmethod
+    def add_cycle(self, dto: dtos.AddProjectCycleDTO) -> vo.ProjectCycleId:
+        pass
+
+    @abstractmethod
     def add_multiple_coordinators(
         self, dto: dtos.AddMultipleCoordinatorsDTO
     ) -> list[vo.ProjectCoordinator]:
@@ -38,19 +42,19 @@ class ProjectService(ABC):
     @abstractmethod
     def add_multiple_members(
         self, dto: dtos.AddMultipleMembersDTO
-    ) -> list[vo.ProjectMember]:
+    ) -> list[vo.ProjectCycleMember]:
         pass
 
     @abstractmethod
     def add_new_member_to_projects(
         self, dto: dtos.AddMemberToProjectsDTO
-    ) -> list[vo.ProjectMember]:
+    ) -> list[vo.ProjectCycleMember]:
         pass
 
     @abstractmethod
     def remove_members_from_project(
         self, dto: dtos.RemoveMembersFromProjectDTO
-    ) -> list[vo.ProjectMember]:
+    ) -> list[vo.ProjectCycleMember]:
         pass
 
     def remove_coordinators_from_project(

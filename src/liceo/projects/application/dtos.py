@@ -61,3 +61,11 @@ class FindAllCoordinatorsByProjectIdsDTO:
 class IsCoordinatorInProjectsDTO:
     coordinator_id: str
     project_ids: list[str]
+
+
+@dataclass
+class AddProjectCycleDTO:
+    project_id: str
+    added_by: str
+    name: str | None
+    active: bool

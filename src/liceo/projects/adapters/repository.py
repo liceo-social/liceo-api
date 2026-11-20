@@ -112,7 +112,7 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
 
     def add_members_to_project(
         self, project_id: str, people_ids: list[str], added_by: str
-    ) -> list[vo.ProjectMember]:
+    ) -> list[vo.ProjectCycleMember]:
         inserted_rows = self._get_connection().execute(
             sql=self.resolve_sql(self.add_members_to_project),
             params=[
@@ -126,7 +126,7 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
             ],
         )
         return [
-            vo.ProjectMember(
+            vo.ProjectCycleMember(
                 project_id=vo.ProjectId(project),
                 person_id=vo.PersonId(person),
                 added_by=vo.UserId(added_by),
@@ -136,14 +136,14 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
 
     def remove_members_from_project(
         self, project_id: str, people_ids: list[str], removed_by: str
-    ) -> list[vo.ProjectMember]:
+    ) -> list[vo.ProjectCycleMember]:
         removed_rows = self._get_connection().execute(
             sql=self.resolve_sql(self.remove_members_from_project),
             params={"project_id": project_id},
             expanded_params={"people_ids": people_ids},
         )
         return [
-            vo.ProjectMember(
+            vo.ProjectCycleMember(
                 project_id=vo.ProjectId(project),
                 person_id=vo.PersonId(person),
                 added_by=vo.UserId(removed_by),
@@ -168,3 +168,18 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
             )
             for project, user, is_owner in removed_rows
         ]
+
+    def add_cycle(self, project_id: str, name: str, active: bool, added_by: str) -> vo.ProjectCycleId:
+        result = self._get_connection().one(
+            sql=self.resolve_sql(self.add_cycle),
+            params={
+                "id": self.generate_id(),
+                "name": name,
+                "project_id": project_id,
+                "created_by": added_by,
+                "created_at": datetime.now(),
+                "is_active": active
+            }
+        )
+
+        return vo.ProjectCycleId(result["id"])

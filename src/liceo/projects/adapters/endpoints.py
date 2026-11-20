@@ -42,21 +42,6 @@ def create(
 
 
 @router.post(
-    path="/{project_id}/members",
-    summary="Adds people to a project",
-    dependencies=[has_permission(permissions.PROJECTS_ADD_MEMBERSHIP)],
-    openapi_extra={**open_api_permissions([permissions.PROJECTS_ADD_MEMBERSHIP])},
-)
-def add_members(
-    request: di.AddMembersToProjectRequestDependency,
-    service: di.ProjectServiceDependency,
-) -> responses.ListProjectMembersResponse:
-    return responses.ListProjectMembersResponse.from_list(
-        service.add_multiple_members(request.to_dto())
-    )
-
-
-@router.post(
     path="/{project_id}/coordinators",
     summary="Adds coordinators to the project",
     dependencies=[has_permission(permissions.PROJECTS_ADD_COORDINATOR)],
@@ -88,30 +73,6 @@ def find_all_coordinators_by_project_ids(
 
 
 @router.delete(
-    path="{project_id}/members",
-    summary="Deletes members from the project",
-    dependencies=[has_permission(permissions.PROJECTS_REMOVE_MEMBERSHIP)],
-    openapi_extra={**open_api_permissions([permissions.PROJECTS_REMOVE_MEMBERSHIP])},
-    responses={
-        403: {
-            "model": errors.UserIsNotACoordinator,
-            "description": "user is not coordinator in the project",
-        },
-        404: {
-            "model": errors.ProjectNoutFoundError,
-            "description": "If the project is not found",
-        },
-    },
-)
-def remove_members_from_project(
-    request: di.RemoveMembersRequestDependency, service: di.ProjectServiceDependency
-) -> responses.RemoveMembersResponse:
-    return responses.RemoveMembersResponse.from_list(
-        service.remove_members_from_project(request.to_dto())
-    )
-
-
-@router.delete(
     path="{project_id}/coordinators",
     summary="Deletes coordinators from the project",
     dependencies=[has_permission(permissions.PROJECTS_REMOVE_COORDINATOR)],
@@ -133,4 +94,53 @@ def remove_coordinators_from_project(
 ) -> responses.RemoveCoordinatorsResponse:
     return responses.RemoveCoordinatorsResponse.from_list(
         service.remove_coordinators_from_project(request.to_dto())
+    )
+
+
+@router.post(
+    path="/{project_id}/cycles",
+    summary="Adds a project cycle",
+    dependencies=[has_permission(permissions.PROJECTS_ADD_CYCLE)],
+    openapi_extra={**open_api_permissions([permissions.PROJECTS_ADD_CYCLE])},
+)
+def add_new_cycle(request: object, service: di.ProjectServiceDependency):
+    pass
+
+
+@router.post(
+    path="/{project_id}/{cycle_id}/members",
+    summary="Adds people to a project cycle",
+    dependencies=[has_permission(permissions.PROJECTS_ADD_MEMBERSHIP)],
+    openapi_extra={**open_api_permissions([permissions.PROJECTS_ADD_MEMBERSHIP])},
+)
+def add_members(
+    request: di.AddMembersToProjectRequestDependency,
+    service: di.ProjectServiceDependency,
+) -> responses.ListProjectMembersResponse:
+    return responses.ListProjectMembersResponse.from_list(
+        service.add_multiple_members(request.to_dto())
+    )
+
+
+@router.delete(
+    path="{project_id}/{cycle_id}/members",
+    summary="Deletes members from the project cycle",
+    dependencies=[has_permission(permissions.PROJECTS_REMOVE_MEMBERSHIP)],
+    openapi_extra={**open_api_permissions([permissions.PROJECTS_REMOVE_MEMBERSHIP])},
+    responses={
+        403: {
+            "model": errors.UserIsNotACoordinator,
+            "description": "user is not coordinator in the project",
+        },
+        404: {
+            "model": errors.ProjectNoutFoundError,
+            "description": "If the project is not found",
+        },
+    },
+)
+def remove_members_from_project(
+    request: di.RemoveMembersRequestDependency, service: di.ProjectServiceDependency
+) -> responses.RemoveMembersResponse:
+    return responses.RemoveMembersResponse.from_list(
+        service.remove_members_from_project(request.to_dto())
     )

@@ -1,3 +1,4 @@
+import datetime
 from dataclasses import dataclass, field
 from typing import override
 
@@ -61,45 +62,51 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
 
     @dataclass
     class AddMultipleMembersCommand:
-        project_id: str
-        people_ids: list[str]
+        ids: list[vo.ProjectCycleMemberId]
+        cycle_id: str
         created_by: str
 
     @dataclass(kw_only=True)
     class MultipleMembersAdded(AggregateEvent):
         event_type: str = "MULTIPLE_MEMBERS_ADDED"
-        people_ids: list[str]
+        ids: list[vo.ProjectCycleMemberId]
         project_id: str
+        cycle_id: str
         created_by: str
 
         def handle(self, aggregate: "Project"):
             aggregate.mark_updated_by(vo.UserId(self.created_by))
-            for id in self.people_ids:
-                aggregate.members.append(
-                    vo.ProjectMember(
-                        person_id=vo.PersonId(id),
-                        project_id=vo.ProjectId(self.project_id),
-                        added_by=vo.UserId(self.created_by),
-                    )
-                )
+            for cycle in aggregate.cycles:
+                if cycle.id.id == self.cycle_id:
+                    for id in self.ids:
+                        cycle.members.append(
+                            vo.ProjectCycleMember(
+                                id=vo.ProjectCycleMemberId(id.id, id.type),
+                                added_by=vo.UserId(self.created_by),
+                            )
+                        )
 
     @dataclass
     class RemoveMembersCommand:
         removed_by: vo.UserId
-        member_ids: list[vo.PersonId]
+        cycle_id: vo.ProjectCycleId
+        ids: list[vo.ProjectCycleMemberId]
 
     @dataclass(kw_only=True)
     class MembersRemoved(AggregateEvent):
         event_type: str = "MULTIPLE_MEMBERS_REMOVED"
-        people_ids: list[str]
+        ids: list[vo.ProjectCycleMemberId]
+        cycle_id: str
         project_id: str
         removed_by: str
 
         def handle(self, aggregate: "Project"):
             aggregate.mark_updated_by(vo.UserId(self.removed_by))
-            for member in aggregate.members:
-                if member.person_id.id in self.people_ids:
-                    aggregate.members.remove(member)
+            for cycle in aggregate.cycles:
+                if cycle.id.id == self.cycle_id:
+                    for member in cycle.members:
+                        if member.id.id in self.ids:
+                            cycle.members.remove(member)
 
     @dataclass
     class RemoveCoordinatorsCommand:
@@ -119,11 +126,50 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
                 if coordinator.user_id.id in self.coordinator_ids:
                     aggregate.coordinators.remove(coordinator)
 
+    @dataclass
+    class AddProjectCycleCommand:
+        id: vo.ProjectCycleId
+        active_from: datetime
+        active_until: datetime
+        created_by: vo.UserId
+        name: str | None = None
+        is_active: bool = False
+
+    @dataclass(kw_only=True)
+    class ProjectCycleAdded(AggregateEvent):
+        event_type: str = "PROJECT_CYCLE_ADDED"
+        id: str
+        project_id: str
+        active_since: datetime
+        active_until: datetime
+        created_by: str
+        name: str | None = None
+        is_active: bool = False
+
+        def handle(self, aggregate: "Project"):
+            aggregate.mark_updated_by(vo.UserId(self.created_by))
+            # if it's marked as active, deactivate a previous active cycle
+            if self.is_active:
+                for cycle in aggregate.cycles:
+                    if cycle.is_active:
+                        cycle.is_active = False
+            # then append
+            aggregate.cycles.append(
+                vo.ProjectCycle(
+                    id=vo.ProjectCycleId(self.id),
+                    name=self.name,
+                    is_active=self.is_active,
+                    active_since=self.active_since,
+                    active_until=self.active_until,
+                    project_id=vo.ProjectId(self.project_id),
+                    created_by=vo.UserId(self.created_by),
+                )
+            )
+
     name: str | None = field(default=None)
+    cycles: list[vo.ProjectCycle] = field(default_factory=list)
     description: str | None = field(default=None)
     coordinators: list[vo.ProjectCoordinator] = field(default_factory=list)
-    members: list[vo.ProjectMember] = field(default_factory=list)
-    members_count: int = field(default=0)
 
     @staticmethod
     def create(cmd: CreateProjectCommand) -> "Project":
@@ -157,11 +203,26 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
             )
         )
 
+    def add_project_cycle(self, cmd: AddProjectCycleCommand):
+        return self.append(
+            Project.ProjectCycleAdded(
+                id=cmd.id.id,
+                name=cmd.name,
+                is_active=cmd.is_active,
+                project_id=self.id.id,
+                created_by=cmd.created_by,
+                event_by=cmd.created_by,
+                active_since=cmd.active_from,
+                active_until=cmd.active_until,
+            )
+        )
+
     def add_members(self, cmd: AddMultipleMembersCommand):
         return self.append(
             Project.MultipleMembersAdded(
-                people_ids=cmd.people_ids,
-                project_id=cmd.project_id,
+                ids=cmd.ids,
+                project_id=self.id.id,
+                cycle_id=cmd.cycle_id,
                 created_by=cmd.created_by,
                 event_by=vo.UserId(cmd.created_by),
             )
@@ -173,8 +234,9 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
 
         return self.append(
             self.MembersRemoved(
-                people_ids=[id.id for id in cmd.member_ids],
+                ids=[id.id for id in cmd.ids],
                 project_id=self.id.id,
+                cycle_id=cmd.cycle_id.id,
                 removed_by=cmd.removed_by.id,
                 event_by=cmd.removed_by,
             )

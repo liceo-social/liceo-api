@@ -47,15 +47,19 @@ class ProjectRepository(ABC):
         pass
 
     @abstractmethod
+    def add_cycle(self, project_id: str, name: str, active: bool, added_by: str) -> vo.ProjectCycleId:
+        pass
+
+    @abstractmethod
     def add_members_to_project(
         self, project_id: str, people_ids: list[str], added_by: str
-    ) -> list[vo.ProjectMember]:
+    ) -> list[vo.ProjectCycleMember]:
         pass
 
     @abstractmethod
     def remove_members_from_project(
         self, project_id: str, people_ids: list[str], removed_by: str
-    ) -> list[vo.ProjectMember]:
+    ) -> list[vo.ProjectCycleMember]:
         pass
 
     def remove_coordinators_from_project(

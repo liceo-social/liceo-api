@@ -47,6 +47,15 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         return project
 
     @transactional()
+    def add_cycle(self, dto: dtos.AddProjectCycleDTO) -> vo.ProjectCycleId:
+        return self.projects.add_cycle(
+            project_id=dto.project_id,
+            name=dto.name,
+            active=dto.active,
+            added_by=dto.added_by
+        )
+
+    @transactional()
     def add_multiple_coordinators(
         self, dto: dtos.AddMultipleCoordinatorsDTO
     ) -> list[vo.ProjectCoordinator]:
@@ -95,7 +104,7 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
     @transactional()
     def add_multiple_members(
         self, dto: dtos.AddMultipleMembersDTO
-    ) -> list[vo.ProjectMember]:
+    ) -> list[vo.ProjectCycleMember]:
         project = self.projects.find_project_by_id(dto.project_id)
 
         if not project:
@@ -126,9 +135,9 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
     @transactional()
     def add_new_member_to_projects(
         self, dto: dtos.AddMemberToProjectsDTO
-    ) -> list[vo.ProjectMember]:
+    ) -> list[vo.ProjectCycleMember]:
         return [
-            vo.ProjectMember(
+            vo.ProjectCycleMember(
                 person_id=dto.person_id,
                 project_id=project_added_id,
                 added_by=dto.created_by,
@@ -145,7 +154,7 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
     @transactional()
     def remove_members_from_project(
         self, dto: dtos.RemoveMembersFromProjectDTO
-    ) -> list[vo.ProjectMember]:
+    ) -> list[vo.ProjectCycleMember]:
         project = self.projects.find_project_by_id(dto.project_id)
 
         # silently end if no project is found
@@ -172,7 +181,7 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         )
 
         return [
-            vo.ProjectMember(
+            vo.ProjectCycleMember(
                 project_id=vo.ProjectId(dto.project_id),
                 person_id=member.person_id,
                 added_by=vo.UserId(dto.removed_by),

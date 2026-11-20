@@ -47,6 +47,23 @@ def test_add_coordinator_to_project(
     assert from_db.total == 2
 
 
+def test_add_cycle_to_project(
+    admin_user_id: str,
+    project_service: service.ProjectService,
+):
+    new_project = project_service.create_project(get_create_project_dto(admin_user_id))
+    new_cycle_id = project_service.add_cycle(
+        dtos.AddProjectCycleDTO(
+            name="cycle-2026/2027",
+            project_id=new_project.id.id,
+            added_by=admin_user_id,
+            active=True
+        )
+    )
+
+    assert new_cycle_id.id
+
+
 def test_add_multiple_members_to_project(
     admin_user_id: str,
     created_person_fixture: CreatedPersonFixture,
