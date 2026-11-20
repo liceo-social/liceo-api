@@ -24,6 +24,10 @@ class ProjectService(ABC):
         pass
 
     @abstractmethod
+    def load_cycle(self, id: vo.ProjectCycleId)-> vo.ProjectCycle:
+        pass
+
+    @abstractmethod
     def add_multiple_coordinators(
         self, dto: dtos.AddMultipleCoordinatorsDTO
     ) -> list[vo.ProjectCoordinator]:

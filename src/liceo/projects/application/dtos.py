@@ -68,4 +68,3 @@ class AddProjectCycleDTO:
     project_id: str
     added_by: str
     name: str | None
-    active: bool

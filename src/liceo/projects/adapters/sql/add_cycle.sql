@@ -4,8 +4,7 @@ INSERT INTO liceo_projects_cycles
     name,
     project_id,
     created_by,
-    created_at,
-    is_active
+    created_at
 )
 VALUES
 (
@@ -13,7 +12,6 @@ VALUES
     :name,
     :project_id,
     :created_by,
-    :created_at,
-    :is_active
+    :created_at
 )
 RETURNING id;

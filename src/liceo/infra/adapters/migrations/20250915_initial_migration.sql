@@ -255,7 +255,7 @@ CREATE TABLE IF NOT EXISTS liceo_projects_cycles (
     name TEXT,
     active_since TIMESTAMP,
     active_until TIMESTAMP,
-    is_active BOOLEAN,
+    is_active BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP,
     created_by TEXT,
     last_updated_at TIMESTAMP,

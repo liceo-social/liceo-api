@@ -47,7 +47,11 @@ class ProjectRepository(ABC):
         pass
 
     @abstractmethod
-    def add_cycle(self, project_id: str, name: str, active: bool, added_by: str) -> vo.ProjectCycleId:
+    def add_cycle(self, project_id: str, name: str, added_by: str) -> vo.ProjectCycleId:
+        pass
+
+    @abstractmethod
+    def load_cycle(self, id: str)-> vo.ProjectCycle | None:
         pass
 
     @abstractmethod

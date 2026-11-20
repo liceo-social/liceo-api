@@ -56,12 +56,16 @@ def test_add_cycle_to_project(
         dtos.AddProjectCycleDTO(
             name="cycle-2026/2027",
             project_id=new_project.id.id,
-            added_by=admin_user_id,
-            active=True
+            added_by=admin_user_id
         )
     )
 
     assert new_cycle_id.id
+
+    loaded = project_service.load_cycle(new_cycle_id)
+
+    assert loaded.is_active == False
+    assert loaded.active_since is None
 
 
 def test_add_multiple_members_to_project(

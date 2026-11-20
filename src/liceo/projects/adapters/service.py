@@ -51,9 +51,11 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         return self.projects.add_cycle(
             project_id=dto.project_id,
             name=dto.name,
-            active=dto.active,
-            added_by=dto.added_by
+            added_by=dto.added_by,
         )
+
+    def load_cycle(self, id: vo.ProjectCycleId)-> vo.ProjectCycle:
+        return self.projects.load_cycle(id.id)
 
     @transactional()
     def add_multiple_coordinators(
