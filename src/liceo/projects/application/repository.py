@@ -47,16 +47,26 @@ class ProjectRepository(ABC):
         pass
 
     @abstractmethod
-    def add_cycle(self, project_id: str, name: str, added_by: str) -> vo.ProjectCycleId:
+    def add_cycle(
+        self, project_id: str, name: str, added_by: str, is_active: bool
+    ) -> vo.ProjectCycleId:
         pass
 
     @abstractmethod
-    def load_cycle(self, id: str)-> vo.ProjectCycle | None:
+    def update_cycles_to_not_active(self, project_id: str) -> int:
         pass
 
     @abstractmethod
-    def add_members_to_project(
-        self, project_id: str, people_ids: list[str], added_by: str
+    def load_cycle(self, id: str) -> vo.ProjectCycle | None:
+        pass
+
+    @abstractmethod
+    def add_members_to_cycle(
+        self,
+        project_id: str,
+        cycle_id: str,
+        ids: list[vo.ProjectCycleMemberId],
+        added_by: str,
     ) -> list[vo.ProjectCycleMember]:
         pass
 

@@ -110,29 +110,84 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
             },
         )
 
-    def add_members_to_project(
-        self, project_id: str, people_ids: list[str], added_by: str
-    ) -> list[vo.ProjectCycleMember]:
-        inserted_rows = self._get_connection().execute(
-            sql=self.resolve_sql(self.add_members_to_project),
+    def _add_people_members_to_cycle(
+        self,
+        project_id: str,
+        cycle_id: str,
+        ids: list[vo.ProjectCycleMemberId],
+        added_by: str,
+    ) -> list[vo.ProjectCycleMemberId]:
+        if not ids:
+            return []
+
+        inserted_people = self._get_connection().execute(
+            sql=self.resolve_sql(self._add_people_members_to_cycle),
             params=[
                 {
                     "project_id": project_id,
-                    "person_id": person_id,
+                    "cycle_id": cycle_id,
+                    "person_id": person_id.id,
                     "created_by": added_by,
                     "created_at": datetime.now(),
                 }
-                for person_id in people_ids
+                for person_id in ids
             ],
         )
         return [
-            vo.ProjectCycleMember(
-                project_id=vo.ProjectId(project),
-                person_id=vo.PersonId(person),
-                added_by=vo.UserId(added_by),
-            )
-            for project, person in inserted_rows
+            vo.ProjectCycleMemberId(person, vo.MemberType.PERSON)
+            for person in inserted_people
         ]
+
+    def _add_users_members_to_cycle(
+        self,
+        project_id: str,
+        cycle_id: str,
+        ids: list[vo.ProjectCycleMemberId],
+        added_by: str,
+    ) -> list[vo.ProjectCycleMemberId]:
+        if not ids:
+            return []
+
+        inserted_users = self._get_connection().execute(
+            sql=self.resolve_sql(self._add_people_members_to_cycle),
+            params=[
+                {
+                    "project_id": project_id,
+                    "cycle_id": cycle_id,
+                    "user_id": user_id.id,
+                    "created_by": added_by,
+                    "created_at": datetime.now(),
+                }
+                for user_id in ids
+            ],
+        )
+        return [
+            vo.ProjectCycleMemberId(person, vo.MemberType.USER)
+            for person in inserted_users
+        ]
+
+    def add_members_to_cycle(
+        self,
+        project_id: str,
+        cycle_id: str,
+        ids: list[vo.ProjectCycleMemberId],
+        added_by: str,
+    ) -> list[vo.ProjectCycleMember]:
+        people_inserted = self._add_people_members_to_cycle(
+            project_id=project_id,
+            cycle_id=cycle_id,
+            ids=[id for id in ids if id.type == vo.MemberType.PERSON],
+            added_by=added_by,
+        )
+
+        users_inserted = self._add_users_members_to_cycle(
+            project_id=project_id,
+            cycle_id=cycle_id,
+            ids=[id for id in ids if id.type == vo.MemberType.USER],
+            added_by=added_by,
+        )
+
+        return [*people_inserted, *users_inserted]
 
     def remove_members_from_project(
         self, project_id: str, people_ids: list[str], removed_by: str
@@ -170,27 +225,33 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
         ]
 
     def add_cycle(
-        self, project_id: str, name: str, added_by: str
+        self, project_id: str, name: str, added_by: str, is_active: bool
     ) -> vo.ProjectCycleId:
-        
-
         result = self._get_connection().one(
-            sql=self.resolve_sql(self.add_cycle), params = {
-            "id": self.generate_id().id,
-            "name": name,
-            "project_id": project_id,
-            "created_by": added_by,
-            "created_at": datetime.now()
-        }
+            sql=self.resolve_sql(self.add_cycle),
+            params={
+                "id": self.generate_id().id,
+                "name": name,
+                "project_id": project_id,
+                "created_by": added_by,
+                "is_active": is_active,
+                "created_at": datetime.now(),
+            },
         )
 
         return vo.ProjectCycleId(result["id"])
 
+    def update_cycles_to_not_active(self, project_id: str) -> int:
+        result = self._get_connection().execute(
+            sql=self.resolve_sql(self.update_cycles_to_not_active),
+            params={"project_id": project_id},
+        )
 
-    def load_cycle(self, id: str)-> vo.ProjectCycle | None:
+        return result.rowcount
+
+    def load_cycle(self, id: str) -> vo.ProjectCycle | None:
         row = self._get_connection().one(
-            sql=self.resolve_sql(self.load_cycle),
-            params={"id": id}
+            sql=self.resolve_sql(self.load_cycle), params={"id": id}
         )
 
         if not row:
@@ -205,5 +266,5 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
             active_until=row["active_until"],
             created_at=row["created_at"],
             created_by=vo.UserId(row["created_by"]),
-            members=[]
+            members=[],
         )

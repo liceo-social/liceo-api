@@ -24,7 +24,7 @@ class ProjectService(ABC):
         pass
 
     @abstractmethod
-    def load_cycle(self, id: vo.ProjectCycleId)-> vo.ProjectCycle:
+    def load_cycle(self, id: vo.ProjectCycleId) -> vo.ProjectCycle:
         pass
 
     @abstractmethod
@@ -44,14 +44,12 @@ class ProjectService(ABC):
         pass
 
     @abstractmethod
-    def add_multiple_members(
-        self, dto: dtos.AddMultipleMembersDTO
-    ) -> list[vo.ProjectCycleMember]:
+    def add_members(self, dto: dtos.AddMembersDTO) -> list[vo.ProjectCycleMember]:
         pass
 
     @abstractmethod
-    def add_new_member_to_projects(
-        self, dto: dtos.AddMemberToProjectsDTO
+    def add_person_to_projects(
+        self, dto: dtos.AddPersonToProjectsDTO
     ) -> list[vo.ProjectCycleMember]:
         pass
 

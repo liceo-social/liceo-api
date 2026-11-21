@@ -13,6 +13,20 @@ def from_row_to_project_coordinator(row: dict) -> vo.ProjectCoordinator:
     )
 
 
+def from_row_to_project_cycle(row: dict) -> vo.ProjectCycle:
+    return vo.ProjectCycle(
+        id=vo.ProjectCycleId(row["id"]),
+        is_active=row["is_active"],
+        active_since=row["active_since"],
+        active_until=row["active_until"],
+        created_at=row["created_at"],
+        created_by=row["created_by"],
+        name=row["name"],
+        project_id=row["project_id"],
+        members=[],
+    )
+
+
 def from_row_to_project(row: dict) -> entities.Project | None:
     print(row)
     if not row:
@@ -27,6 +41,10 @@ def from_row_to_project(row: dict) -> entities.Project | None:
     if row.get("coordinators", None):
         for coordinator in row["coordinators"]:
             project.coordinators.append(from_row_to_project_coordinator(coordinator))
+
+    if row.get("cycles", None):
+        for cycle in row["cycles"]:
+            project.cycles.append(from_row_to_project_cycle(cycle))
 
     return project
 
@@ -75,22 +93,12 @@ def from_add_coordinators_dto_to_command(
 
 
 def from_add_member_dto_to_cmd(
-    dto: dtos.AddMultipleMembersDTO,
+    dto: dtos.AddMembersDTO,
 ) -> entities.Project.AddMultipleMembersCommand:
     return entities.Project.AddMultipleMembersCommand(
         project_id=dto.project_id,
         ids=dto.people_ids,
         created_by=dto.created_by,
-    )
-
-
-def from_inserted_members_to_cmd(
-    inserted: list[vo.ProjectCycleMember],
-) -> entities.Project.AddMultipleMembersCommand:
-    return entities.Project.AddMultipleMembersCommand(
-        project_id=inserted[0].project_id.id,
-        ids=[x.person_id.id for x in inserted],
-        created_by=inserted[0].added_by.id,
     )
 
 

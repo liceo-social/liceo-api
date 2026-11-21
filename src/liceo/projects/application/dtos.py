@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-
+from enum import Enum
 from liceo.infra.domain.vo import Pagination
 
 
@@ -16,15 +16,27 @@ class FilterProjectsDTO:
     pagination: Pagination | None = field(default_factory=Pagination)
 
 
+class MemberIdType(Enum):
+    PERSON = "PERSON"
+    USER = "USER"
+
+
 @dataclass
-class AddMultipleMembersDTO:
+class MemberId:
+    id: str
+    type: MemberIdType
+
+
+@dataclass
+class AddMembersDTO:
     project_id: str
-    people_ids: list[str]
+    cycle_id: str
+    ids: list[MemberId]
     created_by: str
 
 
 @dataclass
-class AddMemberToProjectsDTO:
+class AddPersonToProjectsDTO:
     person_id: str
     project_ids: list[str]
     created_by: str
@@ -68,3 +80,4 @@ class AddProjectCycleDTO:
     project_id: str
     added_by: str
     name: str | None
+    is_active: bool = field(default=False)

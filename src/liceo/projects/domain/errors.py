@@ -1,9 +1,14 @@
 from liceo.infra.domain.error import NotAuthorizedError, NotFoundError
 
 
-class ProjectNoutFoundError(NotFoundError):
+class ProjectNotFoundError(NotFoundError):
     def __init__(self):
         return super().__init__(entity_name="Project")
+
+
+class CycleNotFoundError(NotFoundError):
+    def __init__(self):
+        return super().__init__(entity_name="Cycle")
 
 
 class UserIsNotACoordinator(NotAuthorizedError):

@@ -218,6 +218,9 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
         )
 
     def add_members(self, cmd: AddMultipleMembersCommand):
+        if not cmd.cycle_id:
+            raise errors.CycleNotFoundError()
+
         return self.append(
             Project.MultipleMembersAdded(
                 ids=cmd.ids,
@@ -257,6 +260,13 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
                 event_by=cmd.removed_by,
             )
         )
+
+    @property
+    def active_cycle_id_str(self) -> str | None:
+        for cycle in self.cycles:
+            if cycle.is_active:
+                return cycle.id.id
+        return None
 
     @property
     def owner(self) -> vo.ProjectCoordinator | None:

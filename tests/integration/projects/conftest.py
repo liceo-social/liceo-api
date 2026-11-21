@@ -25,7 +25,7 @@ from liceo.projects.adapters.ports import (
 from liceo.projects.adapters.repository import SQLProjectRepository
 from liceo.projects.adapters.service import DatabaseAwareProjectService
 from liceo.projects.application import repository, service
-from liceo.projects.application.dtos import CreateProjectDTO
+from liceo.projects.application.dtos import CreateProjectDTO, AddProjectCycleDTO
 from liceo.security.users.application.service import AbstractUsersService
 from liceo.storage.application.storage import Storage
 
@@ -103,13 +103,25 @@ class CreatedPersonFixture:
 
 @pytest.fixture()
 def created_person_fixture(
-    admin_user_id: str, project_service: PersonService, person_service: PersonService
+    admin_user_id: str,
+    project_service: service.ProjectService,
+    person_service: PersonService,
 ) -> CreatedPersonFixture:
     initial_project = project_service.create_project(
         CreateProjectDTO(
             name="Initial Project", description="description", created_by=admin_user_id
         )
     )
+
+    project_service.add_cycle(
+        AddProjectCycleDTO(
+            project_id=initial_project.id.id,
+            added_by=admin_user_id,
+            name="default",
+            is_active=True,
+        )
+    )
+
     person = person_service.save_person(
         CreatePersonDTO(
             name="Name",

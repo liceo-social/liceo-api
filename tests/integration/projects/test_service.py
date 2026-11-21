@@ -1,4 +1,5 @@
 from liceo.projects.application import dtos, service
+from liceo.projects.domain.vo import ProjectCycleMemberId, MemberType
 
 from .conftest import CreatedPersonFixture
 
@@ -54,9 +55,7 @@ def test_add_cycle_to_project(
     new_project = project_service.create_project(get_create_project_dto(admin_user_id))
     new_cycle_id = project_service.add_cycle(
         dtos.AddProjectCycleDTO(
-            name="cycle-2026/2027",
-            project_id=new_project.id.id,
-            added_by=admin_user_id
+            name="cycle-2026/2027", project_id=new_project.id.id, added_by=admin_user_id
         )
     )
 
@@ -68,16 +67,25 @@ def test_add_cycle_to_project(
     assert loaded.active_since is None
 
 
-def test_add_multiple_members_to_project(
+def test_add_multiple_members_of_type_person_to_project(
     admin_user_id: str,
     created_person_fixture: CreatedPersonFixture,
     project_service: service.ProjectService,
 ):
     new_project = project_service.create_project(get_create_project_dto(admin_user_id))
-    members_added = project_service.add_multiple_members(
-        dtos.AddMultipleMembersDTO(
+    new_cycle_id = project_service.add_cycle(
+        dtos.AddProjectCycleDTO(
+            name="cycle-2026/2027",
             project_id=new_project.id.id,
-            people_ids=[created_person_fixture.id],
+            added_by=admin_user_id,
+            is_active=True,
+        )
+    )
+    members_added = project_service.add_members(
+        dtos.AddMembersDTO(
+            project_id=new_project.id.id,
+            cycle_id=new_cycle_id.id,
+            ids=[dtos.MemberId(created_person_fixture.id, dtos.MemberIdType.PERSON)],
             created_by=admin_user_id,
         )
     )
@@ -91,8 +99,8 @@ def test_add_member_to_multiple_projects(
     project_service: service.ProjectService,
 ):
     new_project = project_service.create_project(get_create_project_dto(admin_user_id))
-    member_projects = project_service.add_new_member_to_projects(
-        dtos.AddMemberToProjectsDTO(
+    member_projects = project_service.add_person_to_projects(
+        dtos.AddPersonToProjectsDTO(
             project_ids=[new_project.id.id],
             person_id=created_person_fixture.id,
             created_by=admin_user_id,
@@ -156,8 +164,8 @@ def test_remove_members_from_project(
     created_person_fixture: CreatedPersonFixture,
 ):
     new_project = project_service.create_project(get_create_project_dto(admin_user_id))
-    member_projects = project_service.add_new_member_to_projects(
-        dtos.AddMemberToProjectsDTO(
+    member_projects = project_service.add_person_to_projects(
+        dtos.AddPersonToProjectsDTO(
             project_ids=[new_project.id.id],
             person_id=created_person_fixture.id,
             created_by=admin_user_id,

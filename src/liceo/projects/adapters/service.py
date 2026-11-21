@@ -48,13 +48,22 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
 
     @transactional()
     def add_cycle(self, dto: dtos.AddProjectCycleDTO) -> vo.ProjectCycleId:
+        project = self.load(vo.ProjectId(dto.project_id))
+
+        if not project:
+            raise errors.ProjectNotFoundError()
+
+        if dto.is_active:
+            self.projects.update_cycles_to_not_active(project_id=project.id)
+
         return self.projects.add_cycle(
             project_id=dto.project_id,
             name=dto.name,
+            is_active=dto.is_active,
             added_by=dto.added_by,
         )
 
-    def load_cycle(self, id: vo.ProjectCycleId)-> vo.ProjectCycle:
+    def load_cycle(self, id: vo.ProjectCycleId) -> vo.ProjectCycle:
         return self.projects.load_cycle(id.id)
 
     @transactional()
@@ -64,7 +73,7 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         project = self.projects.find_project_by_id(dto.project_id)
 
         if not project:
-            raise errors.ProjectNoutFoundError()
+            raise errors.ProjectNotFoundError()
 
         if not self.is_coordinator_in_projects(
             dtos.IsCoordinatorInProjectsDTO(
@@ -104,13 +113,17 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         ).is_in_projects
 
     @transactional()
-    def add_multiple_members(
-        self, dto: dtos.AddMultipleMembersDTO
-    ) -> list[vo.ProjectCycleMember]:
+    def add_members(self, dto: dtos.AddMembersDTO) -> list[vo.ProjectCycleMember]:
         project = self.projects.find_project_by_id(dto.project_id)
 
         if not project:
-            raise errors.ProjectNoutFoundError()
+            raise errors.ProjectNotFoundError()
+
+        # TODO: in PROJECT I should be only storing cycle ids
+        if vo.ProjectCycleId(dto.cycle_id) not in [
+            cycle.id for cycle in project.cycles
+        ]:
+            raise errors.CycleNotFoundError()
 
         if not self.is_coordinator_in_projects(
             dtos.IsCoordinatorInProjectsDTO(
@@ -119,15 +132,20 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         ):
             raise errors.UserIsNotACoordinator()
 
-        inserted = self.projects.add_members_to_project(
+        inserted = self.projects.add_members_to_cycle(
             project_id=dto.project_id,
-            people_ids=dto.people_ids,
+            cycle_id=dto.cycle_id,
+            ids=[vo.ProjectCycleMemberId(id.id, id.type.value) for id in dto.ids],
             added_by=dto.created_by,
         )
 
         if inserted:
             project = project.add_members(
-                mappers.from_inserted_members_to_cmd(inserted)
+                entities.Project.AddMultipleMembersCommand(
+                    cycle_id=dto.cycle_id,
+                    ids=inserted,
+                    created_by=inserted[0].added_by.id,
+                )
             )
             project = self.projects.mark_updated(project)
             self.event_store.append(project)
@@ -135,8 +153,8 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         return inserted
 
     @transactional()
-    def add_new_member_to_projects(
-        self, dto: dtos.AddMemberToProjectsDTO
+    def add_person_to_projects(
+        self, dto: dtos.AddPersonToProjectsDTO
     ) -> list[vo.ProjectCycleMember]:
         return [
             vo.ProjectCycleMember(
@@ -161,7 +179,7 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
 
         # silently end if no project is found
         if not project:
-            raise errors.ProjectNoutFoundError()
+            raise errors.ProjectNotFoundError()
 
         # if removed_by is not a coordinator of the project
         if not self.is_coordinator_in_projects(
@@ -197,7 +215,7 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         project = self.load(vo.ProjectId(dto.project_id))
 
         if not project:
-            raise errors.ProjectNoutFoundError()
+            raise errors.ProjectNotFoundError()
 
         if not self.is_coordinator_in_projects_port.is_coordinator_in_projects(
             IsCoordinatorInProjectsInput(

@@ -43,8 +43,8 @@ class AddMembersToProjectRequest(BaseModel):
     project_id: str
     payload: AddMembersToProjectBody
 
-    def to_dto(self) -> dtos.AddMultipleMembersDTO:
-        return dtos.AddMultipleMembersDTO(
+    def to_dto(self) -> dtos.AddMembersDTO:
+        return dtos.AddMembersDTO(
             project_id=self.project_id,
             people_ids=self.payload.people_ids,
             created_by=self.created_by.id,

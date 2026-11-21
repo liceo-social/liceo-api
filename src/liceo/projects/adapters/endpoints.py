@@ -83,7 +83,7 @@ def find_all_coordinators_by_project_ids(
             "description": "user is not coordinator in the project",
         },
         404: {
-            "model": errors.ProjectNoutFoundError,
+            "model": errors.ProjectNotFoundError,
             "description": "If the project is not found",
         },
     },
@@ -118,7 +118,7 @@ def add_members(
     service: di.ProjectServiceDependency,
 ) -> responses.ListProjectMembersResponse:
     return responses.ListProjectMembersResponse.from_list(
-        service.add_multiple_members(request.to_dto())
+        service.add_members(request.to_dto())
     )
 
 
@@ -133,7 +133,7 @@ def add_members(
             "description": "user is not coordinator in the project",
         },
         404: {
-            "model": errors.ProjectNoutFoundError,
+            "model": errors.ProjectNotFoundError,
             "description": "If the project is not found",
         },
     },
