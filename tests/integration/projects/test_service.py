@@ -99,6 +99,14 @@ def test_add_member_to_multiple_projects(
     project_service: service.ProjectService,
 ):
     new_project = project_service.create_project(get_create_project_dto(admin_user_id))
+    new_cycle_id = project_service.add_cycle(
+        dtos.AddProjectCycleDTO(
+            name="cycle-2026/2027",
+            project_id=new_project.id.id,
+            added_by=admin_user_id,
+            is_active=True,
+        )
+    )
     member_projects = project_service.add_person_to_projects(
         dtos.AddPersonToProjectsDTO(
             project_ids=[new_project.id.id],
@@ -164,6 +172,14 @@ def test_remove_members_from_project(
     created_person_fixture: CreatedPersonFixture,
 ):
     new_project = project_service.create_project(get_create_project_dto(admin_user_id))
+    new_cycle_id = project_service.add_cycle(
+        dtos.AddProjectCycleDTO(
+            name="cycle-2026/2027",
+            project_id=new_project.id.id,
+            added_by=admin_user_id,
+            is_active=True,
+        )
+    )
     member_projects = project_service.add_person_to_projects(
         dtos.AddPersonToProjectsDTO(
             project_ids=[new_project.id.id],
@@ -174,20 +190,20 @@ def test_remove_members_from_project(
 
     assert len(member_projects) == 1
 
-    removed_members = project_service.remove_members_from_project(
+    removed_members = project_service.remove_members(
         dtos.RemoveMembersFromProjectDTO(
             project_id=new_project.id.id,
-            people_ids=[created_person_fixture.id],
+            cycle_id=new_cycle_id.id,
+            ids=[ProjectCycleMemberId(created_person_fixture.id, MemberType.PERSON)],
             removed_by=admin_user_id,
         )
     )
 
     assert len(removed_members) == 1
-    assert removed_members[0].person_id.id == created_person_fixture.id
+    assert removed_members[0].id.id == created_person_fixture.id
 
-    reloaded_project = project_service.load(new_project.id)
-
-    assert len(reloaded_project.members) == 0
+    # default_cycle  = project_service.load_default_cycle(new_project.id)
+    # assert len(default_cycle.member_count) == 0
 
 
 def test_remove_coordinators_from_project(

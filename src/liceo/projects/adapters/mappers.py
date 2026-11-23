@@ -107,7 +107,11 @@ def from_remove_members_dto_to_cmd(
 ) -> entities.Project.RemoveMembersCommand:
     return entities.Project.RemoveMembersCommand(
         removed_by=vo.UserId(dto.removed_by),
-        ids=[vo.PersonId(person) for person in dto.people_ids],
+        cycle_id=vo.ProjectCycleId(dto.cycle_id),
+        ids=[
+            vo.ProjectCycleMemberId(member.id, vo.MemberType(member.type.value))
+            for member in dto.ids
+        ],
     )
 
 

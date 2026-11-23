@@ -142,5 +142,5 @@ def remove_members_from_project(
     request: di.RemoveMembersRequestDependency, service: di.ProjectServiceDependency
 ) -> responses.RemoveMembersResponse:
     return responses.RemoveMembersResponse.from_list(
-        service.remove_members_from_project(request.to_dto())
+        service.remove_members(request.to_dto())
     )

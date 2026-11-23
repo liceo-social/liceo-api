@@ -135,7 +135,10 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         inserted = self.projects.add_members_to_cycle(
             project_id=dto.project_id,
             cycle_id=dto.cycle_id,
-            ids=[vo.ProjectCycleMemberId(id.id, id.type.value) for id in dto.ids],
+            ids=[
+                vo.ProjectCycleMemberId(id.id, vo.MemberType(id.type.value))
+                for id in dto.ids
+            ],
             added_by=dto.created_by,
         )
 
@@ -144,7 +147,7 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
                 entities.Project.AddMultipleMembersCommand(
                     cycle_id=dto.cycle_id,
                     ids=inserted,
-                    created_by=inserted[0].added_by.id,
+                    created_by=dto.created_by,
                 )
             )
             project = self.projects.mark_updated(project)
@@ -158,10 +161,10 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
     ) -> list[vo.ProjectCycleMember]:
         return [
             vo.ProjectCycleMember(
-                person_id=dto.person_id,
-                project_id=project_added_id,
-                added_by=dto.created_by,
+                id=vo.ProjectCycleMemberId(dto.person_id, vo.MemberType.PERSON),
+                added_by=vo.UserId(dto.created_by),
             )
+            # TODO: project cycle member id should include cycle id
             for project_added_id in self.add_member_to_projects_port.add_member_to_projects(
                 AddMemberToProjectsInput(
                     person_id=dto.person_id,
@@ -172,7 +175,7 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         ]
 
     @transactional()
-    def remove_members_from_project(
+    def remove_members(
         self, dto: dtos.RemoveMembersFromProjectDTO
     ) -> list[vo.ProjectCycleMember]:
         project = self.projects.find_project_by_id(dto.project_id)
@@ -196,18 +199,12 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         # update event sourcing
         self.event_store.append(project)
         # persist removal from project
-        removed_members = self.projects.remove_members_from_project(
-            dto.project_id, dto.people_ids, dto.removed_by
+        return self.projects.remove_members_from_cycle(
+            project_id=dto.project_id,
+            cycle_id=dto.cycle_id,
+            ids=dto.ids,
+            removed_by=dto.removed_by,
         )
-
-        return [
-            vo.ProjectCycleMember(
-                project_id=vo.ProjectId(dto.project_id),
-                person_id=member.person_id,
-                added_by=vo.UserId(dto.removed_by),
-            )
-            for member in removed_members
-        ]
 
     def remove_coordinators_from_project(
         self, dto: dtos.RemoveCoordinatorsFromProjectDTO

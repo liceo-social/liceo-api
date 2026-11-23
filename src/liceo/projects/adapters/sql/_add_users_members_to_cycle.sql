@@ -16,4 +16,4 @@ VALUES
 ) 
 ON CONFLICT(project_id, cycle_id, user_id)
 DO NOTHING
-RETURNING project_id, user_id;
+RETURNING user_id;

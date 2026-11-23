@@ -120,7 +120,7 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
         if not ids:
             return []
 
-        inserted_people = self._get_connection().execute(
+        rows = self._get_connection().execute(
             sql=self.resolve_sql(self._add_people_members_to_cycle),
             params=[
                 {
@@ -133,10 +133,8 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
                 for person_id in ids
             ],
         )
-        return [
-            vo.ProjectCycleMemberId(person, vo.MemberType.PERSON)
-            for person in inserted_people
-        ]
+
+        return [vo.ProjectCycleMemberId(row[0], vo.MemberType.PERSON) for row in rows]
 
     def _add_users_members_to_cycle(
         self,
@@ -148,7 +146,7 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
         if not ids:
             return []
 
-        inserted_users = self._get_connection().execute(
+        rows = self._get_connection().execute(
             sql=self.resolve_sql(self._add_people_members_to_cycle),
             params=[
                 {
@@ -161,10 +159,7 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
                 for user_id in ids
             ],
         )
-        return [
-            vo.ProjectCycleMemberId(person, vo.MemberType.USER)
-            for person in inserted_users
-        ]
+        return [vo.ProjectCycleMemberId(row[0], vo.MemberType.USER) for row in rows]
 
     def add_members_to_cycle(
         self,
@@ -172,7 +167,7 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
         cycle_id: str,
         ids: list[vo.ProjectCycleMemberId],
         added_by: str,
-    ) -> list[vo.ProjectCycleMember]:
+    ) -> list[vo.ProjectCycleMemberId]:
         people_inserted = self._add_people_members_to_cycle(
             project_id=project_id,
             cycle_id=cycle_id,
@@ -189,22 +184,72 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
 
         return [*people_inserted, *users_inserted]
 
-    def remove_members_from_project(
-        self, project_id: str, people_ids: list[str], removed_by: str
-    ) -> list[vo.ProjectCycleMember]:
-        removed_rows = self._get_connection().execute(
-            sql=self.resolve_sql(self.remove_members_from_project),
-            params={"project_id": project_id},
-            expanded_params={"people_ids": people_ids},
+    def _remove_members_of_type_person_from_cycle(
+        self,
+        ids: list[str],
+        project_id: str,
+        cycle_id: str,
+        removed_by: str,
+    ):
+        if not ids:
+            return []
+        removed = self._get_connection().execute(
+            sql=self.resolve_sql(self._remove_members_of_type_person_from_cycle),
+            params={"project_id": project_id, "cycle_id": cycle_id},
+            expanded_params={"ids": ids},
         )
         return [
             vo.ProjectCycleMember(
-                project_id=vo.ProjectId(project),
-                person_id=vo.PersonId(person),
+                id=vo.ProjectCycleMemberId(id=person_id, type=vo.MemberType.PERSON),
                 added_by=vo.UserId(removed_by),
             )
-            for project, person in removed_rows
+            for project, cycle, person_id in removed
         ]
+
+    def _remove_members_of_type_user_from_cycle(
+        self,
+        ids: list[str],
+        project_id: str,
+        cycle_id: str,
+        removed_by: str,
+    ):
+        if not ids:
+            return []
+        removed = self._get_connection().execute(
+            sql=self.resolve_sql(self._remove_members_of_type_user_from_cycle),
+            params={"project_id": project_id, "cycle_id": cycle_id},
+            expanded_params={"ids": ids},
+        )
+        return [
+            vo.ProjectCycleMember(
+                id=vo.ProjectCycleMemberId(id=user_id, type=vo.MemberType.USER),
+                added_by=vo.UserId(removed_by),
+            )
+            for project, cycle, user_id in removed
+        ]
+
+    def remove_members_from_cycle(
+        self,
+        project_id: str,
+        cycle_id: str,
+        ids: list[vo.ProjectCycleMemberId],
+        removed_by: str,
+    ) -> list[vo.ProjectCycleMember]:
+        removed_people = self._remove_members_of_type_person_from_cycle(
+            ids=[id.id for id in ids if id.type == vo.MemberType.PERSON],
+            project_id=project_id,
+            cycle_id=cycle_id,
+            removed_by=removed_by,
+        )
+
+        removed_users = self._remove_members_of_type_user_from_cycle(
+            ids=[id.id for id in ids if id.type == vo.MemberType.USER],
+            project_id=project_id,
+            cycle_id=cycle_id,
+            removed_by=removed_by,
+        )
+
+        return [*removed_people, *removed_users]
 
     def remove_coordinators_from_project(
         self, project_id: str, coordinator_ids: list[str], removed_by: str

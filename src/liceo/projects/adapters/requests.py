@@ -89,7 +89,7 @@ class RemoveMembersRequest(BaseModel):
     def to_dto(self):
         return dtos.RemoveMembersFromProjectDTO(
             project_id=self.project_id,
-            people_ids=self.people_ids,
+            ids=self.people_ids,
             removed_by=self.removed_by,
         )
 

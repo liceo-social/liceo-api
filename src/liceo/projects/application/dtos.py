@@ -45,7 +45,8 @@ class AddPersonToProjectsDTO:
 @dataclass
 class RemoveMembersFromProjectDTO:
     project_id: str
-    people_ids: list[str]
+    cycle_id: str
+    ids: list[MemberId]
     removed_by: str
 
 
