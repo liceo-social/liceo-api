@@ -3,7 +3,7 @@ from pydantic import BaseModel, Field
 from liceo.infra.domain.vo import Pagination
 from liceo.security.common.adapters.requests import UserContextModel
 
-from ..application import dtos
+from ..application import dtos, service
 
 
 class CreateProjectDetails(BaseModel):
@@ -15,8 +15,8 @@ class CreateProjectRequest(BaseModel):
     details: CreateProjectDetails
     created_by: UserContextModel
 
-    def to_dto(self) -> dtos.CreateProjectDTO:
-        return dtos.CreateProjectDTO(
+    def to_input(self) -> service.CreateProjectInput:
+        return service.CreateProjectInput(
             name=self.details.name,
             description=self.details.description,
             created_by=self.created_by.id,

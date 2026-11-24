@@ -1,9 +1,23 @@
 from abc import ABC, abstractmethod
+from dataclasses import dataclass, field
 
-from liceo.infra.domain.vo import Paged
+from liceo.infra.domain.vo import Paged, Pagination
 
 from ..application import dtos
 from ..domain import entities, vo
+
+
+@dataclass
+class FilterProjectsInput:
+    name: str | None = field(default=None)
+    pagination: Pagination | None = field(default_factory=Pagination)
+
+
+@dataclass
+class CreateProjectInput:
+    name: str
+    description: str
+    created_by: str
 
 
 class ProjectService(ABC):
@@ -12,11 +26,11 @@ class ProjectService(ABC):
         pass
 
     @abstractmethod
-    def filter_projects(self, dto: dtos.FilterProjectsDTO) -> Paged[entities.Project]:
+    def filter_projects(self, dto: FilterProjectsInput) -> Paged[entities.Project]:
         pass
 
     @abstractmethod
-    def create_project(self, dto: dtos.CreateProjectDTO) -> entities.Project:
+    def create_project(self, dto: CreateProjectInput) -> entities.Project:
         pass
 
     @abstractmethod

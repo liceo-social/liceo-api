@@ -29,17 +29,19 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         return self.projects.find_project_by_id(project_id.id)
 
     @transactional()
-    def create_project(self, dto: dtos.CreateProjectDTO) -> entities.Project:
+    def create_project(self, input: service.CreateProjectInput) -> entities.Project:
         # create entity
-        command = mappers.from_create_dto_to_create_command(
-            id=self.projects.generate_id(), dto=dto
+        command = mappers.from_create_input_to_command(
+            id=self.projects.generate_id(), input=input
         )
         project = entities.Project.create(command)
         # save entity
         saved_project = self.projects.save_project(project)
         # save owner coordinator
         self.projects.add_coordinators_to_project(
-            coordinators=[mappers.from_create_project_dto_to_owner_dto(project.id, dto)]
+            coordinators=[
+                mappers.from_create_project_input_to_owner_vo(project.id, input)
+            ]
         )
         # save event
         self.event_store.append(saved_project)

@@ -1,6 +1,6 @@
 from liceo.infra.domain.entities import AuditInfo
 
-from ..application import dtos
+from ..application import dtos, service
 from ..domain import entities, vo
 
 
@@ -13,57 +13,12 @@ def from_row_to_project_coordinator(row: dict) -> vo.ProjectCoordinator:
     )
 
 
-def from_row_to_project_cycle(row: dict) -> vo.ProjectCycle:
-    return vo.ProjectCycle(
-        id=vo.ProjectCycleId(row["id"]),
-        is_active=row["is_active"],
-        active_since=row["active_since"],
-        active_until=row["active_until"],
-        created_at=row["created_at"],
-        created_by=row["created_by"],
-        name=row["name"],
-        project_id=row["project_id"],
-        members=[],
-    )
-
-
-def from_row_to_project(row: dict) -> entities.Project | None:
-    print(row)
-    if not row:
-        return
-    project = entities.Project(id=vo.ProjectId(id=row["id"]))
-    project._version = row["version"]
-    project.name = row["name"]
-    project.description = row["description"]
-    project.audit = AuditInfo(created_by=vo.UserId(row["created_by"]))
-    project.audit.created_at = row["created_at"]
-
-    if row.get("coordinators", None):
-        for coordinator in row["coordinators"]:
-            project.coordinators.append(from_row_to_project_coordinator(coordinator))
-
-    if row.get("cycles", None):
-        for cycle in row["cycles"]:
-            project.cycles.append(from_row_to_project_cycle(cycle))
-
-    return project
-
-
-def from_create_dto_to_create_command(id: vo.ProjectId, dto: dtos.CreateProjectDTO):
+def from_create_input_to_command(id: vo.ProjectId, input: service.CreateProjectInput):
     return entities.Project.CreateProjectCommand(
         id=id,
-        name=dto.name,
-        description=dto.description,
-        created_by=dto.created_by,
-    )
-
-
-def from_coordinator_to_dto(vo: vo.ProjectCoordinator):
-    return dtos.AddMultipleCoordinatorsDTO(
-        is_owner=vo.is_owner,
-        user_ids=[vo.user_id.id],
-        project_id=vo.project_id.id,
-        added_by=vo.created_by.id,
+        name=input.name,
+        description=input.description,
+        created_by=input.created_by,
     )
 
 
@@ -122,12 +77,12 @@ def from_remove_coordinators_dto_to_cmd(dto: dtos.RemoveCoordinatorsFromProjectD
     )
 
 
-def from_create_project_dto_to_owner_dto(
-    project_id: vo.ProjectId, dto: dtos.CreateProjectDTO
+def from_create_project_input_to_owner_vo(
+    project_id: vo.ProjectId, input: service.CreateProjectInput
 ):
     return vo.ProjectCoordinator(
-        user_id=vo.UserId(dto.created_by),
+        user_id=vo.UserId(input.created_by),
         project_id=project_id,
-        created_by=vo.UserId(dto.created_by),
+        created_by=vo.UserId(input.created_by),
         is_owner=True,
     )

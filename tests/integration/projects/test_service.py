@@ -6,8 +6,8 @@ from .conftest import CreatedPersonFixture
 
 def get_create_project_dto(
     created_by: str, name: str = "New Project"
-) -> dtos.CreateProjectDTO:
-    return dtos.CreateProjectDTO(
+) -> service.CreateProjectInput:
+    return service.CreateProjectInput(
         name=name,
         description="This project is meant to help people",
         created_by=created_by,

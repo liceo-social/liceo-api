@@ -37,7 +37,7 @@ def create(
     request: di.CreateProjectRequestDependency, service: di.ProjectServiceDependency
 ) -> responses.ProjectResponse:
     return responses.ProjectResponse.from_project(
-        service.create_project(request.to_dto())
+        service.create_project(request.to_input())
     )
 
 

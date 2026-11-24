@@ -4,11 +4,57 @@ from typing import override
 from shortuuid import uuid
 
 from liceo.infra.domain.vo import Paged, Pagination
+from liceo.infra.domain.entities import AuditInfo
 from liceo.labs.db.sql import SQLRepository, sql
 
-from ..adapters import mappers
 from ..application.repository import ProjectRepository
 from ..domain import entities, vo
+
+
+class RowMappers:
+    @staticmethod
+    def to_cycle(cls, row: dict) -> vo.ProjectCycle:
+        return vo.ProjectCycle(
+            id=vo.ProjectCycleId(row["id"]),
+            is_active=row["is_active"],
+            active_since=row["active_since"],
+            active_until=row["active_until"],
+            created_at=row["created_at"],
+            created_by=row["created_by"],
+            name=row["name"],
+            project_id=row["project_id"],
+            members=[],
+        )
+
+    @staticmethod
+    def to_coordinator(cls, row: dict) -> vo.ProjectCoordinator:
+        return vo.ProjectCoordinator(
+            project_id=vo.ProjectId(row["project_id"]),
+            user_id=vo.UserId(row["user_id"]),
+            is_owner=row["is_owner"],
+            created_by=vo.UserId(row["created_by"]),
+        )
+
+    @staticmethod
+    def to_project(cls, row: dict) -> entities.Project | None:
+        if not row:
+            return
+        project = entities.Project(id=vo.ProjectId(id=row["id"]))
+        project._version = row["version"]
+        project.name = row["name"]
+        project.description = row["description"]
+        project.audit = AuditInfo(created_by=vo.UserId(row["created_by"]))
+        project.audit.created_at = row["created_at"]
+
+        if row.get("coordinators", None):
+            for coordinator in row["coordinators"]:
+                project.coordinators.append(RowMappers.to_coordinator(coordinator))
+
+        if row.get("cycles", None):
+            for cycle in row["cycles"]:
+                project.cycles.append(RowMappers.to_cycle(cycle))
+
+        return project
 
 
 class SQLProjectRepository(ProjectRepository, SQLRepository):
@@ -16,7 +62,7 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
     def generate_id(self) -> vo.ProjectId:
         return vo.ProjectId(uuid())
 
-    @sql(mappers.from_row_to_project)
+    @sql(RowMappers.from_row_to_project)
     def find_project_by_id(self, id: str) -> entities.Project | None:
         return None
 
@@ -48,7 +94,7 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
         result = self._get_connection().all(
             self.sql_optimize_params(sql, params), params
         )
-        transformed = list(map(mappers.from_row_to_project, result))
+        transformed = list(map(RowMappers.to_project, result))
         return Paged(
             total=result[0]["total_count"] if result else 0,
             data=[t for t in transformed if t],
@@ -95,7 +141,7 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
 
         return Paged(
             total=rows[0]["total_count"],
-            data=list(map(mappers.from_row_to_project_coordinator, rows)),
+            data=list(map(RowMappers.to_coordinator, rows)),
         )
 
     def is_coordinator_in_projects(

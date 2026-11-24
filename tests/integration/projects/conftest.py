@@ -25,7 +25,7 @@ from liceo.projects.adapters.ports import (
 from liceo.projects.adapters.repository import SQLProjectRepository
 from liceo.projects.adapters.service import DatabaseAwareProjectService
 from liceo.projects.application import repository, service
-from liceo.projects.application.dtos import CreateProjectDTO, AddProjectCycleDTO
+from liceo.projects.application.dtos import AddProjectCycleDTO
 from liceo.security.users.application.service import AbstractUsersService
 from liceo.storage.application.storage import Storage
 
@@ -108,7 +108,7 @@ def created_person_fixture(
     person_service: PersonService,
 ) -> CreatedPersonFixture:
     initial_project = project_service.create_project(
-        CreateProjectDTO(
+        service.CreateProjectInput(
             name="Initial Project", description="description", created_by=admin_user_id
         )
     )
