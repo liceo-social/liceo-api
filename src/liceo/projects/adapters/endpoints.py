@@ -51,7 +51,7 @@ def add_coordinators(
     request: di.AddCoordinatorRequestDependency, service: di.ProjectServiceDependency
 ) -> responses.ListProjectsCoordinatorsResponse:
     return responses.ListProjectsCoordinatorsResponse.from_list(
-        service.add_multiple_coordinators(request.to_dto())
+        service.add_multiple_coordinators(request.to_input())
     )
 
 

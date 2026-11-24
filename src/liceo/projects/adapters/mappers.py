@@ -2,31 +2,6 @@ from ..application import dtos
 from ..domain import entities, vo
 
 
-def from_add_coordinator_dto_to_vo(
-    dto: dtos.AddMultipleCoordinatorsDTO,
-) -> list[vo.ProjectCoordinator]:
-    return [
-        vo.ProjectCoordinator(
-            user_id=vo.UserId(user_id),
-            project_id=vo.ProjectId(dto.project_id),
-            created_by=vo.UserId(dto.added_by),
-            is_owner=dto.is_owner,
-        )
-        for user_id in dto.user_ids
-    ]
-
-
-def from_add_coordinators_dto_to_command(
-    dto: dtos.AddMultipleCoordinatorsDTO,
-) -> entities.Project.AddMultipleCoordinatorsCommand:
-    return entities.Project.AddMultipleCoordinatorsCommand(
-        user_ids=dto.user_ids,
-        project_id=dto.project_id,
-        is_owner=dto.is_owner,
-        added_by=dto.added_by,
-    )
-
-
 def from_add_member_dto_to_cmd(
     dto: dtos.AddMembersDTO,
 ) -> entities.Project.AddMultipleMembersCommand:

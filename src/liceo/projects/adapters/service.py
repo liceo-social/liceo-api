@@ -48,53 +48,62 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         return project
 
     @transactional()
-    def add_cycle(self, dto: dtos.AddProjectCycleDTO) -> vo.ProjectCycleId:
-        project = self.load(vo.ProjectId(dto.project_id))
+    def add_cycle(self, input: service.AddProjectCycleInput) -> vo.ProjectCycleId:
+        project = self.load(vo.ProjectId(input.project_id))
 
         if not project:
             raise errors.ProjectNotFoundError()
 
-        if dto.is_active:
-            self.projects.update_cycles_to_not_active(project_id=project.id)
+        if input.is_active:
+            self.projects.update_cycles_to_not_active(project.id)
 
-        return self.projects.add_cycle(
-            project_id=dto.project_id,
-            name=dto.name,
-            is_active=dto.is_active,
-            added_by=dto.added_by,
+        # adding project cycle to entity
+        project = project.add_project_cycle(
+            entities.Project.AddProjectCycleCommand(
+                name=input.name,
+                is_active=input.is_active,
+                created_by=vo.UserId(input.added_by),
+            )
         )
+        # update events
+        self.event_store.append(project)
+        # persist cycle
+        return self.projects.add_cycle(project.last_added_cycle)
 
     def load_cycle(self, id: vo.ProjectCycleId) -> vo.ProjectCycle:
-        return self.projects.load_cycle(id.id)
+        return self.projects.load_cycle(id)
 
     @transactional()
     def add_multiple_coordinators(
-        self, dto: dtos.AddMultipleCoordinatorsDTO
+        self, input: service.AddMultipleCoordinatorsInput
     ) -> list[vo.ProjectCoordinator]:
-        project = self.projects.find_project_by_id(dto.project_id)
+        project = self.projects.find_project_by_id(input.project_id)
 
         if not project:
             raise errors.ProjectNotFoundError()
 
         if not self.is_coordinator_in_projects(
             dtos.IsCoordinatorInProjectsDTO(
-                coordinator_id=dto.added_by, project_ids=[project.id.id]
+                coordinator_id=input.added_by, project_ids=[project.id.id]
             )
         ):
             raise errors.UserIsNotACoordinator()
 
         # domain entity updated
         project = project.add_coordinators(
-            mappers.from_add_coordinators_dto_to_command(dto)
+            entities.Project.AddMultipleCoordinatorsCommand(
+                user_ids=input.user_ids,
+                project_id=input.project_id,
+                is_owner=input.is_owner,
+                added_by=input.added_by,
+            )
         )
         # materialize update in aggregation table
         project = self.projects.mark_updated(project)
         # dump events
         self.event_store.append(project)
         # adding new coordinator in the database
-        return self.projects.add_coordinators_to_project(
-            mappers.from_add_coordinator_dto_to_vo(dto)
-        )
+        return self.projects.add_coordinators_to_project(project.coordinators)
 
     def filter_projects(self, dto: dtos.FilterProjectsDTO) -> Paged[entities.Project]:
         return self.projects.filter_projects_by_name(

@@ -32,7 +32,7 @@ def test_add_coordinator_to_project(
     assert len(saved.coordinators) == 1
 
     added_coordinators = project_service.add_multiple_coordinators(
-        dtos.AddMultipleCoordinatorsDTO(
+        service.AddMultipleCoordinatorsInput(
             user_ids=[normal_user_id],
             project_id=saved.id.id,
             is_owner=False,
@@ -54,7 +54,7 @@ def test_add_cycle_to_project(
 ):
     new_project = project_service.create_project(get_create_project_dto(admin_user_id))
     new_cycle_id = project_service.add_cycle(
-        dtos.AddProjectCycleDTO(
+        service.AddProjectCycleInput(
             name="cycle-2026/2027", project_id=new_project.id.id, added_by=admin_user_id
         )
     )
@@ -74,7 +74,7 @@ def test_add_multiple_members_of_type_person_to_project(
 ):
     new_project = project_service.create_project(get_create_project_dto(admin_user_id))
     new_cycle_id = project_service.add_cycle(
-        dtos.AddProjectCycleDTO(
+        service.AddProjectCycleInput(
             name="cycle-2026/2027",
             project_id=new_project.id.id,
             added_by=admin_user_id,
@@ -100,7 +100,7 @@ def test_add_member_to_multiple_projects(
 ):
     new_project = project_service.create_project(get_create_project_dto(admin_user_id))
     new_cycle_id = project_service.add_cycle(
-        dtos.AddProjectCycleDTO(
+        service.AddProjectCycleInput(
             name="cycle-2026/2027",
             project_id=new_project.id.id,
             added_by=admin_user_id,
@@ -153,7 +153,7 @@ def test_find_coordinators_by_project_ids(
     assert len(project.coordinators) == 1
 
     project_service.add_multiple_coordinators(
-        dtos.AddMultipleCoordinatorsDTO(
+        service.AddMultipleCoordinatorsInput(
             user_ids=[normal_user_id],
             project_id=project.id.id,
             is_owner=False,
@@ -173,7 +173,7 @@ def test_remove_members_from_project(
 ):
     new_project = project_service.create_project(get_create_project_dto(admin_user_id))
     new_cycle_id = project_service.add_cycle(
-        dtos.AddProjectCycleDTO(
+        service.AddProjectCycleInput(
             name="cycle-2026/2027",
             project_id=new_project.id.id,
             added_by=admin_user_id,
@@ -214,7 +214,7 @@ def test_remove_coordinators_from_project(
     assert saved._version == 2
 
     added_coordinators = project_service.add_multiple_coordinators(
-        dtos.AddMultipleCoordinatorsDTO(
+        service.AddMultipleCoordinatorsInput(
             user_ids=[normal_user_id],
             project_id=saved.id.id,
             is_owner=False,

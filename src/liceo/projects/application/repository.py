@@ -47,17 +47,15 @@ class ProjectRepository(ABC):
         pass
 
     @abstractmethod
-    def add_cycle(
-        self, project_id: str, name: str, added_by: str, is_active: bool
-    ) -> vo.ProjectCycleId:
+    def add_cycle(self, cycle: vo.ProjectCycle) -> vo.ProjectCycleId:
         pass
 
     @abstractmethod
-    def update_cycles_to_not_active(self, project_id: str) -> int:
+    def update_cycles_to_not_active(self, project_id: vo.ProjectId) -> int:
         pass
 
     @abstractmethod
-    def load_cycle(self, id: str) -> vo.ProjectCycle | None:
+    def load_cycle(self, id: vo.ProjectCycleId) -> vo.ProjectCycle | None:
         pass
 
     @abstractmethod

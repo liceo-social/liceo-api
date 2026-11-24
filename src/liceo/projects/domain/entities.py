@@ -276,6 +276,12 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
         return None
 
     @property
+    def last_added_cycle(self) -> vo.ProjectCycle | None:
+        if not self.cycles:
+            return None
+        return sorted(self.cycles, lambda cycle: cycle.created_at)[0]
+
+    @property
     @override
     def aggregate_type(self) -> str:
         return "PROJECT"

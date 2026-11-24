@@ -20,6 +20,22 @@ class CreateProjectInput:
     created_by: str
 
 
+@dataclass
+class AddProjectCycleInput:
+    name: str | None
+    project_id: str
+    added_by: str
+    is_active: bool = False
+
+
+@dataclass
+class AddMultipleCoordinatorsInput:
+    project_id: str
+    user_ids: list[str]
+    added_by: str
+    is_owner: bool = False
+
+
 class ProjectService(ABC):
     @abstractmethod
     def load(self, project_id: vo.ProjectId) -> entities.Project | None:
@@ -34,7 +50,7 @@ class ProjectService(ABC):
         pass
 
     @abstractmethod
-    def add_cycle(self, dto: dtos.AddProjectCycleDTO) -> vo.ProjectCycleId:
+    def add_cycle(self, input: AddProjectCycleInput) -> vo.ProjectCycleId:
         pass
 
     @abstractmethod
@@ -43,7 +59,7 @@ class ProjectService(ABC):
 
     @abstractmethod
     def add_multiple_coordinators(
-        self, dto: dtos.AddMultipleCoordinatorsDTO
+        self, input: AddMultipleCoordinatorsInput
     ) -> list[vo.ProjectCoordinator]:
         pass
 

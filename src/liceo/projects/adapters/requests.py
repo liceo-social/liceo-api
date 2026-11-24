@@ -61,8 +61,8 @@ class AddCoordinatorsToProjectRequest(BaseModel):
     payload: AddCoordinatorPayload
     project_id: str
 
-    def to_dto(self) -> dtos.AddMultipleCoordinatorsDTO:
-        return dtos.AddMultipleCoordinatorsDTO(
+    def to_input(self) -> service.AddMultipleCoordinatorsInput:
+        return service.AddMultipleCoordinatorsInput(
             user_ids=self.payload.user_ids,
             project_id=self.project_id,
             added_by=self.added_by.id,

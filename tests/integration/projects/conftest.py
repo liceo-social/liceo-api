@@ -25,7 +25,6 @@ from liceo.projects.adapters.ports import (
 from liceo.projects.adapters.repository import SQLProjectRepository
 from liceo.projects.adapters.service import DatabaseAwareProjectService
 from liceo.projects.application import repository, service
-from liceo.projects.application.dtos import AddProjectCycleDTO
 from liceo.security.users.application.service import AbstractUsersService
 from liceo.storage.application.storage import Storage
 
@@ -114,7 +113,7 @@ def created_person_fixture(
     )
 
     project_service.add_cycle(
-        AddProjectCycleDTO(
+        service.AddProjectCycleInput(
             project_id=initial_project.id.id,
             added_by=admin_user_id,
             name="default",

@@ -51,14 +51,6 @@ class RemoveCoordinatorsFromProjectDTO:
 
 
 @dataclass
-class AddMultipleCoordinatorsDTO:
-    user_ids: list[str]
-    project_id: str
-    is_owner: bool
-    added_by: str
-
-
-@dataclass
 class FindAllCoordinatorsByProjectIdsDTO:
     projects: list[str]
 
@@ -67,11 +59,3 @@ class FindAllCoordinatorsByProjectIdsDTO:
 class IsCoordinatorInProjectsDTO:
     coordinator_id: str
     project_ids: list[str]
-
-
-@dataclass
-class AddProjectCycleDTO:
-    project_id: str
-    added_by: str
-    name: str | None
-    is_active: bool = field(default=False)

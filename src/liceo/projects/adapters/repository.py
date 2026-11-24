@@ -315,34 +315,32 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
             for project, user, is_owner in removed_rows
         ]
 
-    def add_cycle(
-        self, project_id: str, name: str, added_by: str, is_active: bool
-    ) -> vo.ProjectCycleId:
+    def add_cycle(self, cycle: vo.ProjectCycle) -> vo.ProjectCycleId:
         result = self._get_connection().one(
             sql=self.resolve_sql(self.add_cycle),
             params={
                 "id": self.generate_id().id,
-                "name": name,
-                "project_id": project_id,
-                "created_by": added_by,
-                "is_active": is_active,
+                "name": cycle.name,
+                "project_id": cycle.project_id.id,
+                "created_by": cycle.created_by.id,
+                "is_active": cycle.is_active,
                 "created_at": datetime.now(),
             },
         )
 
         return vo.ProjectCycleId(result["id"])
 
-    def update_cycles_to_not_active(self, project_id: str) -> int:
+    def update_cycles_to_not_active(self, project_id: vo.ProjectId) -> int:
         result = self._get_connection().execute(
             sql=self.resolve_sql(self.update_cycles_to_not_active),
-            params={"project_id": project_id},
+            params={"project_id": project_id.id},
         )
 
         return result.rowcount
 
-    def load_cycle(self, id: str) -> vo.ProjectCycle | None:
+    def load_cycle(self, id: vo.ProjectCycleId) -> vo.ProjectCycle | None:
         row = self._get_connection().one(
-            sql=self.resolve_sql(self.load_cycle), params={"id": id}
+            sql=self.resolve_sql(self.load_cycle), params={"id": id.id}
         )
 
         if not row:
