@@ -36,7 +36,7 @@ class ProjectRepository(ABC):
 
     @abstractmethod
     def find_all_coordinators_by_project_ids(
-        self, project_ids: list[str]
+        self, project_ids: list[vo.ProjectId]
     ) -> Paged[vo.ProjectCoordinator]:
         pass
 

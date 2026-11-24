@@ -105,15 +105,19 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         # adding new coordinator in the database
         return self.projects.add_coordinators_to_project(project.coordinators)
 
-    def filter_projects(self, dto: dtos.FilterProjectsDTO) -> Paged[entities.Project]:
+    def filter_projects(
+        self, input: service.FilterProjectsInput
+    ) -> Paged[entities.Project]:
         return self.projects.filter_projects_by_name(
-            name=dto.name, pagination=dto.pagination
+            name=input.name, pagination=input.pagination
         )
 
     def find_all_coordinators_by_project_ids(
-        self, dto: dtos.FindAllCoordinatorsByProjectIdsDTO
+        self, input: service.FindAllProjectCoordinatorsInput
     ) -> Paged[vo.ProjectCoordinator]:
-        return self.projects.find_all_coordinators_by_project_ids(dto.projects)
+        return self.projects.find_all_coordinators_by_project_ids(
+            input.get_project_ids_as_vo()
+        )
 
     def is_coordinator_in_projects(self, dto: dtos.IsCoordinatorInProjectsDTO) -> bool:
         return self.is_coordinator_in_projects_port.is_coordinator_in_projects(

@@ -40,10 +40,10 @@ def test_add_coordinator_to_project(
         )
     )
     assert len(added_coordinators) == 1
-    assert added_coordinators[0].is_owner == False
+    assert not added_coordinators[0].is_owner
 
     from_db = project_service.find_all_coordinators_by_project_ids(
-        dtos.FindAllCoordinatorsByProjectIdsDTO(projects=[saved.id.id])
+        service.FindAllProjectCoordinatorsInput(projects=[saved.id.id])
     )
     assert from_db.total == 2
 
@@ -63,7 +63,7 @@ def test_add_cycle_to_project(
 
     loaded = project_service.load_cycle(new_cycle_id)
 
-    assert loaded.is_active == False
+    assert not loaded.is_active
     assert loaded.active_since is None
 
 
@@ -99,7 +99,7 @@ def test_add_member_to_multiple_projects(
     project_service: service.ProjectService,
 ):
     new_project = project_service.create_project(get_create_project_dto(admin_user_id))
-    new_cycle_id = project_service.add_cycle(
+    project_service.add_cycle(
         service.AddProjectCycleInput(
             name="cycle-2026/2027",
             project_id=new_project.id.id,
@@ -128,17 +128,17 @@ def test_filter_projects_by_name(
         get_create_project_dto(created_by=admin_user_id, name="project_b")
     )
 
-    result_a = project_service.filter_projects(dtos.FilterProjectsDTO(name="project_a"))
+    result_a = project_service.filter_projects(service.FilterProjectsInput(name="project_a"))
 
     assert result_a.total == 1
     assert result_a.data[0].name == project_a.name
 
-    result_b = project_service.filter_projects(dtos.FilterProjectsDTO(name="project_b"))
+    result_b = project_service.filter_projects(service.FilterProjectsInput(name="project_b"))
 
     assert result_b.total == 1
     assert result_b.data[0].name == project_b.name
 
-    result_c = project_service.filter_projects(dtos.FilterProjectsDTO())
+    result_c = project_service.filter_projects(service.FilterProjectsInput())
 
     assert result_c.total == 2
 
@@ -226,10 +226,10 @@ def test_remove_coordinators_from_project(
 
     assert reloaded._version == 3
     assert len(added_coordinators) == 1
-    assert added_coordinators[0].is_owner == False
+    assert not added_coordinators[0].is_owner
 
     from_db = project_service.find_all_coordinators_by_project_ids(
-        dtos.FindAllCoordinatorsByProjectIdsDTO(projects=[saved.id.id])
+        service.FindAllProjectCoordinatorsInput(projects=[saved.id.id])
     )
 
     assert from_db.total == 2

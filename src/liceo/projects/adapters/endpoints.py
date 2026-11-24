@@ -23,7 +23,7 @@ def list(
     request: di.ListProjectsRequestDependency, service: di.ProjectServiceDependency
 ) -> responses.ListProjectsResponse:
     return responses.ListProjectsResponse.from_paged(
-        service.filter_projects(request.to_dto())
+        service.filter_projects(request.to_input())
     )
 
 
@@ -68,7 +68,7 @@ def find_all_coordinators_by_project_ids(
     service: di.ProjectServiceDependency,
 ) -> responses.ListProjectsCoordinatorsResponse:
     return responses.ListProjectsCoordinatorsResponse.from_paged(
-        service.find_all_coordinators_by_project_ids(request.to_dto())
+        service.find_all_coordinators_by_project_ids(request.to_input())
     )
 
 

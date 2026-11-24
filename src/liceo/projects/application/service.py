@@ -36,17 +36,25 @@ class AddMultipleCoordinatorsInput:
     is_owner: bool = False
 
 
+@dataclass
+class FindAllProjectCoordinatorsInput:
+    project_ids: list[str]
+
+    def get_project_ids_as_vo(self):
+        return [vo.ProjectId(id) for id in self.project_ids]
+
+
 class ProjectService(ABC):
     @abstractmethod
     def load(self, project_id: vo.ProjectId) -> entities.Project | None:
         pass
 
     @abstractmethod
-    def filter_projects(self, dto: FilterProjectsInput) -> Paged[entities.Project]:
+    def filter_projects(self, input: FilterProjectsInput) -> Paged[entities.Project]:
         pass
 
     @abstractmethod
-    def create_project(self, dto: CreateProjectInput) -> entities.Project:
+    def create_project(self, input: CreateProjectInput) -> entities.Project:
         pass
 
     @abstractmethod
@@ -65,7 +73,7 @@ class ProjectService(ABC):
 
     @abstractmethod
     def find_all_coordinators_by_project_ids(
-        self, dto: dtos.FindAllCoordinatorsByProjectIdsDTO
+        self, input: FindAllProjectCoordinatorsInput
     ) -> Paged[vo.ProjectCoordinator]:
         pass
 

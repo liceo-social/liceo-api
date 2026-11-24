@@ -131,10 +131,12 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
         return project
 
     def find_all_coordinators_by_project_ids(
-        self, project_ids: list[str]
+        self, project_ids: list[vo.ProjectId]
     ) -> Paged[vo.ProjectCoordinator]:
         sql = self.resolve_sql(self.find_all_coordinators_by_project_ids)
-        rows = self._get_connection().all(sql=sql, params={"ids": project_ids})
+        rows = self._get_connection().all(
+            sql=sql, params={"ids": [id.id for id in project_ids]}
+        )
 
         if not rows or len(rows) <= 0:
             return Paged.empty()

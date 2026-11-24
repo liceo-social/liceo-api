@@ -1,12 +1,5 @@
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
-from liceo.infra.domain.vo import Pagination
-
-
-@dataclass
-class FilterProjectsDTO:
-    name: str | None = field(default=None)
-    pagination: Pagination | None = field(default_factory=Pagination)
 
 
 class MemberIdType(Enum):
@@ -48,11 +41,6 @@ class RemoveCoordinatorsFromProjectDTO:
     project_id: str
     coordinator_ids: list[str]
     removed_by: str
-
-
-@dataclass
-class FindAllCoordinatorsByProjectIdsDTO:
-    projects: list[str]
 
 
 @dataclass

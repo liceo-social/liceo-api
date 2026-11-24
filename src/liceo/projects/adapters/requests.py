@@ -28,8 +28,8 @@ class ListProjectsRequest(BaseModel):
     max: int = Field(default=10, lt=20)
     page: int = Field(default=1)
 
-    def to_dto(self) -> dtos.FilterProjectsDTO:
-        return dtos.FilterProjectsDTO(
+    def to_input(self) -> service.FilterProjectsInput:
+        return service.FilterProjectsInput(
             name=self.name, pagination=Pagination(max=self.max, page=self.page)
         )
 
@@ -73,8 +73,8 @@ class AddCoordinatorsToProjectRequest(BaseModel):
 class FindAllCoordinatorsByProjectsRequest(BaseModel):
     projects: list[str]
 
-    def to_dto(self) -> dtos.FindAllCoordinatorsByProjectIdsDTO:
-        return dtos.FindAllCoordinatorsByProjectIdsDTO(projects=self.projects)
+    def to_input(self) -> service.FindAllProjectCoordinatorsInput:
+        return service.FindAllProjectCoordinatorsInput(projects=self.projects)
 
 
 class RemoveMembersPayload(BaseModel):
