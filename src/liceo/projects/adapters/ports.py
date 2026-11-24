@@ -4,6 +4,7 @@ from liceo.contracts.projects import (
     AddMemberToProjectsInput,
     AddMemberToProjectsPort,
     AddMemberToProjectsResult,
+    AddedMemberId,
     IsCoordinatorInProjectsInput,
     IsCoordinatorInProjectsPort,
     IsCoordinatorInProjectsResult,
@@ -12,7 +13,7 @@ from liceo.labs.sherlock.application.service import EventStoreService
 
 from ..application.repository import ProjectRepository
 from ..domain.entities import Project
-from ..domain.vo import ProjectCycleMemberId, MemberType
+from ..domain.vo import ProjectCycleMemberId, MemberType, ProjectCycleMember, UserId
 
 
 @dataclass
@@ -27,28 +28,43 @@ class AddMemberToProjectsPortImpl(AddMemberToProjectsPort):
 
         if not is_coordinator_allowed:
             return AddMemberToProjectsResult(
-                success=False, error="not allowed", projects=[]
+                success=False, error="not allowed", members=[]
             )
 
+        members_result = []
         for project_id in input.project_ids:
             project = self.projects.find_project_by_id(id=project_id)
             project = project.add_members(
                 Project.AddMultipleMembersCommand(
                     cycle_id=project.active_cycle_id_str,
-                    ids=[ProjectCycleMemberId(input.person_id, MemberType.PERSON)],
+                    ids=[
+                        ProjectCycleMemberId(
+                            input.person_id, project.active_cycle.id, MemberType.PERSON
+                        )
+                    ],
                     created_by=input.added_by,
                 )
             )
             project = self.projects.mark_updated(project)
-            self.projects.add_members_to_cycle(
-                project_id=project.id.id,
-                cycle_id=project.active_cycle_id_str,
-                ids=[ProjectCycleMemberId(input.person_id, MemberType.PERSON)],
-                added_by=input.added_by,
-            )
             self.event_store.append(project)
+            members = [
+                ProjectCycleMember(
+                    id=ProjectCycleMemberId(
+                        input.person_id, project.active_cycle.id, type=MemberType.PERSON
+                    ),
+                    added_by=UserId(input.added_by),
+                )
+            ]
+            members_result.append(
+                AddedMemberId(
+                    input.person_id,
+                    project.active_cycle.id.id,
+                    type=MemberType.PERSON.value,
+                )
+            )
+            self.projects.add_members_to_cycle(members)
 
-        return AddMemberToProjectsResult(success=True, projects=input.project_ids)
+        return AddMemberToProjectsResult(success=True, members=members_result)
 
 
 @dataclass

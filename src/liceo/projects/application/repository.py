@@ -61,11 +61,8 @@ class ProjectRepository(ABC):
     @abstractmethod
     def add_members_to_cycle(
         self,
-        project_id: str,
-        cycle_id: str,
-        ids: list[vo.ProjectCycleMemberId],
-        added_by: str,
-    ) -> list[vo.ProjectCycleMemberId]:
+        members: list[vo.ProjectCycleMember],
+    ) -> list[vo.ProjectCycleMember]:
         pass
 
     @abstractmethod

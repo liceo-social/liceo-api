@@ -37,6 +37,39 @@ class AddMultipleCoordinatorsInput:
 
 
 @dataclass
+class MemberInput:
+    id: str
+    type: vo.MemberType
+
+
+@dataclass
+class AddMembersInput:
+    project_id: str
+    cycle_id: str
+    created_by: str
+    members: list[MemberInput]
+
+    def get_members(self):
+        return [
+            vo.ProjectCycleMember(
+                id=vo.ProjectCycleMemberId(
+                    id=member.id,
+                    type=member.type,
+                    cycle=vo.ProjectCycleId(self.cycle_id),
+                ),
+                added_by=vo.UserId(self.created_by),
+            )
+            for member in self.members
+        ]
+
+    def get_member_ids(self):
+        return [member.id for member in self.get_members()]
+
+    def get_cycle_id(self) -> vo.ProjectCycleId:
+        return vo.ProjectCycleId(self.cycle_id)
+
+
+@dataclass
 class FindAllProjectCoordinatorsInput:
     project_ids: list[str]
 
@@ -82,7 +115,7 @@ class ProjectService(ABC):
         pass
 
     @abstractmethod
-    def add_members(self, dto: dtos.AddMembersDTO) -> list[vo.ProjectCycleMember]:
+    def add_members(self, input: AddMembersInput) -> list[vo.ProjectCycleMember]:
         pass
 
     @abstractmethod

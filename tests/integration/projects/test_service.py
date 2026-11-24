@@ -1,5 +1,10 @@
 from liceo.projects.application import dtos, service
-from liceo.projects.domain.vo import ProjectCycleMemberId, MemberType
+from liceo.projects.domain.vo import (
+    ProjectCycleMemberId,
+    MemberType,
+    ProjectCycleMember,
+    UserId,
+)
 
 from .conftest import CreatedPersonFixture
 
@@ -43,7 +48,7 @@ def test_add_coordinator_to_project(
     assert not added_coordinators[0].is_owner
 
     from_db = project_service.find_all_coordinators_by_project_ids(
-        service.FindAllProjectCoordinatorsInput(projects=[saved.id.id])
+        service.FindAllProjectCoordinatorsInput(project_ids=[saved.id.id])
     )
     assert from_db.total == 2
 
@@ -82,10 +87,10 @@ def test_add_multiple_members_of_type_person_to_project(
         )
     )
     members_added = project_service.add_members(
-        dtos.AddMembersDTO(
+        service.AddMembersInput(
             project_id=new_project.id.id,
             cycle_id=new_cycle_id.id,
-            ids=[dtos.MemberId(created_person_fixture.id, dtos.MemberIdType.PERSON)],
+            members=[service.MemberInput(created_person_fixture.id, MemberType.PERSON)],
             created_by=admin_user_id,
         )
     )
@@ -128,12 +133,16 @@ def test_filter_projects_by_name(
         get_create_project_dto(created_by=admin_user_id, name="project_b")
     )
 
-    result_a = project_service.filter_projects(service.FilterProjectsInput(name="project_a"))
+    result_a = project_service.filter_projects(
+        service.FilterProjectsInput(name="project_a")
+    )
 
     assert result_a.total == 1
     assert result_a.data[0].name == project_a.name
 
-    result_b = project_service.filter_projects(service.FilterProjectsInput(name="project_b"))
+    result_b = project_service.filter_projects(
+        service.FilterProjectsInput(name="project_b")
+    )
 
     assert result_b.total == 1
     assert result_b.data[0].name == project_b.name
@@ -194,7 +203,7 @@ def test_remove_members_from_project(
         dtos.RemoveMembersFromProjectDTO(
             project_id=new_project.id.id,
             cycle_id=new_cycle_id.id,
-            ids=[ProjectCycleMemberId(created_person_fixture.id, MemberType.PERSON)],
+            ids=[service.MemberInput(created_person_fixture.id, MemberType.PERSON)],
             removed_by=admin_user_id,
         )
     )
@@ -229,7 +238,7 @@ def test_remove_coordinators_from_project(
     assert not added_coordinators[0].is_owner
 
     from_db = project_service.find_all_coordinators_by_project_ids(
-        service.FindAllProjectCoordinatorsInput(projects=[saved.id.id])
+        service.FindAllProjectCoordinatorsInput(project_ids=[saved.id.id])
     )
 
     assert from_db.total == 2

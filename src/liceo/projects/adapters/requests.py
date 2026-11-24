@@ -4,6 +4,7 @@ from liceo.infra.domain.vo import Pagination
 from liceo.security.common.adapters.requests import UserContextModel
 
 from ..application import dtos, service
+from ..domain import vo
 
 
 class CreateProjectDetails(BaseModel):
@@ -34,19 +35,29 @@ class ListProjectsRequest(BaseModel):
         )
 
 
+class AddMembersBodyItem(BaseModel):
+    id: str
+    type: str
+
+
 class AddMembersToProjectBody(BaseModel):
-    people_ids: list[str]
+    people_ids: list[AddMembersBodyItem]
 
 
 class AddMembersToProjectRequest(BaseModel):
     created_by: UserContextModel
     project_id: str
-    payload: AddMembersToProjectBody
+    cycle_id: str
+    members: AddMembersToProjectBody
 
-    def to_dto(self) -> dtos.AddMembersDTO:
-        return dtos.AddMembersDTO(
+    def to_dto(self) -> service.AddMembersInput:
+        return service.AddMembersInput(
             project_id=self.project_id,
-            people_ids=self.payload.people_ids,
+            cycle_id=self.cycle_id,
+            members=[
+                service.MemberInput(id=member.id, type=vo.MemberType(member.type))
+                for member in self.members.people_ids
+            ],
             created_by=self.created_by.id,
         )
 

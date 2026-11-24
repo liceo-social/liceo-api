@@ -110,7 +110,7 @@ def created_add_project_member_request(
     payload: requests.AddMembersToProjectBody = Body(),
 ):
     return requests.AddMembersToProjectRequest(
-        created_by=user_info, project_id=project_id, payload=payload
+        created_by=user_info, project_id=project_id, members=payload
     )
 
 

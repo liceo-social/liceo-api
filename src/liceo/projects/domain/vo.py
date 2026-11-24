@@ -51,6 +51,7 @@ class MemberType(Enum):
 @dataclass
 class ProjectCycleMemberId:
     id: str
+    cycle: ProjectCycleId
     type: MemberType
 
 

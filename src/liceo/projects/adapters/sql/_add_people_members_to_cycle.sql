@@ -1,6 +1,5 @@
 INSERT INTO liceo_projects_cycles_people
 (
-    project_id,
     cycle_id,
     person_id,
     created_by,
@@ -8,12 +7,11 @@ INSERT INTO liceo_projects_cycles_people
 )
 VALUES
 (
-    :project_id,
     :cycle_id,
     :person_id,
     :created_by,
     :created_at
 ) 
-ON CONFLICT(project_id, cycle_id, person_id)
+ON CONFLICT(cycle_id, person_id)
 DO NOTHING
 RETURNING person_id;

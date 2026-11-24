@@ -32,7 +32,7 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
     def create_project(self, input: service.CreateProjectInput) -> entities.Project:
         # create entity
         command = entities.Project.CreateProjectCommand(
-            id=self.projects.generate_id,
+            id=self.projects.generate_id(),
             name=input.name,
             description=input.description,
             created_by=input.created_by,
@@ -60,12 +60,14 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         # adding project cycle to entity
         project = project.add_project_cycle(
             entities.Project.AddProjectCycleCommand(
+                id=vo.ProjectCycleId(self.projects.generate_id().id),
                 name=input.name,
                 is_active=input.is_active,
                 created_by=vo.UserId(input.added_by),
             )
         )
         # update events
+        self.projects.mark_updated(project)
         self.event_store.append(project)
         # persist cycle
         return self.projects.add_cycle(project.last_added_cycle)
@@ -127,65 +129,54 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         ).is_in_projects
 
     @transactional()
-    def add_members(self, dto: dtos.AddMembersDTO) -> list[vo.ProjectCycleMember]:
-        project = self.projects.find_project_by_id(dto.project_id)
+    def add_members(
+        self, input: service.AddMembersInput
+    ) -> list[vo.ProjectCycleMember]:
+        # getting project
+        project = self.projects.find_project_by_id(input.project_id)
 
         if not project:
             raise errors.ProjectNotFoundError()
 
-        # TODO: in PROJECT I should be only storing cycle ids
-        if vo.ProjectCycleId(dto.cycle_id) not in [
-            cycle.id for cycle in project.cycles
-        ]:
-            raise errors.CycleNotFoundError()
-
-        if not self.is_coordinator_in_projects(
-            dtos.IsCoordinatorInProjectsDTO(
-                coordinator_id=dto.created_by, project_ids=[project.id.id]
+        # adding members to project
+        project = project.add_members(
+            entities.Project.AddMultipleMembersCommand(
+                cycle_id=input.cycle_id,
+                ids=input.get_member_ids(),
+                created_by=input.created_by,
             )
-        ):
-            raise errors.UserIsNotACoordinator()
-
-        inserted = self.projects.add_members_to_cycle(
-            project_id=dto.project_id,
-            cycle_id=dto.cycle_id,
-            ids=[
-                vo.ProjectCycleMemberId(id.id, vo.MemberType(id.type.value))
-                for id in dto.ids
-            ],
-            added_by=dto.created_by,
         )
 
-        if inserted:
-            project = project.add_members(
-                entities.Project.AddMultipleMembersCommand(
-                    cycle_id=dto.cycle_id,
-                    ids=inserted,
-                    created_by=dto.created_by,
-                )
-            )
-            project = self.projects.mark_updated(project)
-            self.event_store.append(project)
-
-        return inserted
+        # persisting to database
+        project = self.projects.mark_updated(project)
+        self.event_store.append(project)
+        return self.projects.add_members_to_cycle(input.get_members())
 
     @transactional()
     def add_person_to_projects(
         self, dto: dtos.AddPersonToProjectsDTO
     ) -> list[vo.ProjectCycleMember]:
+        result = self.add_member_to_projects_port.add_member_to_projects(
+            AddMemberToProjectsInput(
+                person_id=dto.person_id,
+                project_ids=dto.project_ids,
+                added_by=dto.created_by,
+            )
+        )
+
+        if not result.success:
+            return []
+
         return [
             vo.ProjectCycleMember(
-                id=vo.ProjectCycleMemberId(dto.person_id, vo.MemberType.PERSON),
+                id=vo.ProjectCycleMemberId(
+                    dto.person_id,
+                    vo.ProjectCycleId(member_added.cycle),
+                    vo.MemberType.PERSON,
+                ),
                 added_by=vo.UserId(dto.created_by),
             )
-            # TODO: project cycle member id should include cycle id
-            for project_added_id in self.add_member_to_projects_port.add_member_to_projects(
-                AddMemberToProjectsInput(
-                    person_id=dto.person_id,
-                    project_ids=dto.project_ids,
-                    added_by=dto.created_by,
-                )
-            ).projects
+            for member_added in result.members
         ]
 
     @transactional()

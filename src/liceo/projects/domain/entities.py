@@ -81,7 +81,7 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
                     for id in self.ids:
                         cycle.members.append(
                             vo.ProjectCycleMember(
-                                id=vo.ProjectCycleMemberId(id.id, id.type),
+                                id=vo.ProjectCycleMemberId(id.id, cycle.id, id.type),
                                 added_by=vo.UserId(self.created_by),
                             )
                         )
@@ -129,11 +129,11 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
     @dataclass
     class AddProjectCycleCommand:
         id: vo.ProjectCycleId
-        active_from: datetime
-        active_until: datetime
         created_by: vo.UserId
         name: str | None = None
         is_active: bool = False
+        active_from: datetime.datetime | None = None
+        active_until: datetime.datetime | None = None
 
     @dataclass(kw_only=True)
     class ProjectCycleAdded(AggregateEvent):
@@ -221,6 +221,12 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
         if not cmd.cycle_id:
             raise errors.CycleNotFoundError()
 
+        if not self.has_cycle(vo.ProjectCycleId(cmd.cycle_id)):
+            raise errors.CycleNotFoundError()
+
+        if not self.is_project_coordinator(vo.ProjectCoordinatorId(cmd.created_by)):
+            raise errors.UserIsNotACoordinator()
+
         return self.append(
             Project.MultipleMembersAdded(
                 ids=cmd.ids,
@@ -261,6 +267,14 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
             )
         )
 
+    def has_cycle(self, id: vo.ProjectCycleId) -> bool:
+        return id in [cycle.id for cycle in self.cycles]
+
+    def is_project_coordinator(self, id: vo.ProjectCoordinatorId) -> bool:
+        return id in [
+            vo.ProjectCoordinatorId(co.user_id.id) for co in self.coordinators
+        ]
+
     @property
     def active_cycle_id_str(self) -> str | None:
         for cycle in self.cycles:
@@ -279,7 +293,18 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
     def last_added_cycle(self) -> vo.ProjectCycle | None:
         if not self.cycles:
             return None
-        return sorted(self.cycles, lambda cycle: cycle.created_at)[0]
+        return sorted(self.cycles, key=lambda cycle: cycle.created_at, reverse=False)[0]
+
+    @property
+    def active_cycle(self) -> vo.ProjectCycle | None:
+        if not self.cycles:
+            return None
+
+        for cycle in self.cycles:
+            if cycle.is_active:
+                return cycle
+
+        return None
 
     @property
     @override

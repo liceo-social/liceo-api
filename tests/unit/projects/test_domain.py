@@ -112,10 +112,10 @@ def test_add_members_to_project_cycle():
         entities.Project.AddMultipleMembersCommand(
             cycle_id="cycle-2026-2027",
             ids=[
-                vo.ProjectCycleMemberId("user-1", vo.MemberType.USER),
-                vo.ProjectCycleMemberId("person-1", vo.MemberType.PERSON),
+                vo.ProjectCycleMemberId("user-1", vo.ProjectCycleId("cycle-2026-2027"), vo.MemberType.USER),
+                vo.ProjectCycleMemberId("person-1", vo.ProjectCycleId("cycle-2026-2027"), vo.MemberType.PERSON),
             ],
-            created_by="admin-user",
+            created_by="user-id",
         )
     )
 
@@ -134,9 +134,9 @@ def test_add_members_to_project_cycle():
         entities.Project.AddMultipleMembersCommand(
             cycle_id="cycle-2028-2029",
             ids=[
-                vo.ProjectCycleMemberId("user-1", vo.MemberType.USER),
+                vo.ProjectCycleMemberId("user-1", vo.ProjectCycleId("cycle-2028-2029"), vo.MemberType.USER),
             ],
-            created_by="admin-user",
+            created_by="user-id",
         )
     )
 
@@ -166,22 +166,25 @@ def test_remove_members_from_project_cycle():
         )
     )
 
+    assert project.active_cycle
+    
+    cycle_id = project.active_cycle.id
     project = project.add_members(
         entities.Project.AddMultipleMembersCommand(
             cycle_id="cycle-2026-2027",
             ids=[
-                vo.ProjectCycleMemberId("user-1", vo.MemberType.USER),
-                vo.ProjectCycleMemberId("person-1", vo.MemberType.PERSON),
+                vo.ProjectCycleMemberId("user-1", cycle_id, vo.MemberType.USER),
+                vo.ProjectCycleMemberId("person-1", cycle_id, vo.MemberType.PERSON),
             ],
-            created_by="admin-user",
+            created_by="user-id",
         )
     )
 
     project = project.remove_members(
         entities.Project.RemoveMembersCommand(
             cycle_id=vo.ProjectCycleId("cycle-2026-2027"),
-            ids=[vo.ProjectCycleMemberId("person-1", vo.MemberType.PERSON)],
-            removed_by=vo.UserId("admin-user"),
+            ids=[vo.ProjectCycleMemberId("person-1", vo.ProjectCycleId("cycle-2026-2027"), vo.MemberType.PERSON)],
+            removed_by=vo.UserId("user-id"),
         )
     )
 

@@ -14,14 +14,6 @@ class MemberId:
 
 
 @dataclass
-class AddMembersDTO:
-    project_id: str
-    cycle_id: str
-    ids: list[MemberId]
-    created_by: str
-
-
-@dataclass
 class AddPersonToProjectsDTO:
     person_id: str
     project_ids: list[str]
