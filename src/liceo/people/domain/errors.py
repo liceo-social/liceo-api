@@ -1,5 +1,3 @@
-from dataclasses import dataclass
-
 from liceo.infra.domain.error import NotFoundError
 
 from .entities import Person

@@ -1,5 +1,3 @@
-from liceo.infra.domain.entities import AuditInfo
-
 from ..application import dtos, service
 from ..domain import entities, vo
 

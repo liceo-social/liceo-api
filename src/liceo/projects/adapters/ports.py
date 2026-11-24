@@ -13,7 +13,6 @@ from liceo.labs.sherlock.application.service import EventStoreService
 from ..application.repository import ProjectRepository
 from ..domain.entities import Project
 from ..domain.vo import ProjectCycleMemberId, MemberType
-from . import mappers
 
 
 @dataclass
