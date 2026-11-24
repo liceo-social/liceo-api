@@ -1,23 +1,5 @@
-from ..application import dtos, service
+from ..application import dtos
 from ..domain import entities, vo
-
-
-def from_row_to_project_coordinator(row: dict) -> vo.ProjectCoordinator:
-    return vo.ProjectCoordinator(
-        project_id=vo.ProjectId(row["project_id"]),
-        user_id=vo.UserId(row["user_id"]),
-        is_owner=row["is_owner"],
-        created_by=vo.UserId(row["created_by"]),
-    )
-
-
-def from_create_input_to_command(id: vo.ProjectId, input: service.CreateProjectInput):
-    return entities.Project.CreateProjectCommand(
-        id=id,
-        name=input.name,
-        description=input.description,
-        created_by=input.created_by,
-    )
 
 
 def from_add_coordinator_dto_to_vo(
@@ -72,15 +54,4 @@ def from_remove_coordinators_dto_to_cmd(dto: dtos.RemoveCoordinatorsFromProjectD
     return entities.Project.RemoveCoordinatorsCommand(
         removed_by=vo.UserId(dto.removed_by),
         coordinator_ids=dto.coordinator_ids,
-    )
-
-
-def from_create_project_input_to_owner_vo(
-    project_id: vo.ProjectId, input: service.CreateProjectInput
-):
-    return vo.ProjectCoordinator(
-        user_id=vo.UserId(input.created_by),
-        project_id=project_id,
-        created_by=vo.UserId(input.created_by),
-        is_owner=True,
     )

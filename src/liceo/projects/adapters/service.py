@@ -31,8 +31,11 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
     @transactional()
     def create_project(self, input: service.CreateProjectInput) -> entities.Project:
         # create entity
-        command = mappers.from_create_input_to_command(
-            id=self.projects.generate_id(), input=input
+        command = entities.Project.CreateProjectCommand(
+            id=self.projects.generate_id,
+            name=input.name,
+            description=input.description,
+            created_by=input.created_by,
         )
         project = entities.Project.create(command)
         # save entity
@@ -40,7 +43,12 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         # save owner coordinator
         self.projects.add_coordinators_to_project(
             coordinators=[
-                mappers.from_create_project_input_to_owner_vo(project.id, input)
+                vo.ProjectCoordinator(
+                    user_id=project.created_by,
+                    project_id=project.id,
+                    created_by=project.created_by,
+                    is_owner=True,
+                )
             ]
         )
         # save event
