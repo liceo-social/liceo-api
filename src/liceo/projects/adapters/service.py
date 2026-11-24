@@ -41,16 +41,7 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         # save entity
         saved_project = self.projects.save_project(project)
         # save owner coordinator
-        self.projects.add_coordinators_to_project(
-            coordinators=[
-                vo.ProjectCoordinator(
-                    user_id=project.created_by,
-                    project_id=project.id,
-                    created_by=project.created_by,
-                    is_owner=True,
-                )
-            ]
-        )
+        self.projects.add_coordinators_to_project(project.coordinators)
         # save event
         self.event_store.append(saved_project)
         # return entity
