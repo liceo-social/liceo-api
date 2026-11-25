@@ -50,7 +50,7 @@ class AddMembersToProjectRequest(BaseModel):
     cycle_id: str
     members: AddMembersToProjectBody
 
-    def to_dto(self) -> service.AddMembersInput:
+    def to_input(self) -> service.AddMembersInput:
         return service.AddMembersInput(
             project_id=self.project_id,
             cycle_id=self.cycle_id,

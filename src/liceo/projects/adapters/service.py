@@ -84,9 +84,9 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         if not project:
             raise errors.ProjectNotFoundError()
 
-        if not self.is_coordinator_in_projects(
-            dtos.IsCoordinatorInProjectsDTO(
-                coordinator_id=input.added_by, project_ids=[project.id.id]
+        if not self.is_coordinator_in_projects_port.is_coordinator_in_projects(
+            IsCoordinatorInProjectsInput(
+                coordinator_id=input.added_by, project_ids=[input.project_id]
             )
         ):
             raise errors.UserIsNotACoordinator()
@@ -120,13 +120,6 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         return self.projects.find_all_coordinators_by_project_ids(
             input.get_project_ids_as_vo()
         )
-
-    def is_coordinator_in_projects(self, dto: dtos.IsCoordinatorInProjectsDTO) -> bool:
-        return self.is_coordinator_in_projects_port.is_coordinator_in_projects(
-            IsCoordinatorInProjectsInput(
-                coordinator_id=dto.coordinator_id, project_ids=dto.project_ids
-            )
-        ).is_in_projects
 
     @transactional()
     def add_members(
@@ -190,9 +183,9 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
             raise errors.ProjectNotFoundError()
 
         # if removed_by is not a coordinator of the project
-        if not self.is_coordinator_in_projects(
-            dtos.IsCoordinatorInProjectsDTO(
-                coordinator_id=dto.removed_by, project_ids=[project.id.id]
+        if not self.is_coordinator_in_projects_port.is_coordinator_in_projects(
+            IsCoordinatorInProjectsInput(
+                coordinator_id=dto.removed_by, project_ids=[dto.project_id]
             )
         ):
             raise errors.UserIsNotACoordinator()

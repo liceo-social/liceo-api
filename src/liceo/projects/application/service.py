@@ -111,10 +111,6 @@ class ProjectService(ABC):
         pass
 
     @abstractmethod
-    def is_coordinator_in_projects(self, dto: dtos.IsCoordinatorInProjectsDTO) -> bool:
-        pass
-
-    @abstractmethod
     def add_members(self, input: AddMembersInput) -> list[vo.ProjectCycleMember]:
         pass
 

@@ -118,7 +118,7 @@ def add_members(
     service: di.ProjectServiceDependency,
 ) -> responses.ListProjectMembersResponse:
     return responses.ListProjectMembersResponse.from_list(
-        service.add_members(request.to_dto())
+        service.add_members(request.to_input())
     )
 
 
