@@ -47,12 +47,22 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         # return entity
         return project
 
+    def _check_project_exists(self, project: entities.Project):
+        if not project:
+            raise errors.ProjectNotFoundError()
+
+    # TODO: delete because this should be in project entity logic
+    def _check_coordinator_is_in_project(self, id: str, project_id: str):
+        if not self.is_coordinator_in_projects_port.is_coordinator_in_projects(
+            IsCoordinatorInProjectsInput(coordinator_id=id, project_ids=[project_id])
+        ):
+            raise errors.UserIsNotACoordinator()
+
     @transactional()
     def add_cycle(self, input: service.AddProjectCycleInput) -> vo.ProjectCycleId:
         project = self.load(vo.ProjectId(input.project_id))
 
-        if not project:
-            raise errors.ProjectNotFoundError()
+        self._check_project_exists(project)
 
         if input.is_active:
             self.projects.update_cycles_to_not_active(project.id)
@@ -80,17 +90,10 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         self, input: service.AddMultipleCoordinatorsInput
     ) -> list[vo.ProjectCoordinator]:
         project = self.projects.find_project_by_id(input.project_id)
-
-        if not project:
-            raise errors.ProjectNotFoundError()
-
-        if not self.is_coordinator_in_projects_port.is_coordinator_in_projects(
-            IsCoordinatorInProjectsInput(
-                coordinator_id=input.added_by, project_ids=[input.project_id]
-            )
-        ):
-            raise errors.UserIsNotACoordinator()
-
+        # check project exists
+        self._check_project_exists(project)
+        # TODO: it should be in entity logic
+        self._check_coordinator_is_in_project(input.added_by, input.project_id)
         # domain entity updated
         project = project.add_coordinators(
             entities.Project.AddMultipleCoordinatorsCommand(
@@ -127,10 +130,8 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
     ) -> list[vo.ProjectCycleMember]:
         # getting project
         project = self.projects.find_project_by_id(input.project_id)
-
-        if not project:
-            raise errors.ProjectNotFoundError()
-
+        # check project exists
+        self._check_project_exists(project)
         # adding members to project
         project = project.add_members(
             entities.Project.AddMultipleMembersCommand(
@@ -177,19 +178,10 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         self, dto: dtos.RemoveMembersFromProjectDTO
     ) -> list[vo.ProjectCycleMember]:
         project = self.projects.find_project_by_id(dto.project_id)
-
         # silently end if no project is found
-        if not project:
-            raise errors.ProjectNotFoundError()
-
-        # if removed_by is not a coordinator of the project
-        if not self.is_coordinator_in_projects_port.is_coordinator_in_projects(
-            IsCoordinatorInProjectsInput(
-                coordinator_id=dto.removed_by, project_ids=[dto.project_id]
-            )
-        ):
-            raise errors.UserIsNotACoordinator()
-
+        self._check_project_exists(project)
+        # TODO: it should be in entity logic
+        self._check_coordinator_is_in_project(dto.removed_by, dto.project_id)
         # modify domain entity
         project = project.remove_members(mappers.from_remove_members_dto_to_cmd(dto))
         # persist change in entity
@@ -208,17 +200,10 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         self, dto: dtos.RemoveCoordinatorsFromProjectDTO
     ) -> list[vo.ProjectCoordinator]:
         project = self.load(vo.ProjectId(dto.project_id))
-
-        if not project:
-            raise errors.ProjectNotFoundError()
-
-        if not self.is_coordinator_in_projects_port.is_coordinator_in_projects(
-            IsCoordinatorInProjectsInput(
-                coordinator_id=dto.removed_by, project_ids=[dto.project_id]
-            )
-        ):
-            raise errors.UserIsNotACoordinator()
-
+        # silently end if no project is found
+        self._check_project_exists(project)
+        # TODO: it should be in entity logic
+        self._check_coordinator_is_in_project(dto.removed_by, dto.project_id)
         # remove coordinators from entity
         project = project.remove_coordinators(
             mappers.from_remove_coordinators_dto_to_cmd(dto)
