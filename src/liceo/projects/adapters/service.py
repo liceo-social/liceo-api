@@ -180,8 +180,6 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         project = self.projects.find_project_by_id(dto.project_id)
         # silently end if no project is found
         self._check_project_exists(project)
-        # TODO: it should be in entity logic
-        self._check_coordinator_is_in_project(dto.removed_by, dto.project_id)
         # modify domain entity
         project = project.remove_members(mappers.from_remove_members_dto_to_cmd(dto))
         # persist change in entity
@@ -202,8 +200,6 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         project = self.load(vo.ProjectId(dto.project_id))
         # silently end if no project is found
         self._check_project_exists(project)
-        # TODO: it should be in entity logic
-        self._check_coordinator_is_in_project(dto.removed_by, dto.project_id)
         # remove coordinators from entity
         project = project.remove_coordinators(
             mappers.from_remove_coordinators_dto_to_cmd(dto)

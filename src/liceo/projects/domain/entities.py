@@ -241,6 +241,9 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
         if not cmd.removed_by:
             raise ValidationError(field="removed_by")
 
+        if not self.is_project_coordinator(vo.ProjectCoordinatorId(cmd.removed_by.id)):
+            raise errors.UserIsNotACoordinator()
+
         return self.append(
             self.MembersRemoved(
                 ids=[id.id for id in cmd.ids],
@@ -254,6 +257,9 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
     def remove_coordinators(self, cmd: RemoveCoordinatorsCommand):
         if not cmd.removed_by:
             raise ValidationError(field="removed_by")
+
+        if not self.is_project_coordinator(vo.ProjectCoordinatorId(cmd.removed_by.id)):
+            raise errors.UserIsNotACoordinator()
 
         if len(self.coordinators) == 1:
             raise errors.CantRemoveTheOnlyRemainingCoordinator()
