@@ -148,13 +148,13 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
 
     @transactional()
     def add_person_to_projects(
-        self, dto: dtos.AddPersonToProjectsDTO
+        self, input: service.AddPersonToProjectsInput
     ) -> list[vo.ProjectCycleMember]:
         result = self.add_member_to_projects_port.add_member_to_projects(
             AddMemberToProjectsInput(
-                person_id=dto.person_id,
-                project_ids=dto.project_ids,
-                added_by=dto.created_by,
+                person_id=input.person_id,
+                project_ids=input.project_ids,
+                added_by=input.created_by,
             )
         )
 
@@ -164,34 +164,36 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         return [
             vo.ProjectCycleMember(
                 id=vo.ProjectCycleMemberId(
-                    dto.person_id,
+                    input.person_id,
                     vo.ProjectCycleId(member_added.cycle),
                     vo.MemberType.PERSON,
                 ),
-                added_by=vo.UserId(dto.created_by),
+                added_by=vo.UserId(input.created_by),
             )
             for member_added in result.members
         ]
 
     @transactional()
     def remove_members(
-        self, dto: dtos.RemoveMembersFromProjectDTO
+        self, input: service.RemoveMembersFromProjectInput
     ) -> list[vo.ProjectCycleMember]:
-        project = self.projects.find_project_by_id(dto.project_id)
+        project = self.projects.find_project_by_id(input.project_id)
         # silently end if no project is found
         self._check_project_exists(project)
         # modify domain entity
-        project = project.remove_members(mappers.from_remove_members_dto_to_cmd(dto))
+        project = project.remove_members(
+            mappers.from_remove_members_input_to_cmd(input)
+        )
         # persist change in entity
         self.projects.mark_updated(project)
         # update event sourcing
         self.event_store.append(project)
         # persist removal from project
         return self.projects.remove_members_from_cycle(
-            project_id=dto.project_id,
-            cycle_id=dto.cycle_id,
-            ids=dto.ids,
-            removed_by=dto.removed_by,
+            project_id=input.project_id,
+            cycle_id=input.cycle_id,
+            ids=input.get_cycle_member_ids(),
+            removed_by=input.removed_by,
         )
 
     def remove_coordinators_from_project(

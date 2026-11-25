@@ -1,5 +1,3 @@
-from liceo.projects.application.dtos import AddPersonToProjectsDTO
-
 from ..application import dtos
 from ..domain import entities, vo
 
@@ -134,15 +132,6 @@ class Create:
             created_at=person.created_at,
             last_updated_at=person.last_updated_at,
             last_updated_by=person.last_updated_by,
-        )
-
-    def add_member_to_projects_dto(
-        person: entities.Person, project_ids: list[str]
-    ) -> AddPersonToProjectsDTO:
-        return AddPersonToProjectsDTO(
-            project_ids=project_ids,
-            person_id=person.id.id,
-            created_by=person.responsible.id,
         )
 
     def image_to_add_photo_command(

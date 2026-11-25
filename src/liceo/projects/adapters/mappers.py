@@ -1,19 +1,19 @@
-from ..application import dtos
+from ..application import dtos, service
 from ..domain import entities, vo
 
 
-def from_remove_members_dto_to_cmd(
-    dto: dtos.RemoveMembersFromProjectDTO,
+def from_remove_members_input_to_cmd(
+    input: service.RemoveMembersFromProjectInput,
 ) -> entities.Project.RemoveMembersCommand:
-    cycle_id = vo.ProjectCycleId(dto.cycle_id)
+    cycle_id = vo.ProjectCycleId(input.cycle_id)
     return entities.Project.RemoveMembersCommand(
-        removed_by=vo.UserId(dto.removed_by),
+        removed_by=vo.UserId(input.removed_by),
         cycle_id=cycle_id,
         ids=[
             vo.ProjectCycleMemberId(
                 member.id, cycle_id, vo.MemberType(member.type.value)
             )
-            for member in dto.ids
+            for member in input.ids
         ],
     )
 

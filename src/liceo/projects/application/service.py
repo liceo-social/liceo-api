@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
+from enum import Enum
 
 from liceo.infra.domain.vo import Paged, Pagination
 
@@ -70,11 +71,47 @@ class AddMembersInput:
 
 
 @dataclass
+class AddPersonToProjectsInput:
+    person_id: str
+    project_ids: list[str]
+    created_by: str
+
+
+@dataclass
 class FindAllProjectCoordinatorsInput:
     project_ids: list[str]
 
     def get_project_ids_as_vo(self):
         return [vo.ProjectId(id) for id in self.project_ids]
+
+
+class MemberIdType(Enum):
+    PERSON = "PERSON"
+    USER = "USER"
+
+
+@dataclass
+class MemberId:
+    id: str
+    type: MemberIdType
+
+
+@dataclass
+class RemoveMembersFromProjectInput:
+    project_id: str
+    cycle_id: str
+    ids: list[MemberId]
+    removed_by: str
+
+    def get_cycle_member_ids(self):
+        return [
+            vo.ProjectCycleMemberId(
+                id=id.id,
+                cycle=vo.ProjectCycleId(self.cycle_id),
+                type=vo.MemberType(id.type.value),
+            )
+            for id in self.ids
+        ]
 
 
 class ProjectService(ABC):
@@ -116,13 +153,13 @@ class ProjectService(ABC):
 
     @abstractmethod
     def add_person_to_projects(
-        self, dto: dtos.AddPersonToProjectsDTO
+        self, input: AddPersonToProjectsInput
     ) -> list[vo.ProjectCycleMember]:
         pass
 
     @abstractmethod
     def remove_members(
-        self, dto: dtos.RemoveMembersFromProjectDTO
+        self, input: RemoveMembersFromProjectInput
     ) -> list[vo.ProjectCycleMember]:
         pass
 

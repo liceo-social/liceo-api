@@ -1,31 +1,4 @@
 from dataclasses import dataclass
-from enum import Enum
-
-
-class MemberIdType(Enum):
-    PERSON = "PERSON"
-    USER = "USER"
-
-
-@dataclass
-class MemberId:
-    id: str
-    type: MemberIdType
-
-
-@dataclass
-class AddPersonToProjectsDTO:
-    person_id: str
-    project_ids: list[str]
-    created_by: str
-
-
-@dataclass
-class RemoveMembersFromProjectDTO:
-    project_id: str
-    cycle_id: str
-    ids: list[MemberId]
-    removed_by: str
 
 
 @dataclass

@@ -97,8 +97,8 @@ class RemoveMembersRequest(BaseModel):
     people_ids: list[str]
     removed_by: str
 
-    def to_dto(self):
-        return dtos.RemoveMembersFromProjectDTO(
+    def to_input(self):
+        return service.RemoveMembersFromProjectInput(
             project_id=self.project_id,
             ids=self.people_ids,
             removed_by=self.removed_by,

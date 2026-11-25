@@ -23,9 +23,9 @@ from liceo.projects.adapters.repository import SQLProjectRepository
 from liceo.projects.adapters.service import DatabaseAwareProjectService
 from liceo.projects.application.repository import ProjectRepository
 from liceo.projects.application.service import (
-    ProjectService,
-    CreateProjectInput,
     AddProjectCycleInput,
+    CreateProjectInput,
+    ProjectService,
 )
 from liceo.security.users.application.service import AbstractUsersService
 from liceo.storage.application.storage import Storage

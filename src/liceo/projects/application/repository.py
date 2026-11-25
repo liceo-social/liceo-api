@@ -67,7 +67,11 @@ class ProjectRepository(ABC):
 
     @abstractmethod
     def remove_members_from_cycle(
-        self, project_id: str, cycle_id: str, ids: list[str], removed_by: str
+        self,
+        project_id: str,
+        cycle_id: str,
+        ids: list[vo.ProjectCycleMemberId],
+        removed_by: str,
     ) -> list[vo.ProjectCycleMember]:
         pass
 

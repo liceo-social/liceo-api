@@ -1,15 +1,10 @@
 from liceo.projects.application import dtos, service
-from liceo.projects.domain.vo import (
-    ProjectCycleMemberId,
-    MemberType,
-    ProjectCycleMember,
-    UserId,
-)
+from liceo.projects.domain.vo import MemberType
 
 from .conftest import CreatedPersonFixture
 
 
-def get_create_project_dto(
+def get_create_project_input(
     created_by: str, name: str = "New Project"
 ) -> service.CreateProjectInput:
     return service.CreateProjectInput(
@@ -22,7 +17,7 @@ def get_create_project_dto(
 def test_create_project_successfully(
     admin_user_id: str, project_service: service.ProjectService
 ):
-    saved = project_service.create_project(get_create_project_dto(admin_user_id))
+    saved = project_service.create_project(get_create_project_input(admin_user_id))
 
     assert len(saved._events) == 2
     assert len(saved.coordinators) == 1
@@ -33,7 +28,7 @@ def test_create_project_successfully(
 def test_add_coordinator_to_project(
     admin_user_id: str, normal_user_id: str, project_service: service.ProjectService
 ):
-    saved = project_service.create_project(get_create_project_dto(admin_user_id))
+    saved = project_service.create_project(get_create_project_input(admin_user_id))
     assert len(saved.coordinators) == 1
 
     added_coordinators = project_service.add_multiple_coordinators(
@@ -57,7 +52,9 @@ def test_add_cycle_to_project(
     admin_user_id: str,
     project_service: service.ProjectService,
 ):
-    new_project = project_service.create_project(get_create_project_dto(admin_user_id))
+    new_project = project_service.create_project(
+        get_create_project_input(admin_user_id)
+    )
     new_cycle_id = project_service.add_cycle(
         service.AddProjectCycleInput(
             name="cycle-2026/2027", project_id=new_project.id.id, added_by=admin_user_id
@@ -77,7 +74,9 @@ def test_add_multiple_members_of_type_person_to_project(
     created_person_fixture: CreatedPersonFixture,
     project_service: service.ProjectService,
 ):
-    new_project = project_service.create_project(get_create_project_dto(admin_user_id))
+    new_project = project_service.create_project(
+        get_create_project_input(admin_user_id)
+    )
     new_cycle_id = project_service.add_cycle(
         service.AddProjectCycleInput(
             name="cycle-2026/2027",
@@ -103,7 +102,9 @@ def test_add_member_to_multiple_projects(
     created_person_fixture: CreatedPersonFixture,
     project_service: service.ProjectService,
 ):
-    new_project = project_service.create_project(get_create_project_dto(admin_user_id))
+    new_project = project_service.create_project(
+        get_create_project_input(admin_user_id)
+    )
     project_service.add_cycle(
         service.AddProjectCycleInput(
             name="cycle-2026/2027",
@@ -113,7 +114,7 @@ def test_add_member_to_multiple_projects(
         )
     )
     member_projects = project_service.add_person_to_projects(
-        dtos.AddPersonToProjectsDTO(
+        service.AddPersonToProjectsInput(
             project_ids=[new_project.id.id],
             person_id=created_person_fixture.id,
             created_by=admin_user_id,
@@ -127,10 +128,10 @@ def test_filter_projects_by_name(
     admin_user_id: str, project_service: service.ProjectService
 ):
     project_a = project_service.create_project(
-        get_create_project_dto(created_by=admin_user_id, name="project_a")
+        get_create_project_input(created_by=admin_user_id, name="project_a")
     )
     project_b = project_service.create_project(
-        get_create_project_dto(created_by=admin_user_id, name="project_b")
+        get_create_project_input(created_by=admin_user_id, name="project_b")
     )
 
     result_a = project_service.filter_projects(
@@ -156,7 +157,7 @@ def test_find_coordinators_by_project_ids(
     admin_user_id: str, normal_user_id: str, project_service: service.ProjectService
 ):
     project = project_service.create_project(
-        get_create_project_dto(created_by=admin_user_id, name="project_a")
+        get_create_project_input(created_by=admin_user_id, name="project_a")
     )
 
     assert len(project.coordinators) == 1
@@ -180,7 +181,9 @@ def test_remove_members_from_project(
     project_service: service.ProjectService,
     created_person_fixture: CreatedPersonFixture,
 ):
-    new_project = project_service.create_project(get_create_project_dto(admin_user_id))
+    new_project = project_service.create_project(
+        get_create_project_input(admin_user_id)
+    )
     new_cycle_id = project_service.add_cycle(
         service.AddProjectCycleInput(
             name="cycle-2026/2027",
@@ -190,7 +193,7 @@ def test_remove_members_from_project(
         )
     )
     member_projects = project_service.add_person_to_projects(
-        dtos.AddPersonToProjectsDTO(
+        service.AddPersonToProjectsInput(
             project_ids=[new_project.id.id],
             person_id=created_person_fixture.id,
             created_by=admin_user_id,
@@ -200,10 +203,12 @@ def test_remove_members_from_project(
     assert len(member_projects) == 1
 
     removed_members = project_service.remove_members(
-        dtos.RemoveMembersFromProjectDTO(
+        service.RemoveMembersFromProjectInput(
             project_id=new_project.id.id,
             cycle_id=new_cycle_id.id,
-            ids=[service.MemberInput(created_person_fixture.id, MemberType.PERSON)],
+            ids=[
+                service.MemberId(created_person_fixture.id, service.MemberIdType.PERSON)
+            ],
             removed_by=admin_user_id,
         )
     )
@@ -218,7 +223,7 @@ def test_remove_members_from_project(
 def test_remove_coordinators_from_project(
     admin_user_id: str, normal_user_id: str, project_service: service.ProjectService
 ):
-    saved = project_service.create_project(get_create_project_dto(admin_user_id))
+    saved = project_service.create_project(get_create_project_input(admin_user_id))
     assert len(saved.coordinators) == 1
     assert saved._version == 2
 

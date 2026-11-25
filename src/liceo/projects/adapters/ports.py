@@ -1,10 +1,10 @@
 from dataclasses import dataclass
 
 from liceo.contracts.projects import (
+    AddedMemberId,
     AddMemberToProjectsInput,
     AddMemberToProjectsPort,
     AddMemberToProjectsResult,
-    AddedMemberId,
     IsCoordinatorInProjectsInput,
     IsCoordinatorInProjectsPort,
     IsCoordinatorInProjectsResult,
@@ -13,7 +13,7 @@ from liceo.labs.sherlock.application.service import EventStoreService
 
 from ..application.repository import ProjectRepository
 from ..domain.entities import Project
-from ..domain.vo import ProjectCycleMemberId, MemberType, ProjectCycleMember, UserId
+from ..domain.vo import MemberType, ProjectCycleMember, ProjectCycleMemberId, UserId
 
 
 @dataclass

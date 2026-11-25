@@ -3,8 +3,8 @@ from typing import override
 
 from shortuuid import uuid
 
-from liceo.infra.domain.vo import Paged, Pagination
 from liceo.infra.domain.entities import AuditInfo
+from liceo.infra.domain.vo import Paged, Pagination
 from liceo.labs.db.sql import SQLRepository, sql
 
 from ..application.repository import ProjectRepository
