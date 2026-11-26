@@ -4,7 +4,6 @@ from enum import Enum
 
 from liceo.infra.domain.vo import Paged, Pagination
 
-from ..application import dtos
 from ..domain import entities, vo
 
 
@@ -113,6 +112,26 @@ class RemoveMembersFromProjectInput:
             for id in self.ids
         ]
 
+    def to_remove_members_command(self):
+        cycle_id = vo.ProjectCycleId(self.cycle_id)
+        return entities.Project.RemoveMembersCommand(
+            removed_by=vo.UserId(self.removed_by),
+            cycle_id=cycle_id,
+            ids=[
+                vo.ProjectCycleMemberId(
+                    member.id, cycle_id, vo.MemberType(member.type.value)
+                )
+                for member in self.ids
+            ],
+        )
+
+
+@dataclass
+class RemoveCoordinatorsFromProjectInput:
+    project_id: str
+    coordinator_ids: list[str]
+    removed_by: str
+
 
 class ProjectService(ABC):
     @abstractmethod
@@ -164,6 +183,6 @@ class ProjectService(ABC):
         pass
 
     def remove_coordinators_from_project(
-        self, dto: dtos.RemoveCoordinatorsFromProjectDTO
+        self, input: RemoveCoordinatorsFromProjectInput
     ) -> list[vo.ProjectCoordinator]:
         pass

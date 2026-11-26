@@ -93,7 +93,7 @@ def remove_coordinators_from_project(
     service: di.ProjectServiceDependency,
 ) -> responses.RemoveCoordinatorsResponse:
     return responses.RemoveCoordinatorsResponse.from_list(
-        service.remove_coordinators_from_project(request.to_dto())
+        service.remove_coordinators_from_project(request.to_input())
     )
 
 

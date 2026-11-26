@@ -11,8 +11,7 @@ from liceo.labs.db.core import AbstractService, managed_service, transactional
 from liceo.labs.sherlock.application.service import EventStoreService
 from liceo.security.users.application.service import AbstractUsersService
 
-from ..adapters import mappers
-from ..application import dtos, repository, service
+from ..application import repository, service
 from ..domain import entities, errors, vo
 
 
@@ -181,9 +180,7 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         # silently end if no project is found
         self._check_project_exists(project)
         # modify domain entity
-        project = project.remove_members(
-            mappers.from_remove_members_input_to_cmd(input)
-        )
+        project = project.remove_members(input.to_remove_members_command())
         # persist change in entity
         self.projects.mark_updated(project)
         # update event sourcing
@@ -197,14 +194,17 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         )
 
     def remove_coordinators_from_project(
-        self, dto: dtos.RemoveCoordinatorsFromProjectDTO
+        self, input: service.RemoveCoordinatorsFromProjectInput
     ) -> list[vo.ProjectCoordinator]:
-        project = self.load(vo.ProjectId(dto.project_id))
+        project = self.load(vo.ProjectId(input.project_id))
         # silently end if no project is found
         self._check_project_exists(project)
         # remove coordinators from entity
         project = project.remove_coordinators(
-            mappers.from_remove_coordinators_dto_to_cmd(dto)
+            entities.Project.RemoveCoordinatorsCommand(
+                removed_by=vo.UserId(input.removed_by),
+                coordinator_ids=input.coordinator_ids,
+            )
         )
         # update the entity
         self.projects.mark_updated(project)
@@ -212,7 +212,7 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         self.event_store.append(project)
         # remove coordinators from database
         return self.projects.remove_coordinators_from_project(
-            project_id=dto.project_id,
-            coordinator_ids=dto.coordinator_ids,
-            removed_by=dto.removed_by,
+            project_id=input.project_id,
+            coordinator_ids=input.coordinator_ids,
+            removed_by=input.removed_by,
         )

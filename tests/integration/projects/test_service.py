@@ -1,4 +1,4 @@
-from liceo.projects.application import dtos, service
+from liceo.projects.application import service
 from liceo.projects.domain.vo import MemberType
 
 from .conftest import CreatedPersonFixture
@@ -249,7 +249,7 @@ def test_remove_coordinators_from_project(
     assert from_db.total == 2
 
     removed_coordinators = project_service.remove_coordinators_from_project(
-        dtos.RemoveCoordinatorsFromProjectDTO(
+        service.RemoveCoordinatorsFromProjectInput(
             project_id=saved.id.id,
             coordinator_ids=[normal_user_id],
             removed_by=admin_user_id,

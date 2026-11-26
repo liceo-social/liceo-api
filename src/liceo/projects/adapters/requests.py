@@ -3,7 +3,7 @@ from pydantic import BaseModel, Field
 from liceo.infra.domain.vo import Pagination
 from liceo.security.common.adapters.requests import UserContextModel
 
-from ..application import dtos, service
+from ..application import service
 from ..domain import vo
 
 
@@ -35,13 +35,13 @@ class ListProjectsRequest(BaseModel):
         )
 
 
-class AddMembersBodyItem(BaseModel):
+class MemberIdItem(BaseModel):
     id: str
     type: str
 
 
 class AddMembersToProjectBody(BaseModel):
-    people_ids: list[AddMembersBodyItem]
+    ids: list[MemberIdItem]
 
 
 class AddMembersToProjectRequest(BaseModel):
@@ -56,7 +56,7 @@ class AddMembersToProjectRequest(BaseModel):
             cycle_id=self.cycle_id,
             members=[
                 service.MemberInput(id=member.id, type=vo.MemberType(member.type))
-                for member in self.members.people_ids
+                for member in self.members.ids
             ],
             created_by=self.created_by.id,
         )
@@ -89,18 +89,23 @@ class FindAllCoordinatorsByProjectsRequest(BaseModel):
 
 
 class RemoveMembersPayload(BaseModel):
-    people_ids: list[str]
+    ids: list[MemberIdItem]
 
 
 class RemoveMembersRequest(BaseModel):
+    ids: list[MemberIdItem]
+    cycle_id: str
     project_id: str
-    people_ids: list[str]
     removed_by: str
 
     def to_input(self):
         return service.RemoveMembersFromProjectInput(
             project_id=self.project_id,
-            ids=self.people_ids,
+            cycle_id=self.cycle_id,
+            ids=[
+                service.MemberId(id.id, service.MemberIdType(id.type))
+                for id in self.ids
+            ],
             removed_by=self.removed_by,
         )
 
@@ -114,8 +119,8 @@ class RemoveCoordinatorsRequest(BaseModel):
     coordinator_ids: list[str]
     removed_by: str
 
-    def to_dto(self):
-        return dtos.RemoveCoordinatorsFromProjectDTO(
+    def to_input(self):
+        return service.RemoveCoordinatorsFromProjectInput(
             project_id=self.project_id,
             coordinator_ids=self.coordinator_ids,
             removed_by=self.removed_by,
