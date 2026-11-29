@@ -1,34 +1,5 @@
-from ..application import dtos
+from ..application import dtos, service
 from ..domain import entities, vo
-
-
-class Load:
-    @staticmethod
-    def from_row_to_person(row: dict | None) -> entities.Person | None:
-        if not row:
-            return
-
-        person = entities.Person(id=vo.PersonId(id=row["id"]), version=row["version"])
-        photo_id = row["photo"]
-        person.photo = vo.PhotoId(id=photo_id) if photo_id else None
-        person.basic_details = (
-            vo.BasicDetails(
-                name=row["name"],
-                surname=row["surname"],
-                alias=row["alias"],
-                birthdate=row["birthdate"],
-                sex=vo.Sex(row["sex"]),
-                genre=vo.Genre(row["genre"]),
-            ),
-        )
-        person.responsible = vo.UserId(id=row["responsible_id"])
-        person.set_created(vo.UserId(id=row["created_by"]), row["created_at"])
-
-        updated_by = row.get("last_updated_by", None)
-        if updated_by:
-            person.set_updated(vo.UserId(id=updated_by), row["last_updated_at"])
-
-        return person
 
 
 class Create:
@@ -46,26 +17,28 @@ class Create:
 
     @staticmethod
     def from_dto_to_create_person_command(
-        id: vo.PersonId, dto: dtos.CreatePersonDTO, is_responsible_from_projects: bool
+        id: vo.PersonId,
+        input: service.CreatePersonInput,
+        is_responsible_from_projects: bool,
     ):
         return entities.Person.CreatePersonCommand(
             id=id,
-            name=dto.name,
-            surname=dto.surname,
-            alias=dto.alias,
-            birthdate=dto.birthdate,
-            sex=vo.Sex(dto.sex),
-            genre=vo.Genre(dto.genre),
+            name=input.name,
+            surname=input.surname,
+            alias=input.alias,
+            birthdate=input.birthdate,
+            sex=vo.Sex(input.sex),
+            genre=vo.Genre(input.genre),
             main_id=vo.Identification(
-                type=dto.official_id_type,
-                value=dto.official_id_value,
-                expiration_date=dto.official_id_expiration_date,
+                type=input.official_id_type,
+                value=input.official_id_value,
+                expiration_date=input.official_id_expiration_date,
             ),
-            emergency_contact=Create.from_dto_to_emergency_contact(dto),
-            projects=[vo.ProjectId(p) for p in dto.projects],
-            responsible=vo.UserId(dto.responsible),
+            emergency_contact=Create.from_dto_to_emergency_contact(input),
+            projects=[vo.ProjectId(p) for p in input.projects],
+            responsible=vo.UserId(input.responsible),
             is_responsible_from_projects=is_responsible_from_projects,
-            created_by=vo.UserId(dto.created_by),
+            created_by=vo.UserId(input.created_by),
         )
 
     @staticmethod
@@ -165,26 +138,3 @@ class Edit:
             responsible=vo.UserId(dto.responsible),
             updated_by=vo.UserId(dto.updated_by),
         )
-
-
-class Filter:
-    @staticmethod
-    def map_to_person_dto(row: dict) -> dtos.PersonDTO:
-        return dtos.PersonDTO(
-            id=row["id"],
-            photo=row["photo"],
-            full_name=row["full_name"],
-            active=row.get("active", True),  # TODO
-            age=row["age"],
-            created_at=row["created_at"],
-            created_by=row["created_by"],
-            responsible=dtos.UserDTO(
-                id=row["responsible_id"], full_name=row["responsible_name"]
-            ),
-        )
-
-
-class Files:
-    @staticmethod
-    def from_row_to_metadata(row: dict) -> vo.FileMetadata:
-        return vo.FileMetadata(id=row["id"], path=row["path"], filetype=row["filetype"])

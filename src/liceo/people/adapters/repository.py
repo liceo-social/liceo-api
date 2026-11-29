@@ -7,7 +7,54 @@ from liceo.labs.db.sql import SQLRepository
 
 from ..application import dtos, repository
 from ..domain import entities, vo
-from . import mappers
+
+
+class RowMapper:
+    @staticmethod
+    def from_row_to_person(row: dict | None) -> entities.Person | None:
+        if not row:
+            return
+
+        person = entities.Person(id=vo.PersonId(id=row["id"]), version=row["version"])
+        photo_id = row["photo"]
+        person.photo = vo.PhotoId(id=photo_id) if photo_id else None
+        person.basic_details = (
+            vo.BasicDetails(
+                name=row["name"],
+                surname=row["surname"],
+                alias=row["alias"],
+                birthdate=row["birthdate"],
+                sex=vo.Sex(row["sex"]),
+                genre=vo.Genre(row["genre"]),
+            ),
+        )
+        person.responsible = vo.UserId(id=row["responsible_id"])
+        person.set_created(vo.UserId(id=row["created_by"]), row["created_at"])
+
+        updated_by = row.get("last_updated_by", None)
+        if updated_by:
+            person.set_updated(vo.UserId(id=updated_by), row["last_updated_at"])
+
+        return person
+
+    @staticmethod
+    def map_to_person_dto(row: dict) -> dtos.PersonDTO:
+        return dtos.PersonDTO(
+            id=row["id"],
+            photo=row["photo"],
+            full_name=row["full_name"],
+            active=row.get("active", True),  # TODO
+            age=row["age"],
+            created_at=row["created_at"],
+            created_by=row["created_by"],
+            responsible=dtos.UserDTO(
+                id=row["responsible_id"], full_name=row["responsible_name"]
+            ),
+        )
+
+    @staticmethod
+    def from_row_to_metadata(row: dict) -> vo.FileMetadata:
+        return vo.FileMetadata(id=row["id"], path=row["path"], filetype=row["filetype"])
 
 
 class SQLPersonRepository(repository.PersonRepository, SQLRepository):
@@ -16,7 +63,7 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
             sql=self.resolve_sql(self.load), params={"id": id.id}
         )
 
-        return mappers.Load.from_row_to_person(row)
+        return RowMapper.from_row_to_person(row)
 
     def generate_person_id(self) -> vo.PersonId:
         return vo.PersonId(id=uuid())
@@ -72,7 +119,7 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
         sql = self.sql_optimize(sql, params, {"created_at": False})
         result = self._get_connection().all(sql, params=params)
 
-        data = list(map(mappers.Filter.map_to_person_dto, result))
+        data = list(map(RowMapper.map_to_person_dto, result))
         total_count = result[0]["total_count"] if len(result) > 0 else 0
 
         return Paged(total=total_count, data=data)
@@ -176,4 +223,4 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
         sql = self.resolve_sql(self.find_person_photo)
         row = self._get_connection().one(sql=sql, params={"person_id": person_id})
 
-        return mappers.Files.from_row_to_metadata(row)
+        return RowMapper.from_row_to_metadata(row)

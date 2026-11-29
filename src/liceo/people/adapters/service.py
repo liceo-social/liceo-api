@@ -12,6 +12,7 @@ from liceo.labs.sherlock.application.service import EventStoreService
 from liceo.storage.application.storage import Storage
 
 from ..adapters import mappers
+from ..application import service
 from ..application.dtos import (
     AddPersonFileDTO,
     ChangePersonPhotoDTO,
@@ -22,7 +23,6 @@ from ..application.dtos import (
     UpdateBasicDetailsDTO,
 )
 from ..application.repository import PersonRepository
-from ..application.service import PersonService
 from ..domain.entities import Person
 from ..domain.errors import PersonNotFound
 from ..domain.vo import File, PersonId
@@ -30,24 +30,26 @@ from ..domain.vo import File, PersonId
 
 @dataclass
 @managed_service
-class DatabasePersonService(PersonService, AbstractService):
+class DatabasePersonService(service.PersonService, AbstractService):
     repository: PersonRepository
     storage: Storage
     add_member_to_projects_port: AddMemberToProjectsPort
     is_coordinator_in_projects_port: IsCoordinatorInProjectsPort
     event_store: EventStoreService
 
-    def get_create_command(self, dto: CreatePersonDTO) -> Person.CreatePersonCommand:
+    def get_create_command(
+        self, input: service.CreatePersonInput
+    ) -> Person.CreatePersonCommand:
         is_responsible_from_projects = (
             self.is_coordinator_in_projects_port.is_coordinator_in_projects(
                 IsCoordinatorInProjectsInput(
-                    coordinator_id=dto.responsible, project_ids=dto.projects
+                    coordinator_id=input.responsible, project_ids=input.projects
                 )
             )
         )
         return mappers.Create.from_dto_to_create_person_command(
             id=self.repository.generate_person_id(),
-            dto=dto,
+            input=input,
             is_responsible_from_projects=is_responsible_from_projects,
         )
 

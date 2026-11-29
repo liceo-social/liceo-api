@@ -1,9 +1,39 @@
 from abc import ABC, abstractmethod
+from dataclasses import dataclass
+from datetime import datetime
 
 from liceo.infra.domain.vo import Paged
 
 from ..application import dtos
 from ..domain import entities, vo
+
+
+@dataclass
+class BasicDetailsInput:
+    name: str
+    surname: str
+    alias: str | None
+    birthdate: datetime
+    sex: str
+    genre: str
+    responsible: str
+
+
+@dataclass
+class CreatePersonInput(BasicDetailsInput):
+    # official id
+    official_id_type: str | None
+    official_id_value: str | None
+    official_id_expiration_date: datetime | None
+    # emergency contact
+    emergency_contact_type: str
+    emergency_contact_value: str
+    emergency_contact_relationship: str
+    emergency_contact_notes: str | None
+    # projects
+    projects: list[str]
+    # user
+    created_by: str
 
 
 class PersonService(ABC):
@@ -12,7 +42,7 @@ class PersonService(ABC):
         pass
 
     @abstractmethod
-    def save_person(self, dto: dtos.CreatePersonDTO) -> entities.Person | None:
+    def save_person(self, input: CreatePersonInput) -> entities.Person | None:
         pass
 
     @abstractmethod
