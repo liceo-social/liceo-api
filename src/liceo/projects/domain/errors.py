@@ -1,9 +1,18 @@
-from liceo.infra.domain.error import NotAuthorizedError, NotFoundError
+from liceo.infra.domain.error import (
+    NotAuthorizedError,
+    NotFoundError,
+    AlreadyExistsError,
+)
 
 
 class ProjectNotFoundError(NotFoundError):
     def __init__(self):
         return super().__init__(entity_name="Project")
+
+
+class ProjectAlreadyExists(AlreadyExistsError):
+    def __init__(self):
+        return super().__init__("project is already present")
 
 
 class CycleNotFoundError(NotFoundError):

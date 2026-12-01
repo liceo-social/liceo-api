@@ -229,6 +229,7 @@ CREATE TABLE IF NOT EXISTS liceo_projects (
     created_by TEXT NOT NULL,
     last_updated_at TIMESTAMP,
     last_updated_by TEXT,
+    UNIQUE("name"),
     CONSTRAINT fk_projects_created_by FOREIGN KEY (created_by) REFERENCES liceo_users(id),
     CONSTRAINT fk_projects_last_updated_by FOREIGN KEY (last_updated_by) REFERENCES liceo_users(id)
 );

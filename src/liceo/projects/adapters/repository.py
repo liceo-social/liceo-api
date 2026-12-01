@@ -5,10 +5,11 @@ from shortuuid import uuid
 
 from liceo.infra.domain.entities import AuditInfo
 from liceo.infra.domain.vo import Paged, Pagination
+from liceo.infra.adapters.persistence import DBUtils
 from liceo.labs.db.sql import SQLRepository, sql
 
 from ..application.repository import ProjectRepository
-from ..domain import entities, vo
+from ..domain import entities, vo, errors
 
 
 class RowMappers:
@@ -68,17 +69,23 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
 
     @override
     def save_project(self, project: entities.Project) -> entities.Project:
-        self._get_connection().execute(
-            self.resolve_sql(self.save_project),
-            params={
-                "id": project.id.id,
-                "version": project._version,
-                "name": project.name,
-                "description": project.description,
-                "created_by": project.created_by.id,
-                "created_at": project.created_at,
-            },
-        )
+        try:
+            self._get_connection().execute(
+                self.resolve_sql(self.save_project),
+                params={
+                    "id": project.id.id,
+                    "version": project._version,
+                    "name": project.name,
+                    "description": project.description,
+                    "created_by": project.created_by.id,
+                    "created_at": project.created_at,
+                },
+            )
+        except Exception as exc:
+            if DBUtils.is_uniqueness_error(exc):
+                raise errors.ProjectAlreadyExists from exc
+            raise
+
         return project
 
     @override

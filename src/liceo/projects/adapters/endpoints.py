@@ -32,6 +32,12 @@ def list(
     summary="Adds a new project",
     dependencies=[has_permission(permissions.PROJECTS_CREATE)],
     openapi_extra={**open_api_permissions([permissions.PROJECTS_CREATE])},
+    responses={
+        409: {
+            "model": errors.ProjectAlreadyExists,
+            "description": "if the project already exists (name is the same)",
+        },
+    },
 )
 def create(
     request: di.CreateProjectRequestDependency, service: di.ProjectServiceDependency
