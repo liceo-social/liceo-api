@@ -1,5 +1,6 @@
 import pytest
 from fastapi.testclient import TestClient
+
 from liceo.infra.api import init
 
 
