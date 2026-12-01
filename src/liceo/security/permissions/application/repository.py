@@ -5,5 +5,7 @@ from liceo.security.permissions.domain import entities
 
 class PermissionsRepository(ABC):
     @abstractmethod
-    def filter_permissions(self, name: str | None, pagination: Pagination) -> Paged[entities.Permission]:
+    def filter_permissions(
+        self, name: str | None, pagination: Pagination
+    ) -> Paged[entities.Permission]:
         pass

@@ -88,6 +88,21 @@ class FindAllCoordinatorsByProjectsRequest(BaseModel):
         return service.FindAllProjectCoordinatorsInput(projects=self.projects)
 
 
+class AddCycleRequest(BaseModel):
+    name: str | None
+    project_id: str
+    added_by: str
+    is_active: bool = False
+
+    def to_input(self) -> service.AddProjectCycleInput:
+        return service.AddProjectCycleInput(
+            name=self.name,
+            project_id=self.project_id,
+            added_by=self.added_by,
+            is_active=self.is_active,
+        )
+
+
 class RemoveMembersPayload(BaseModel):
     ids: list[MemberIdItem]
 

@@ -1,8 +1,16 @@
 from liceo.infra.domain.vo import Paged, AuditInfo
-from liceo.security.users.application.dtos import FilterUsersDTO, UserDTO, UpsertUserImageDTO
+from liceo.security.users.application.dtos import (
+    FilterUsersDTO,
+    UserDTO,
+    UpsertUserImageDTO,
+)
 from liceo.security.users.domain.entities import User
 from liceo.labs.db.sql import SQLRepository, sql
-from ..application.repository import UsersRepository, UsersImagesRepository, UsersOneTimeTokensRepository
+from ..application.repository import (
+    UsersRepository,
+    UsersImagesRepository,
+    UsersOneTimeTokensRepository,
+)
 from ..domain.vo import UserId, ResetPassworToken
 from . import mappers
 
@@ -13,9 +21,7 @@ class SQLUsersRepository(UsersRepository, SQLRepository):
         if not row:
             return
 
-        user = User(
-            id=UserId(id=row["id"])
-        )
+        user = User(id=UserId(id=row["id"]))
         user.audit = AuditInfo(created_by=UserId(id=row["created_by"]))
         user.name = row["name"]
         user._version = row["version"]
@@ -34,7 +40,7 @@ class SQLUsersRepository(UsersRepository, SQLRepository):
                 hashed_token=row["reset_token_hashed_token"],
                 created_at=row["reset_token_created_at"],
                 expires_at=row["reset_token_expires_at"],
-                used_at=row.get("reset_token_used_at", None)
+                used_at=row.get("reset_token_used_at", None),
             )
 
         return user
@@ -55,17 +61,14 @@ class SQLUsersRepository(UsersRepository, SQLRepository):
         sql = self.resolve_sql(self.filter_users)
         params: dict = {
             "offset": filter.pagination.get_offset(),
-            "max": filter.pagination.max
+            "max": filter.pagination.max,
         }
 
-        if (filter.name is not None):
+        if filter.name is not None:
             params.update({"name": f"%{filter.name}%"})
 
         sql = self.sql_optimize(sql, params, {"created_at": False})
-        result = self._get_connection().all(
-            sql,
-            params=params
-        )
+        result = self._get_connection().all(sql, params=params)
         data = list(map(mappers.map_to_user_dto, result))
         total_count = result[0]["total_count"]
 
@@ -73,17 +76,20 @@ class SQLUsersRepository(UsersRepository, SQLRepository):
 
     def save_user(self, user: User) -> User:
         sql = self.resolve_sql(self.save_user)
-        self._get_connection().insert(sql, params={
-            "id": user.id.id,
-            "version": user._version,
-            "name": user.name,
-            "surname": user.surname,
-            "username": user.username,
-            "created_at": user.created_at,
-            "created_by": user.created_by.id,
-            "last_updated_at": user.last_updated_at,
-            "last_updated_by": user.last_updated_by
-        })
+        self._get_connection().insert(
+            sql,
+            params={
+                "id": user.id.id,
+                "version": user._version,
+                "name": user.name,
+                "surname": user.surname,
+                "username": user.username,
+                "created_at": user.created_at,
+                "created_by": user.created_by.id,
+                "last_updated_at": user.last_updated_at,
+                "last_updated_by": user.last_updated_by,
+            },
+        )
         self._save_user_roles(user)
         return user
 
@@ -96,11 +102,10 @@ class SQLUsersRepository(UsersRepository, SQLRepository):
 
         for role in user.roles:
             role_id = self.find_role_id_by_name(role)
-            if (role_id):
-                self._get_connection().insert(user_sql, params={
-                    "user_id": user.id.id,
-                    "role_id": role_id
-                })
+            if role_id:
+                self._get_connection().insert(
+                    user_sql, params={"user_id": user.id.id, "role_id": role_id}
+                )
 
         return user
 
@@ -112,47 +117,56 @@ class SQLUsersRepository(UsersRepository, SQLRepository):
         # deleting previous roles
         self._get_connection().execute(
             self.resolve_sql(self._delete_all_roles_by_user_id),
-            params={"id": user.id.id}
+            params={"id": user.id.id},
         )
         # adding new
         return self._save_user_roles(user)
 
     def update_user(self, user: User) -> User:
         sql = self.resolve_sql(self.update_user)
-        self._get_connection().execute(sql, params={
-            "id": user.id.id,
-            "version": user._version,
-            "name": user.name,
-            "surname": user.surname,
-            "username": user.username,
-            "last_updated_at": user.last_updated_at,
-            "last_updated_by": user.last_updated_by
-        })
+        self._get_connection().execute(
+            sql,
+            params={
+                "id": user.id.id,
+                "version": user._version,
+                "name": user.name,
+                "surname": user.surname,
+                "username": user.username,
+                "last_updated_at": user.last_updated_at,
+                "last_updated_by": user.last_updated_by,
+            },
+        )
         return self._update_user_roles(user)
 
     def update_password(self, user: User) -> User:
         sql = self.resolve_sql(self.update_password)
-        self._get_connection().execute(sql, params={
-            "id": user.id.id,
-            "version": user._version,
-            "password": user.password,
-            "last_updated_at": user.last_updated_at,
-            "last_updated_by": user.last_updated_by.id
-        })
+        self._get_connection().execute(
+            sql,
+            params={
+                "id": user.id.id,
+                "version": user._version,
+                "password": user.password,
+                "last_updated_at": user.last_updated_at,
+                "last_updated_by": user.last_updated_by.id,
+            },
+        )
         return user
 
     def update_security(self, user: User) -> User:
         sql = self.resolve_sql(self.update_security)
-        self._get_connection().execute(sql, params={
-            "id": user.id.id,
-            "version": user._version,
-            "password_expired": user.password_expired,
-            "account_active": user.account_active,
-            "account_blocked": user.account_blocked,
-            "account_expired": user.account_expired,
-            "last_updated_at": user.last_updated_at,
-            "last_updated_by": user.last_updated_by
-        })
+        self._get_connection().execute(
+            sql,
+            params={
+                "id": user.id.id,
+                "version": user._version,
+                "password_expired": user.password_expired,
+                "account_active": user.account_active,
+                "account_blocked": user.account_blocked,
+                "account_expired": user.account_expired,
+                "last_updated_at": user.last_updated_at,
+                "last_updated_by": user.last_updated_by,
+            },
+        )
         return user
 
 
@@ -166,7 +180,7 @@ class SQLUsersImagesRepository(UsersImagesRepository, SQLRepository):
             "created_at": dto.created_at,
             "created_by": dto.created_by,
             "last_updated_by": dto.last_updated_by,
-            "last_updated_at": dto.last_updated_at
+            "last_updated_at": dto.last_updated_at,
         }
         print(params)
         self._get_connection().execute(sql, params)
@@ -191,6 +205,6 @@ class SQLUsersOneTimeTokensRepository(UsersOneTimeTokensRepository, SQLRepositor
                 "user_id": user.id.id,
                 "token_hash": last_reset_token.hashed_token,
                 "created_at": last_reset_token.created_at,
-                "expires_at": last_reset_token.expires_at
-            }
+                "expires_at": last_reset_token.expires_at,
+            },
         )

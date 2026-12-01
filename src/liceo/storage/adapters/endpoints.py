@@ -20,21 +20,21 @@ router = specs.create_router()
     path="/upload",
     summary="Allows users to upload a file",
     dependencies=[has_permission(STORAGE_UPLOAD)],
-    openapi_extra={**open_api_permissions([STORAGE_UPLOAD])}
+    openapi_extra={**open_api_permissions([STORAGE_UPLOAD])},
 )
 def upload(
-    file: UploadFile,
-    user_info: UserInfo,
-    service: StorageServiceDependency
+    file: UploadFile, user_info: UserInfo, service: StorageServiceDependency
 ) -> UploadResponse:
-    return UploadResponse.from_dto(service.save_file(UploadRequest(file=file, uploaded_by=user_info).to_dto()))
+    return UploadResponse.from_dto(
+        service.save_file(UploadRequest(file=file, uploaded_by=user_info).to_dto())
+    )
 
 
 @router.get(
     path="/images/{id}",
     summary="Allows users to download images by id",
     dependencies=[has_permission(STORAGE_DOWNLOAD)],
-    openapi_extra={**open_api_permissions([STORAGE_DOWNLOAD])}
+    openapi_extra={**open_api_permissions([STORAGE_DOWNLOAD])},
 )
 def images(
     downloaded_by: UserInfo,
@@ -43,9 +43,6 @@ def images(
 ) -> Response:
     return from_dto_to_streaming_response(
         service.load_file_content(
-            GetImageRequest(
-                id=id,
-                downloaded_by=downloaded_by
-            ).to_dto()
+            GetImageRequest(id=id, downloaded_by=downloaded_by).to_dto()
         )
     )

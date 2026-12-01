@@ -31,7 +31,8 @@ class AggregateEvent(Generic[T, U], ABC):
         filtered = {
             k: v
             for k, v in self.__dict__.items()
-            if k not in ["id", "aggregate_type", "aggregate_id", "event_type", "version"]
+            if k
+            not in ["id", "aggregate_type", "aggregate_id", "event_type", "version"]
         }
         for k, v in filtered.items():
             if type(v) is Sensitive:

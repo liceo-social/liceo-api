@@ -31,15 +31,12 @@ class DatabaseAwareSecurityService(SecurityService):
         return any(x in roles for x in found_roles)
 
     def generate_token(self, id: str, roles: list[str]) -> str:
-        payload = {
-            "sub": id,
-            "roles": roles
-        }
+        payload = {"sub": id, "roles": roles}
 
         return jwt.encode(
             payload,
             self.config.crypto.secret_key,
-            algorithm=self.config.crypto.algorithm
+            algorithm=self.config.crypto.algorithm,
         )
 
     def generate_reset_token(self) -> tuple[str, str]:
@@ -56,10 +53,7 @@ class DatabaseAwareSecurityService(SecurityService):
         payload = jwt.decode(
             token,
             key=self.config.crypto.secret_key,
-            algorithms=[self.config.crypto.algorithm]
+            algorithms=[self.config.crypto.algorithm],
         )
 
-        return {
-            "sub": payload.get("sub"),
-            "roles": payload.get("roles")
-        }
+        return {"sub": payload.get("sub"), "roles": payload.get("roles")}

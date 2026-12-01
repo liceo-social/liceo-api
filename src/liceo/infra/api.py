@@ -32,7 +32,7 @@ UI to access the Liceo platform.
         permissions_api.specs.metadata(),
         storage_api.specs.metadata(),
         people_api.specs.metadata(),
-        projects_api.specs.metadata()
+        projects_api.specs.metadata(),
     ],
 }
 

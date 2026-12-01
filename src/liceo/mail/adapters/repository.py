@@ -22,7 +22,7 @@ class SQLMailRepository(MailRepository, SQLRepository):
                 "status": mail.status,
                 "next_attempt_at": mail.next_attempt_at,
                 "created_at": mail.created_at,
-            }
+            },
         )
         return mail
 
@@ -40,18 +40,13 @@ class SQLMailRepository(MailRepository, SQLRepository):
                 "next_attempt": mail.next_attempt_at,
                 "retry_count": mail.retry_count,
                 "last_error": mail.last_error,
-            }
+            },
         )
         return mail
 
     def mark_sent(self, mail: Mail) -> Mail:
         sql = self.resolve_sql(self.mark_failed)
         self._get_connection().execute(
-            sql,
-            params={
-                "id": mail.id,
-                "status": mail.status,
-                "sent_at": mail.sent_at
-            }
+            sql, params={"id": mail.id, "status": mail.status, "sent_at": mail.sent_at}
         )
         return mail

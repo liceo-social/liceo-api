@@ -4,19 +4,19 @@ from ..domain import entities, vo
 
 class Create:
     @staticmethod
-    def create_person_contact_dto(person_id: str, dto: dtos.CreatePersonDTO):
+    def create_person_contact_input(person_id: str, input: service.CreatePersonInput):
         return dtos.CreatePersonContactDTO(
             person_id=person_id,
             is_emergency=True,
-            type=dto.emergency_contact_type,
-            value=dto.emergency_contact_value,
-            relationship=dto.emergency_contact_relationship,
-            notes=dto.emergency_contact_notes,
-            created_by=dto.created_by,
+            type=input.emergency_contact_type,
+            value=input.emergency_contact_value,
+            relationship=input.emergency_contact_relationship,
+            notes=input.emergency_contact_notes,
+            created_by=input.created_by,
         )
 
     @staticmethod
-    def from_dto_to_create_person_command(
+    def from_input_to_create_person_command(
         id: vo.PersonId,
         input: service.CreatePersonInput,
         is_responsible_from_projects: bool,
@@ -42,27 +42,12 @@ class Create:
         )
 
     @staticmethod
-    def from_person_to_identification_dto(person: entities.Person):
-        if not (person.main_id):
-            return
-
-        return dtos.CreatePersonIdentificationDTO(
-            person_id=person.id.id,
-            type=person.main_id.official_id_type,
-            value=person.main_id.official_id_value,
-            is_main_id=True,
-            created_by=person.created_by,
-            created_at=person.created_at,
-            expiration_date=person.main_id.expiration_date,
-        )
-
-    @staticmethod
-    def from_dto_to_emergency_contact(dto: dtos.CreatePersonDTO):
+    def from_dto_to_emergency_contact(input: service.CreatePersonInput):
         return vo.EmergencyContact(
-            type=vo.ContactType(dto.emergency_contact_type),
-            value=dto.emergency_contact_value,
-            relationship=vo.ContactRelationship(dto.emergency_contact_relationship),
-            notes=dto.emergency_contact_notes,
+            type=vo.ContactType(input.emergency_contact_type),
+            value=input.emergency_contact_value,
+            relationship=vo.ContactRelationship(input.emergency_contact_relationship),
+            notes=input.emergency_contact_notes,
         )
 
     @staticmethod
@@ -79,20 +64,6 @@ class Create:
             is_main_id=True,
         )
 
-    @staticmethod
-    def from_person_to_create_emergency_dto(
-        person: entities.Person,
-    ) -> dtos.CreatePersonContactDTO:
-        return dtos.CreatePersonContactDTO(
-            person_id=person.id.id,
-            type=person.emergency_contact.type.value,
-            value=person.emergency_contact.value,
-            created_by=person.created_by.id,
-            is_emergency=True,
-            relationship=person.emergency_contact.relationship.value,
-            notes=person.emergency_contact.notes,
-        )
-
     def from_person_to_image_dto(
         photo: dtos.ChangePersonPhotoDTO, path: str, person: entities.Person
     ) -> dtos.AddPersonFileDTO:
@@ -107,13 +78,6 @@ class Create:
             last_updated_by=person.last_updated_by,
         )
 
-    def image_to_add_photo_command(
-        image: vo.PersonFile,
-    ) -> entities.Person.ChangePhotoCommand:
-        return entities.Person.ChangePhotoCommand(
-            photo=vo.PhotoId(id=image.id), changed_by=image.created_by
-        )
-
 
 class Edit:
     @staticmethod
@@ -125,16 +89,16 @@ class Edit:
         )
 
     @staticmethod
-    def from_update_dto_to_cmd(
-        dto: dtos.UpdateBasicDetailsDTO,
+    def from_update_input_to_cmd(
+        input: service.UpdateBasicDetailsInput,
     ) -> entities.Person.UpdateBasicDetailsCommand:
         return entities.Person.UpdateBasicDetailsCommand(
-            name=dto.name,
-            surname=dto.surname,
-            alias=dto.alias,
-            birthdate=dto.birthdate,
-            sex=vo.Sex(dto.sex),
-            genre=vo.Genre(dto.genre),
-            responsible=vo.UserId(dto.responsible),
-            updated_by=vo.UserId(dto.updated_by),
+            name=input.name,
+            surname=input.surname,
+            alias=input.alias,
+            birthdate=input.birthdate,
+            sex=vo.Sex(input.sex),
+            genre=vo.Genre(input.genre),
+            responsible=vo.UserId(input.responsible),
+            updated_by=vo.UserId(input.updated_by),
         )

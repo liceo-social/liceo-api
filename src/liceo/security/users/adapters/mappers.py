@@ -17,7 +17,7 @@ def map_to_user_dto(row: dict) -> UserDTO:
         password_expired=row["password_expired"],
         account_active=row["account_active"],
         account_blocked=row["account_blocked"],
-        account_expired=row["account_expired"]
+        account_expired=row["account_expired"],
     )
 
 

@@ -15,19 +15,13 @@ specs = RestGroupSpec(
 router = specs.create_router()
 
 
-@router.post(
-    path="/",
-    summary="Authenticates a user passing credentials as JSON"
-)
+@router.post(path="/", summary="Authenticates a user passing credentials as JSON")
 async def authenticate(
     request: OAuth2PasswordJSON,
     service: AuthenticationServiceDependency,
 ) -> TokenResponse | None:
     token = service.authenticate(
-        CredentialsDTO(
-            username=request.username,
-            password=request.password
-        )
+        CredentialsDTO(username=request.username, password=request.password)
     )
 
     return TokenResponse.from_token(token)
@@ -35,17 +29,14 @@ async def authenticate(
 
 @router.post(
     path="/oauth2",
-    summary="Authenticates a user passing credentials using form data (oauth2 compatible)"
+    summary="Authenticates a user passing credentials using form data (oauth2 compatible)",
 )
 async def authenticate_oauth(
     service: AuthenticationServiceDependency,
-    request: Annotated[OAuth2PasswordJSON, Form()]
+    request: Annotated[OAuth2PasswordJSON, Form()],
 ) -> TokenResponse | None:
     token = service.authenticate(
-        CredentialsDTO(
-            username=request.username,
-            password=request.password
-        )
+        CredentialsDTO(username=request.username, password=request.password)
     )
 
     return TokenResponse.from_token(token)

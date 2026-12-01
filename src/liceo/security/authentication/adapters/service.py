@@ -29,7 +29,7 @@ class AuthenticationService(AbstractAuthenticationService, AbstractService):
                 username=dto.username,
                 password=dto.password,
                 password_matches=self.security.verify(dto.password, user.password),
-                token_generator=self.security.generate_token
+                token_generator=self.security.generate_token,
             )
         )
         self.repository.update_user_versioning(user.id.id, user._version)

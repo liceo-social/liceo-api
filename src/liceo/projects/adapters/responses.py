@@ -3,7 +3,7 @@ from pydantic import BaseModel
 from liceo.infra.domain.vo import Paged
 
 from ..domain.entities import Project
-from ..domain.vo import ProjectCoordinator, ProjectCycleMember
+from ..domain.vo import ProjectCoordinator, ProjectCycleMember, ProjectCycleId
 
 
 class MinimalProjectResponse(BaseModel):
@@ -99,6 +99,14 @@ class ListProjectsCoordinatorsResponse(BaseModel):
             if next:
                 result.append(next)
         return ListProjectsCoordinatorsResponse(data=result, total=len(result))
+
+
+class AddCycleResponse(BaseModel):
+    id: str
+
+    @staticmethod
+    def from_vo(id: ProjectCycleId) -> "AddCycleResponse":
+        return AddCycleResponse(id=id.id)
 
 
 class RemoveMembersResponse(BaseModel):

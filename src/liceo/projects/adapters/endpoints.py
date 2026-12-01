@@ -63,7 +63,7 @@ def add_coordinators(
         **open_api_permissions([permissions.PROJECTS_QUERY_COORDINATORS_BY_PROJECTS])
     },
 )
-def find_all_coordinators_by_project_ids(
+def list_coordinators(
     request: di.FindAllCoordinatorsByProjectsRequestDependency,
     service: di.ProjectServiceDependency,
 ) -> responses.ListProjectsCoordinatorsResponse:
@@ -88,7 +88,7 @@ def find_all_coordinators_by_project_ids(
         },
     },
 )
-def remove_coordinators_from_project(
+def remove_coordinators(
     request: di.RemoveCoordinatorsRequestDependency,
     service: di.ProjectServiceDependency,
 ) -> responses.RemoveCoordinatorsResponse:
@@ -103,8 +103,10 @@ def remove_coordinators_from_project(
     dependencies=[has_permission(permissions.PROJECTS_ADD_CYCLE)],
     openapi_extra={**open_api_permissions([permissions.PROJECTS_ADD_CYCLE])},
 )
-def add_new_cycle(request: object, service: di.ProjectServiceDependency):
-    pass
+def add_cycle(
+    request: di.AddCycleRequestDependency, service: di.ProjectServiceDependency
+) -> responses.AddCycleResponse:
+    return responses.AddCycleResponse.from_vo(service.add_cycle(request.to_input()))
 
 
 @router.post(
@@ -138,7 +140,7 @@ def add_members(
         },
     },
 )
-def remove_members_from_project(
+def remove_members(
     request: di.RemoveMembersRequestDependency, service: di.ProjectServiceDependency
 ) -> responses.RemoveMembersResponse:
     return responses.RemoveMembersResponse.from_list(

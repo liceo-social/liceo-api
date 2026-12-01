@@ -1,7 +1,11 @@
 from typing import Annotated
 from fastapi import Depends, status, HTTPException
 from fastapi.security import OAuth2PasswordBearer
-from liceo.infra.adapters.di import ConfigurationDependency, ConnectionFactoryDependency, ConnectionManagerDependency
+from liceo.infra.adapters.di import (
+    ConfigurationDependency,
+    ConnectionFactoryDependency,
+    ConnectionManagerDependency,
+)
 from liceo.security.common.application.service import SecurityService
 from .requests import UserContextModel
 from .repositories import PoirotPermissionsRepository
@@ -14,8 +18,9 @@ def create_repository(factory: ConnectionFactoryDependency):
     return PoirotPermissionsRepository(factory=factory)
 
 
-PermissionsRepositoryDependency = Annotated[PermissionsRepository, Depends(
-    create_repository)]
+PermissionsRepositoryDependency = Annotated[
+    PermissionsRepository, Depends(create_repository)
+]
 
 
 def security_service(
@@ -26,7 +31,7 @@ def security_service(
     return DatabaseAwareSecurityService(
         config=config,
         repository=repository,
-        connection_manager_factory=connection_manager_factory
+        connection_manager_factory=connection_manager_factory,
     )
 
 
@@ -42,7 +47,7 @@ def get_user_details(token: TokenRequest, security: SecurityServiceDependency):
     return UserContextModel(
         id=decoded["sub"],
         roles=decoded["roles"],
-        is_admin=ROLE_ADMIN in decoded["roles"]
+        is_admin=ROLE_ADMIN in decoded["roles"],
     )
 
 
@@ -50,20 +55,16 @@ UserInfo = Annotated[UserContextModel, Depends(get_user_details)]
 
 
 def has_permission(permission: str):
-    def dependency(
-        service: SecurityServiceDependency,
-        user: UserInfo
-    ):
+    def dependency(service: SecurityServiceDependency, user: UserInfo):
         if not user or len(user.roles) == 0:
             raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Insufficient permissions"
+                status_code=status.HTTP_403_FORBIDDEN, detail="Insufficient permissions"
             )
 
         if not service.check_permission_in_roles(permission, user.roles):
             raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Insufficient permissions"
+                status_code=status.HTTP_403_FORBIDDEN, detail="Insufficient permissions"
             )
         return True
+
     return Depends(dependency)

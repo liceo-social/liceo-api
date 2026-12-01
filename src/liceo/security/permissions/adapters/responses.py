@@ -18,10 +18,8 @@ class FilterPermissionsResponse(BaseModel):
         return FilterPermissionsResponse(
             data=paged.map(
                 lambda p: PermissionResponse(
-                    id=p.id.id,
-                    name=p.name,
-                    description=p.description
+                    id=p.id.id, name=p.name, description=p.description
                 )
             ).data,
-            total_count=paged.total
+            total_count=paged.total,
         )

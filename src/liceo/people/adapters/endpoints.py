@@ -22,7 +22,7 @@ router = specs.create_router()
 def create(
     request: di.CreatePersonRequestDependency, service: di.PersonServiceDependency
 ) -> responses.CreatePersonResponse | None:
-    responses.CreatePersonResponse.from_person(service.save_person(request.to_dto()))
+    responses.CreatePersonResponse.from_person(service.save_person(request.to_input()))
 
 
 @router.put(
@@ -35,7 +35,7 @@ def update_photo(
     request: di.ChangePersonPhotoRequestDependency, service: di.PersonServiceDependency
 ):
     return responses.ChangePersonResponse.from_person(
-        service.change_person_photo(request.to_dto())
+        service.change_person_photo(request.to_input())
     )
 
 
@@ -49,7 +49,7 @@ def download_photo(
     request: di.DownloadPhotoRequestDependency, service: di.PersonServiceDependency
 ):
     return responses.from_dto_to_streaming_response(
-        service.download_photo(request.to_dto())
+        service.download_photo(request.to_input())
     )
 
 
@@ -63,7 +63,7 @@ def update_basic_details(
     request: di.UpdateBasicDetailsRequestDependency, service: di.PersonServiceDependency
 ) -> responses.UpdateBasicDetailsResponse | None:
     return responses.UpdateBasicDetailsResponse.from_entity(
-        service.update_basic_details(request.to_dto())
+        service.update_basic_details(request.to_input())
     )
 
 
@@ -77,5 +77,5 @@ def list_people(
     request: di.FilteringPeopleRequestDependency, service: di.PersonServiceDependency
 ) -> responses.ListPeopleResponse:
     return responses.ListPeopleResponse.from_dto(
-        dto=service.filter_people(request.toDTO())
+        dto=service.filter_people(request.to_input())
     )

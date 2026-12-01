@@ -1,8 +1,8 @@
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 
-from liceo.infra.domain.vo import Paged
+from liceo.infra.domain.vo import Paged, Pagination
 
 from ..application import dtos
 from ..domain import entities, vo
@@ -36,9 +36,43 @@ class CreatePersonInput(BasicDetailsInput):
     created_by: str
 
 
+@dataclass
+class FilterPeopleInput:
+    name: str | None = field(default=None)
+    projects: list[str] = field(default_factory=list)
+    responsibles: list[str] = field(default_factory=list)
+    pagination: Pagination = field(default_factory=Pagination)
+    sex: vo.Sex | None = field(default=None)
+    genre: vo.Genre | None = field(default=None)
+    age_from: int | None = field(default=None)
+    age_to: int | None = field(default=None)
+    active: bool | None = field(default=None)
+
+
+@dataclass
+class ChangePersonPhotoInput:
+    person_id: str
+    filetype: str
+    filename: str
+    content: bytes
+    changed_by: str
+
+
+@dataclass
+class UpdateBasicDetailsInput(BasicDetailsInput):
+    person_id: str
+    updated_by: str
+
+
+@dataclass
+class PhotoDownloadInput:
+    person_id: str
+    downloaded_by: str
+
+
 class PersonService(ABC):
     @abstractmethod
-    def filter_people(self, dto: dtos.FilterPeopleDTO) -> Paged[dtos.PersonDTO]:
+    def filter_people(self, input: FilterPeopleInput) -> Paged[dtos.PersonDTO]:
         pass
 
     @abstractmethod
@@ -46,15 +80,15 @@ class PersonService(ABC):
         pass
 
     @abstractmethod
-    def change_person_photo(self, dto: dtos.ChangePersonPhotoDTO) -> entities.Person:
+    def change_person_photo(self, input: ChangePersonPhotoInput) -> entities.Person:
         pass
 
     @abstractmethod
     def update_basic_details(
-        self, dto: dtos.UpdateBasicDetailsDTO
+        self, input: UpdateBasicDetailsInput
     ) -> entities.Person | None:
         pass
 
     @abstractmethod
-    def download_photo(self, dto: dtos.PhotoDownloadDTO) -> vo.File | None:
+    def download_photo(self, input: PhotoDownloadInput) -> vo.File | None:
         pass

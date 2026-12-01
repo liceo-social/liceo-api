@@ -15,8 +15,7 @@ from liceo.labs.db.core import (
 from liceo.labs.sherlock.application.service import EventStoreService
 from liceo.people.adapters.repository import SQLPersonRepository
 from liceo.people.adapters.service import DatabasePersonService
-from liceo.people.application.dtos import CreatePersonDTO
-from liceo.people.application.service import PersonService
+from liceo.people.application.service import CreatePersonInput, PersonService
 from liceo.people.domain.vo import Genre, Sex
 from liceo.projects.adapters.ports import (
     AddMemberToProjectsPortImpl,
@@ -122,7 +121,7 @@ def created_person_fixture(
     )
 
     person = person_service.save_person(
-        CreatePersonDTO(
+        CreatePersonInput(
             name="Name",
             surname="Surname",
             birthdate=datetime.now(),

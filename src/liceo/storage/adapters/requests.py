@@ -14,7 +14,7 @@ class UploadRequest(BaseModel):
             data=self.file.file,
             filename=self.file.filename,
             file_type=self.file.content_type,
-            created_by=self.uploaded_by.id
+            created_by=self.uploaded_by.id,
         )
 
 

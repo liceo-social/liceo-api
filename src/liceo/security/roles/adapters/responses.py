@@ -38,8 +38,12 @@ class ShowRoleResponse:
             version=role.version,
             name=role.name,
             description=role.description,
-            permissions=[ShowRolePermissionResponse(
-                id=p.id, name=p.name, description=p.description) for p in role.permissions]
+            permissions=[
+                ShowRolePermissionResponse(
+                    id=p.id, name=p.name, description=p.description
+                )
+                for p in role.permissions
+            ],
         )
 
 
@@ -53,10 +57,7 @@ class CreateRoleResponse:
     @staticmethod
     def from_dto(dto: dtos.RoleDTO):
         return CreateRoleResponse(
-            id=dto.id,
-            version=dto.version,
-            name=dto.name,
-            description=dto.description
+            id=dto.id, version=dto.version, name=dto.name, description=dto.description
         )
 
 
@@ -76,7 +77,7 @@ class UpdateRoleDetailsResponse:
             id=role.id.id,
             version=role._version,
             name=role.name,
-            description=role.description
+            description=role.description,
         )
 
 
@@ -94,7 +95,7 @@ class UpdateRolePermissionsResponse:
         return UpdateRolePermissionsResponse(
             id=role.id.id,
             version=role._version,
-            permissions=[p.id for p in role.permissions]
+            permissions=[p.id for p in role.permissions],
         )
 
 

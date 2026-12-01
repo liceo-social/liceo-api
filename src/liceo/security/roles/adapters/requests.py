@@ -36,7 +36,7 @@ class CreateRoleRequest(BaseModel):
             description=self.details.description,
             is_admin=self.user.is_admin,
             created_by=self.user.id,
-            permissions=self.details.permissions
+            permissions=self.details.permissions,
         )
 
 
@@ -58,7 +58,7 @@ class UpdateRoleDetailsRequest(BaseModel):
             name=self.details.name,
             description=self.details.description,
             updated_by=self.user.id,
-            is_admin=self.user.is_admin
+            is_admin=self.user.is_admin,
         )
 
 
@@ -78,7 +78,7 @@ class UpdateRolePermissionsRequest(BaseModel):
             version=self.details.version,
             permissions=self.details.permissions,
             updated_by=self.user.id,
-            is_admin=self.user.is_admin
+            is_admin=self.user.is_admin,
         )
 
 
@@ -96,5 +96,5 @@ class DeleteRoleRequest(BaseModel):
             id=self.id,
             version=self.details.version,
             is_admin=self.deleted_by.is_admin,
-            deleted_by=self.deleted_by.id
+            deleted_by=self.deleted_by.id,
         )

@@ -17,7 +17,4 @@ def from_dto_to_streaming_response(dto: LoadedFileDTO | None) -> Response:
     if not dto:
         return Response(status_code=status.HTTP_404_NOT_FOUND)
 
-    return StreamingResponse(
-        dto.data,
-        media_type=dto.content_type
-    )
+    return StreamingResponse(dto.data, media_type=dto.content_type)

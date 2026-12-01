@@ -26,7 +26,9 @@ class AbstractUsersService(ABC):
         pass
 
     @abstractmethod
-    def update_security(self, input: dtos.UpdateSecurityDTO) -> dtos.UpdatedSecurityDTO | None:
+    def update_security(
+        self, input: dtos.UpdateSecurityDTO
+    ) -> dtos.UpdatedSecurityDTO | None:
         pass
 
     @abstractmethod

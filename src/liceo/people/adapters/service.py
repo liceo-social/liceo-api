@@ -15,12 +15,8 @@ from ..adapters import mappers
 from ..application import service
 from ..application.dtos import (
     AddPersonFileDTO,
-    ChangePersonPhotoDTO,
-    CreatePersonDTO,
     FilterPeopleDTO,
     PersonDTO,
-    PhotoDownloadDTO,
-    UpdateBasicDetailsDTO,
 )
 from ..application.repository import PersonRepository
 from ..domain.entities import Person
@@ -47,19 +43,21 @@ class DatabasePersonService(service.PersonService, AbstractService):
                 )
             )
         )
-        return mappers.Create.from_dto_to_create_person_command(
+        return mappers.Create.from_input_to_create_person_command(
             id=self.repository.generate_person_id(),
             input=input,
             is_responsible_from_projects=is_responsible_from_projects,
         )
 
     @transactional()
-    def save_person(self, dto: CreatePersonDTO) -> Person | None:
+    def save_person(self, input: service.CreatePersonInput) -> Person | None:
         # save basic details to db
-        saved = self.repository.save_person(Person.create(self.get_create_command(dto)))
+        saved = self.repository.save_person(
+            Person.create(self.get_create_command(input))
+        )
         # save emergency contact
         self.repository.save_person_contact(
-            mappers.Create.create_person_contact_dto(saved.id.id, dto)
+            mappers.Create.create_person_contact_input(saved.id.id, input)
         )
         # save person emergency contact
         self.repository.save_person_identification(
@@ -68,18 +66,32 @@ class DatabasePersonService(service.PersonService, AbstractService):
         # add person to projects
         self.add_member_to_projects_port.add_member_to_projects(
             AddMemberToProjectsInput(
-                person_id=saved.id.id, project_ids=dto.projects, added_by=dto.created_by
+                person_id=saved.id.id,
+                project_ids=input.projects,
+                added_by=input.created_by,
             )
         )
         # track events
         self.event_store.append(saved)
         return saved
 
-    def filter_people(self, dto: FilterPeopleDTO) -> Paged[PersonDTO]:
-        return self.repository.filter_people(dto)
+    def filter_people(self, input: service.FilterPeopleInput) -> Paged[PersonDTO]:
+        return self.repository.filter_people(
+            FilterPeopleDTO(
+                name=input.name,
+                projects=input.projects,
+                responsibles=input.responsibles,
+                pagination=input.pagination,
+                sex=input.sex,
+                genre=input.genre,
+                age_from=input.age_from,
+                age_to=input.age_to,
+                active=input.active,
+            )
+        )
 
     def get_person_file_dto(
-        self, person: Person, photo: ChangePersonPhotoDTO
+        self, person: Person, photo: service.ChangePersonPhotoInput
     ) -> AddPersonFileDTO:
         path = f"person/{person.id.id}/images/{photo.filename}"
         self.storage.write(path, photo.content)
@@ -88,15 +100,15 @@ class DatabasePersonService(service.PersonService, AbstractService):
         )
 
     @transactional()
-    def change_person_photo(self, dto: ChangePersonPhotoDTO) -> Person:
+    def change_person_photo(self, input: service.ChangePersonPhotoInput) -> Person:
         # loading person we want to change the photo
-        person = self.repository.load(PersonId(id=dto.person_id))
+        person = self.repository.load(PersonId(id=input.person_id))
         # nothing to do if there is no person
         if not person:
             raise PersonNotFound()
         # save foreign table (storage)
         photo_file = self.repository.add_person_file(
-            self.get_person_file_dto(person, dto)
+            self.get_person_file_dto(person, input)
         )
         # update domain table (person)
         self.repository.update_person_photo(
@@ -111,19 +123,21 @@ class DatabasePersonService(service.PersonService, AbstractService):
         return person
 
     @transactional()
-    def update_basic_details(self, dto: UpdateBasicDetailsDTO) -> Person | None:
-        person = self.repository.load(PersonId(id=dto.person_id))
+    def update_basic_details(
+        self, input: service.UpdateBasicDetailsInput
+    ) -> Person | None:
+        person = self.repository.load(PersonId(id=input.person_id))
 
         if not person:
             return
 
-        person.update_basic_details(mappers.Edit.from_update_dto_to_cmd(dto))
+        person.update_basic_details(mappers.Edit.from_update_input_to_cmd(input))
         self.repository.update_person_basic_details(person)
         self.event_store.append(person)
         return person
 
-    def download_photo(self, dto: PhotoDownloadDTO) -> File | None:
-        photo = self.repository.find_person_photo(dto.person_id)
+    def download_photo(self, input: service.PhotoDownloadInput) -> File | None:
+        photo = self.repository.find_person_photo(input.person_id)
 
         if not photo:
             return

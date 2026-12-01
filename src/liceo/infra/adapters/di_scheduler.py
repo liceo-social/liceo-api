@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import Depends
 
 from liceo.labs.scheduler import Scheduler, SchedulerSingleton
+
 # from liceo.security.registration.adapters.di import RegistrationJobs
 
 

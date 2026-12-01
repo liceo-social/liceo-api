@@ -10,9 +10,5 @@ class FilterPermissionsRequest(BaseModel):
 
     def to_dto(self) -> dtos.FilterPermissionsDTO:
         return dtos.FilterPermissionsDTO(
-            name=self.name,
-            pagination=Pagination(
-                max=self.max,
-                page=self.page
-            )
+            name=self.name, pagination=Pagination(max=self.max, page=self.page)
         )

@@ -139,6 +139,15 @@ FindAllCoordinatorsByProjectsRequestDependency = Annotated[
 ]
 
 
+def create_add_cycle() -> requests.AddCycleRequest:
+    pass
+
+
+AddCycleRequestDependency = Annotated[
+    requests.AddCycleRequest, Depends(create_add_cycle)
+]
+
+
 def create_remove_members_from_project(
     user_info: UserInfo,
     project_id: str = Path(),

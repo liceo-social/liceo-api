@@ -65,7 +65,9 @@ class Connection(ABC):
     def close(self) -> None:
         pass
 
-    def join_params(self, left: ExecutionParams, right: ExecutionParams)-> ExecutionParams:
+    def join_params(
+        self, left: ExecutionParams, right: ExecutionParams
+    ) -> ExecutionParams:
         if isinstance(left, Mapping) and isinstance(right, Mapping):
             return {**left, **right}
 

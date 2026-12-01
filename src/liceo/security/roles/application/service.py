@@ -1,6 +1,14 @@
 from abc import ABC, abstractmethod
 from liceo.infra.domain.vo import Paged, Pagination
-from .dtos import RoleDTO, CreateRoleDTO, UpdateRoleDetailsDTO, UpdateRolePermissionsDTO, DeleteRoleDTO, ShowRoleDTO, FullRoleDTO
+from .dtos import (
+    RoleDTO,
+    CreateRoleDTO,
+    UpdateRoleDetailsDTO,
+    UpdateRolePermissionsDTO,
+    DeleteRoleDTO,
+    ShowRoleDTO,
+    FullRoleDTO,
+)
 from ..domain.entities import Role
 
 

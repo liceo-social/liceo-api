@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 from liceo.infra.domain.vo import Pagination
 from liceo.security.common.adapters.requests import UserContextModel
 
-from ..application import dtos
+from ..application import service
 from ..domain import vo
 
 
@@ -41,8 +41,8 @@ class CreatePersonRequest(BaseModel):
     user: UserContextModel
     details: CreatePersonDetails
 
-    def to_dto(self) -> dtos.CreatePersonDTO:
-        return dtos.CreatePersonDTO(
+    def to_input(self) -> service.CreatePersonInput:
+        return service.CreatePersonInput(
             name=self.details.name,
             surname=self.details.surname,
             alias=self.details.alias,
@@ -86,8 +86,8 @@ class ChangePersonPhotoRequest(BaseModel):
     content: bytes
     changed_by: UserContextModel
 
-    def to_dto(self) -> dtos.ChangePersonPhotoDTO:
-        return dtos.ChangePersonPhotoDTO(
+    def to_input(self) -> service.ChangePersonPhotoInput:
+        return service.ChangePersonPhotoInput(
             person_id=self.id,
             filename=self.filename,
             filetype=self.filetype,
@@ -111,8 +111,8 @@ class FilteringPeopleRequest(BaseModel):
     def to_pagination(self):
         return Pagination(self.max, self.page)
 
-    def toDTO(self):
-        return dtos.FilterPeopleDTO(
+    def to_input(self):
+        return service.FilterPeopleInput(
             name=self.name,
             sex=self.sex,
             genre=self.genre,
@@ -140,8 +140,8 @@ class UpdateBasicDetailsRequest(BaseModel):
     person_id: str
     details: UpdatePersonDetails
 
-    def to_dto(self):
-        return dtos.UpdateBasicDetailsDTO(
+    def to_input(self):
+        return service.UpdateBasicDetailsInput(
             person_id=self.person_id,
             name=self.details.name,
             surname=self.details.surname,
@@ -158,7 +158,7 @@ class DownloadPhotoRequest(BaseModel):
     person_id: str
     downloaded_by: str
 
-    def to_dto(self):
-        return dtos.PhotoDownloadDTO(
+    def to_input(self):
+        return service.PhotoDownloadInput(
             person_id=self.person_id, downloaded_by=self.downloaded_by
         )

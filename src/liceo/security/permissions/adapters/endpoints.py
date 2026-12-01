@@ -13,12 +13,11 @@ specs = RestGroupSpec(
 router = specs.create_router()
 
 
-@router.get(
-    path="/",
-    dependencies=[has_permission(permissions.PERMISSIONS_LIST)]
-)
+@router.get(path="/", dependencies=[has_permission(permissions.PERMISSIONS_LIST)])
 def list(
     request: di.FilterPermissionsRequestDependency,
-    service: di.PermissionsServiceDependency
+    service: di.PermissionsServiceDependency,
 ) -> responses.FilterPermissionsResponse:
-    return responses.FilterPermissionsResponse.from_paged(service.filter(request.to_dto()))
+    return responses.FilterPermissionsResponse.from_paged(
+        service.filter(request.to_dto())
+    )

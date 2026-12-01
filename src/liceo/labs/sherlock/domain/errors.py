@@ -1,4 +1,2 @@
-
-
 class ConcurrentException(Exception):
     pass
