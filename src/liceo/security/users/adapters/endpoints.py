@@ -1,12 +1,15 @@
 from liceo.infra.adapters.rest.endpoints import RestGroupSpec, open_api_permissions
 from liceo.security.common.adapters.di import has_permission
 from . import di, responses, permissions
+from ..domain.errors import UserIsAlreadyPresent
+
 
 specs = RestGroupSpec(
     name="USERS",
     path="/users",
     description="Operations for managing users",
 )
+
 
 router = specs.create_router()
 
@@ -17,7 +20,7 @@ router = specs.create_router()
     dependencies=[has_permission(permissions.USERS_LIST)],
     openapi_extra={**open_api_permissions([permissions.USERS_LIST])},
 )
-def list_users(
+def list(
     request: di.FilteringUsersRequestDependency, service: di.UsersServiceDependency
 ) -> responses.ListUsersResponse:
     return responses.ListUsersResponse.from_dto(dto=service.list(request.toDTO()))
@@ -40,8 +43,14 @@ def show(
     summary="Allows admins to create a new user",
     dependencies=[has_permission(permissions.USERS_CREATE)],
     openapi_extra={**open_api_permissions([permissions.USERS_CREATE])},
+    responses={
+        409: {
+            "model": UserIsAlreadyPresent,
+            "description": "if the project already exists (name is the same)",
+        },
+    },
 )
-def create_user(
+def create(
     request: di.CreateUserRequestDependency, service: di.UsersServiceDependency
 ) -> responses.CreateUserResponse:
     return responses.CreateUserResponse.from_user(

@@ -1,4 +1,5 @@
 from liceo.infra.domain.vo import Paged, AuditInfo
+from liceo.infra.adapters.persistence import DBUtils
 from liceo.security.users.application.dtos import (
     FilterUsersDTO,
     UserDTO,
@@ -12,6 +13,7 @@ from ..application.repository import (
     UsersOneTimeTokensRepository,
 )
 from ..domain.vo import UserId, ResetPassworToken
+from ..domain.errors import UserIsAlreadyPresent
 from . import mappers
 
 
@@ -76,20 +78,26 @@ class SQLUsersRepository(UsersRepository, SQLRepository):
 
     def save_user(self, user: User) -> User:
         sql = self.resolve_sql(self.save_user)
-        self._get_connection().insert(
-            sql,
-            params={
-                "id": user.id.id,
-                "version": user._version,
-                "name": user.name,
-                "surname": user.surname,
-                "username": user.username,
-                "created_at": user.created_at,
-                "created_by": user.created_by.id,
-                "last_updated_at": user.last_updated_at,
-                "last_updated_by": user.last_updated_by,
-            },
-        )
+
+        try:
+            self._get_connection().insert(
+                sql,
+                params={
+                    "id": user.id.id,
+                    "version": user._version,
+                    "name": user.name,
+                    "surname": user.surname,
+                    "username": user.username,
+                    "created_at": user.created_at,
+                    "created_by": user.created_by.id,
+                    "last_updated_at": user.last_updated_at,
+                    "last_updated_by": user.last_updated_by,
+                },
+            )
+        except Exception as exc:
+            if DBUtils.is_uniqueness_error(exc):
+                raise UserIsAlreadyPresent()
+
         self._save_user_roles(user)
         return user
 
