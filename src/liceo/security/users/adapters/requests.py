@@ -1,16 +1,18 @@
 from pydantic import BaseModel, Field
+
 from liceo.infra.domain.vo import Pagination
 from liceo.security.common.adapters.di import UserInfo
 from liceo.security.common.application.dto import CurrentUserDTO
+
 from ..application.dtos import (
+    ConfirmResetPasswordDTO,
     CreateUserDTO,
     FilterUsersDTO,
-    UpdateUserDetailsDTO,
-    UpdatePasswordDTO,
-    UpdateSecurityDTO,
     GetUserDTO,
     SendResetPasswordEmailDTO,
-    ConfirmResetPasswordDTO,
+    UpdatePasswordDTO,
+    UpdateSecurityDTO,
+    UpdateUserDetailsDTO,
 )
 
 

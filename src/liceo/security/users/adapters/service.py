@@ -1,20 +1,21 @@
-from datetime import datetime, timedelta
 from dataclasses import dataclass
-from liceo.infra.domain.vo import Paged
-from liceo.labs.sherlock.application.service import EventStoreService
-from liceo.labs.db.core import (
-    managed_service,
-    transactional,
-    AbstractService,
-    skip_default_connection,
-)
-from liceo.security.common.application.service import SecurityService
-from liceo.mail.application.service import MailScheduler, TemplateRenderer
-from liceo.mail.application.dtos import QueueMailDTO
+from datetime import datetime, timedelta
 
-from . import mappers
-from ..domain import vo, entities
+from liceo.infra.domain.vo import Paged
+from liceo.labs.db.core import (
+    AbstractService,
+    managed_service,
+    skip_default_connection,
+    transactional,
+)
+from liceo.labs.sherlock.application.service import EventStoreService
+from liceo.mail.application.dtos import QueueMailDTO
+from liceo.mail.application.service import MailScheduler, TemplateRenderer
+from liceo.security.common.application.service import SecurityService
+
 from ..application import dtos, repository, service
+from ..domain import entities, vo
+from . import mappers
 
 
 @dataclass

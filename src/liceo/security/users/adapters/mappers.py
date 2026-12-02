@@ -1,5 +1,5 @@
-from ..domain.entities import User
 from ..application.dtos import UserDTO
+from ..domain.entities import User
 
 
 def map_to_user_dto(row: dict) -> UserDTO:
@@ -35,6 +35,7 @@ def user_to_user_dto(user: User | None) -> UserDTO | None:
         username=user.username,
         roles=user.roles,
         created_by=user.created_by.id,
+        created_at=user.created_at,
         password_expired=user.password_expired,
         account_active=user.account_active,
         account_blocked=user.account_blocked,

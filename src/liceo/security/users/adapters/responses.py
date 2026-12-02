@@ -1,8 +1,9 @@
 from pydantic import BaseModel
+
 from liceo.infra.domain.vo import Paged
+
+from ..application.dtos import UpdatedSecurityDTO, UserDTO
 from ..domain.entities import User
-from ..application.dtos import UpdatedSecurityDTO
-from ..application.dtos import UserDTO
 
 
 class CreateUserResponse(BaseModel):

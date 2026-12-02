@@ -1,43 +1,45 @@
 from typing import Annotated
-from fastapi import Depends, Query, Body, Path
+
+from fastapi import Body, Depends, Path, Query
 
 from liceo.infra.adapters.di import (
     ConnectionFactoryDependency,
-    EventStoreDependency,
     ConnectionManagerDependency,
+    EventStoreDependency,
     TransactionManagerDependency,
 )
-from liceo.security.common.adapters.di import SecurityServiceDependency, UserInfo
 from liceo.mail.adapters.di import (
     MailSchedulerServiceDependency,
     TemplateRenderDependency,
 )
+from liceo.security.common.adapters.di import SecurityServiceDependency, UserInfo
+
+from ..application.repository import (
+    UsersImagesRepository,
+    UsersOneTimeTokensRepository,
+    UsersRepository,
+)
+from ..application.service import UserNotificationService
 from .repositories import (
-    SQLUsersRepository,
     SQLUsersImagesRepository,
     SQLUsersOneTimeTokensRepository,
+    SQLUsersRepository,
 )
 from .requests import (
     CreateUserRequest,
     FilteringUsersRequest,
-    UserDetails,
+    ResetPasswordConfirmationRequest,
+    ResetPasswordRequest,
+    ShowUserRequest,
+    UpdatePasswordFields,
+    UpdatePasswordRequest,
+    UpdateSecurityFields,
+    UpdateSecurityRequest,
     UpdateUserDetails,
     UpdateUserRequest,
-    UpdatePasswordRequest,
-    UpdatePasswordFields,
-    UpdateSecurityRequest,
-    UpdateSecurityFields,
-    ShowUserRequest,
-    ResetPasswordRequest,
-    ResetPasswordConfirmationRequest,
+    UserDetails,
 )
-from .service import UsersService, DatabaseBackedUserNotificationsService
-from ..application.repository import (
-    UsersRepository,
-    UsersImagesRepository,
-    UsersOneTimeTokensRepository,
-)
-from ..application.service import UserNotificationService
+from .service import DatabaseBackedUserNotificationsService, UsersService
 
 # ----- NOTIFICATIONS
 

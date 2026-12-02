@@ -1,8 +1,8 @@
 from liceo.infra.adapters.rest.endpoints import RestGroupSpec, open_api_permissions
 from liceo.security.common.adapters.di import has_permission
-from . import di, responses, permissions
-from ..domain.errors import UserIsAlreadyPresent
 
+from ..domain.errors import UserIsAlreadyPresent
+from . import di, permissions, responses
 
 specs = RestGroupSpec(
     name="USERS",
