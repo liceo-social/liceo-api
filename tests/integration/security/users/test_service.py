@@ -1,12 +1,12 @@
 import pytest
-from liceo.security.users.application.service import AbstractUsersService
 
-from liceo.security.users.domain.errors import UserIsAlreadyPresent
 from liceo.security.users.application.dtos import (
     CreateUserDTO,
-    GetUserDTO,
     CurrentUserDTO,
+    GetUserDTO,
 )
+from liceo.security.users.application.service import AbstractUsersService
+from liceo.security.users.domain.errors import UserIsAlreadyPresent
 
 
 def test_create_user_successfully(

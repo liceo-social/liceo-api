@@ -32,6 +32,7 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         # create entity
         command = entities.Project.CreateProjectCommand(
             id=self.projects.generate_id(),
+            initial_cycle_id=self.projects.generate_cycle_id(),
             name=input.name,
             description=input.description,
             created_by=input.created_by,
@@ -41,6 +42,8 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         saved_project = self.projects.save_project(project)
         # save owner coordinator
         self.projects.add_coordinators_to_project(project.coordinators)
+        # save cycle
+        self.projects.add_cycle(project.active_cycle)
         # save event
         self.event_store.append(saved_project)
         # return entity

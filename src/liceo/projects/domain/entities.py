@@ -8,12 +8,15 @@ from liceo.labs.sherlock.domain.entities import AggregateEvent
 
 from ..domain import errors, vo
 
+INITIAL_CYCLE_NAME = "initial"
+
 
 @dataclass(kw_only=True)
 class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
     @dataclass
     class CreateProjectCommand:
         id: vo.ProjectId
+        initial_cycle_id: vo.ProjectCycleId
         name: str
         description: str
         created_by: str
@@ -180,6 +183,16 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
                 description=cmd.description,
                 created_by=cmd.created_by,
                 event_by=vo.UserId(cmd.created_by),
+            )
+        )
+
+        project = project.add_project_cycle(
+            Project.AddProjectCycleCommand(
+                id=cmd.initial_cycle_id,
+                name=INITIAL_CYCLE_NAME,
+                is_active=True,
+                active_from=datetime.datetime.now(),
+                created_by=vo.UserId(cmd.created_by),
             )
         )
 

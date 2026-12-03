@@ -1,7 +1,7 @@
 from liceo.infra.domain.error import (
+    AlreadyExistsError,
     NotAuthorizedError,
     NotFoundError,
-    AlreadyExistsError,
 )
 
 

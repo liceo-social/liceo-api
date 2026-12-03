@@ -11,6 +11,10 @@ class ProjectRepository(ABC):
         pass
 
     @abstractmethod
+    def generate_cycle_id(self) -> vo.ProjectCycleId:
+        pass
+
+    @abstractmethod
     def find_project_by_id(self, id: str) -> entities.Project | None:
         pass
 

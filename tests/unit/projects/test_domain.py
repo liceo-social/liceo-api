@@ -7,6 +7,7 @@ def test_create_project_succeeds():
     project = entities.Project.create(
         entities.Project.CreateProjectCommand(
             id=vo.ProjectId(id="project-id"),
+            initial_cycle_id=vo.ProjectCycleId("project-cycle-id"),
             name="my project",
             description="description of my project",
             created_by="user-id",
@@ -20,13 +21,15 @@ def test_create_project_succeeds():
     assert len(project.coordinators) == 1
     assert project.owner
     assert project.owner.user_id.id == "user-id"
-    assert project._version == 2
+    assert project._version == 3
+    assert project.active_cycle
 
 
 def test_add_new_cycle():
     project = entities.Project.create(
         entities.Project.CreateProjectCommand(
             id=vo.ProjectId(id="project-id"),
+            initial_cycle_id=vo.ProjectCycleId("project_cycle_id"),
             name="my project",
             description="description of my project",
             created_by="user-id",
@@ -42,13 +45,15 @@ def test_add_new_cycle():
         )
     )
 
-    assert project._version == 3
+    assert project._version == 4
+    assert project.active_cycle.id.id == "project_cycle_id"
 
 
 def test_only_one_cycle_can_be_active():
     project = entities.Project.create(
         entities.Project.CreateProjectCommand(
             id=vo.ProjectId(id="project-id"),
+            initial_cycle_id=vo.ProjectCycleId("project_cycle_id"),
             name="my project",
             description="description of my project",
             created_by="user-id",
@@ -66,8 +71,8 @@ def test_only_one_cycle_can_be_active():
         )
     )
 
-    assert project.cycles[0].name == "2027"
-    assert project.cycles[0].is_active == True
+    assert project.cycles[-1].name == "2027"
+    assert project.cycles[-1].is_active == True
 
     project = project.add_project_cycle(
         entities.Project.AddProjectCycleCommand(
@@ -80,17 +85,18 @@ def test_only_one_cycle_can_be_active():
         )
     )
 
-    assert len(project.cycles) == 2
-    assert project.cycles[0].name == "2027"
-    assert project.cycles[0].is_active == False
-    assert project.cycles[1].name == "2028"
-    assert project.cycles[1].is_active == True
+    assert len(project.cycles) == 3
+    assert project.cycles[1].name == "2027"
+    assert project.cycles[1].is_active == False
+    assert project.cycles[2].name == "2028"
+    assert project.cycles[2].is_active == True
 
 
 def test_add_members_to_project_cycle():
     project = entities.Project.create(
         entities.Project.CreateProjectCommand(
             id=vo.ProjectId(id="project-id"),
+            initial_cycle_id=vo.ProjectCycleId("project_cycle_id"),
             name="my project",
             description="description of my project",
             created_by="user-id",
@@ -148,15 +154,16 @@ def test_add_members_to_project_cycle():
         )
     )
 
-    assert len(project.cycles) == 2
-    assert len(project.cycles[0].members) == 2
-    assert len(project.cycles[1].members) == 1
+    assert len(project.cycles) == 3
+    assert len(project.cycles[1].members) == 2
+    assert len(project.cycles[2].members) == 1
 
 
 def test_remove_members_from_project_cycle():
     project = entities.Project.create(
         entities.Project.CreateProjectCommand(
             id=vo.ProjectId(id="project-id"),
+            initial_cycle_id=vo.ProjectCycleId("project_cycle_id"),
             name="my project",
             description="description of my project",
             created_by="user-id",
@@ -202,15 +209,16 @@ def test_remove_members_from_project_cycle():
         )
     )
 
-    assert len(project._events) == 5
-    assert len(project.cycles) == 1
-    assert len(project.cycles[0].members) == 1
+    assert len(project._events) == 6
+    assert len(project.cycles) == 2
+    assert len(project.cycles[1].members) == 1
 
 
 def test_remove_coordinators_from_project():
     project = entities.Project.create(
         entities.Project.CreateProjectCommand(
             id=vo.ProjectId(id="project-id"),
+            initial_cycle_id=vo.ProjectCycleId("project_cycle_id"),
             name="my project",
             description="description of my project",
             created_by="user-id",
@@ -218,7 +226,7 @@ def test_remove_coordinators_from_project():
     )
 
     assert len(project.coordinators) == 1
-    assert project._version == 2
+    assert project._version == 3
 
     project = project.add_coordinators(
         entities.Project.AddMultipleCoordinatorsCommand(
@@ -230,7 +238,7 @@ def test_remove_coordinators_from_project():
     )
 
     assert len(project.coordinators) == 2
-    assert project._version == 3
+    assert project._version == 4
 
     project = project.remove_coordinators(
         entities.Project.RemoveCoordinatorsCommand(
@@ -239,7 +247,7 @@ def test_remove_coordinators_from_project():
     )
 
     assert len(project.coordinators) == 1
-    assert project._version == 4
+    assert project._version == 5
 
 
 def test_remove_coordinator_fails_because_there_is_only_one():
@@ -247,6 +255,7 @@ def test_remove_coordinator_fails_because_there_is_only_one():
         project = entities.Project.create(
             entities.Project.CreateProjectCommand(
                 id=vo.ProjectId(id="project-id"),
+                initial_cycle_id=vo.ProjectCycleId("project_cycle_id"),
                 name="my project",
                 description="description of my project",
                 created_by="user-id",

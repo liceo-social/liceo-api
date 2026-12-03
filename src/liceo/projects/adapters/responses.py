@@ -3,7 +3,7 @@ from pydantic import BaseModel
 from liceo.infra.domain.vo import Paged
 
 from ..domain.entities import Project
-from ..domain.vo import ProjectCoordinator, ProjectCycleMember, ProjectCycleId
+from ..domain.vo import ProjectCoordinator, ProjectCycleId, ProjectCycleMember
 
 
 class MinimalProjectResponse(BaseModel):

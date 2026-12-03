@@ -19,7 +19,7 @@ def test_create_project_successfully(
 ):
     saved = project_service.create_project(get_create_project_input(admin_user_id))
 
-    assert len(saved._events) == 2
+    assert len(saved._events) == 3
     assert len(saved.coordinators) == 1
     assert saved.owner
     assert saved.id.id
@@ -225,7 +225,7 @@ def test_remove_coordinators_from_project(
 ):
     saved = project_service.create_project(get_create_project_input(admin_user_id))
     assert len(saved.coordinators) == 1
-    assert saved._version == 2
+    assert saved._version == 3
 
     added_coordinators = project_service.add_multiple_coordinators(
         service.AddMultipleCoordinatorsInput(
@@ -238,7 +238,7 @@ def test_remove_coordinators_from_project(
 
     reloaded = project_service.load(project_id=saved.id)
 
-    assert reloaded._version == 3
+    assert reloaded._version == 4
     assert len(added_coordinators) == 1
     assert not added_coordinators[0].is_owner
 
@@ -260,5 +260,5 @@ def test_remove_coordinators_from_project(
 
     reloaded = project_service.load(project_id=saved.id)
 
-    assert reloaded._version == 4
+    assert reloaded._version == 5
     assert len(reloaded.coordinators) == 1

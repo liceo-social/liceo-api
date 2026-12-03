@@ -3,24 +3,35 @@ from typing import override
 
 from shortuuid import uuid
 
+from liceo.infra.adapters.persistence import DBUtils
 from liceo.infra.domain.entities import AuditInfo
 from liceo.infra.domain.vo import Paged, Pagination
-from liceo.infra.adapters.persistence import DBUtils
 from liceo.labs.db.sql import SQLRepository, sql
 
 from ..application.repository import ProjectRepository
-from ..domain import entities, vo, errors
+from ..domain import entities, errors, vo
 
 
 class RowMappers:
+    @staticmethod
+    def to_datetime(row_value: str | None) -> datetime:
+        """
+        required when SQL query is not based on table columns such
+        as json_agg expressions
+        """
+        if not row_value:
+            return
+
+        return datetime.fromisoformat(row_value)
+
     @staticmethod
     def to_cycle(row: dict) -> vo.ProjectCycle:
         return vo.ProjectCycle(
             id=vo.ProjectCycleId(row["id"]),
             is_active=row["is_active"],
-            active_since=row["active_since"],
-            active_until=row["active_until"],
-            created_at=row["created_at"],
+            active_since=RowMappers.to_datetime(row["active_since"]),
+            active_until=RowMappers.to_datetime(row["active_until"]),
+            created_at=RowMappers.to_datetime(row["created_at"]),
             created_by=row["created_by"],
             name=row["name"],
             project_id=row["project_id"],
@@ -62,6 +73,10 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
     @override
     def generate_id(self) -> vo.ProjectId:
         return vo.ProjectId(uuid())
+
+    @override
+    def generate_cycle_id(self):
+        return vo.ProjectCycleId(uuid())
 
     @sql(RowMappers.to_project)
     def find_project_by_id(self, id: str) -> entities.Project | None:
