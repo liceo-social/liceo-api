@@ -26,6 +26,7 @@ class CreatePersonInput(BasicDetailsInput):
     official_id_value: str | None
     official_id_expiration_date: datetime | None
     # emergency contact
+    emergency_contact_name: str | None
     emergency_contact_type: str
     emergency_contact_value: str
     emergency_contact_relationship: str
@@ -71,6 +72,10 @@ class PhotoDownloadInput:
 
 
 class PersonService(ABC):
+    @abstractmethod
+    def load_person(self, id: vo.PersonId) -> entities.Person | None:
+        pass
+
     @abstractmethod
     def filter_people(self, input: FilterPeopleInput) -> Paged[dtos.PersonDTO]:
         pass

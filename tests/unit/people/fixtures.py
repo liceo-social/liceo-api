@@ -13,6 +13,7 @@ def create_main_id():
 
 def create_emergency_contact():
     return vo.EmergencyContact(
+        name=None,
         type=vo.ContactType.MOBILE,
         value="0000000",
         notes="Call from 17h ownwards",

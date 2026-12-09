@@ -132,6 +132,7 @@ def created_person_fixture(
             official_id_type="DNI",
             official_id_value="3",
             official_id_expiration_date=datetime.now(),
+            emergency_contact_name=None,
             emergency_contact_notes="notes",
             emergency_contact_relationship="FAMILY",
             emergency_contact_type="PHONE",

@@ -170,6 +170,7 @@ CREATE TABLE IF NOT EXISTS liceo_people (
 
 CREATE TABLE IF NOT EXISTS liceo_people_contacts (
     id TEXT PRIMARY KEY,
+    name TEXT,
     type TEXT NOT NULL,
     value TEXT NOT NULL,
     relationship TEXT NOT NULL,

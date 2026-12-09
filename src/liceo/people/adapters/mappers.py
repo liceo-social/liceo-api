@@ -8,6 +8,7 @@ class Create:
         return dtos.CreatePersonContactDTO(
             person_id=person_id,
             is_emergency=True,
+            name=input.emergency_contact_name,
             type=input.emergency_contact_type,
             value=input.emergency_contact_value,
             relationship=input.emergency_contact_relationship,
@@ -44,6 +45,7 @@ class Create:
     @staticmethod
     def from_dto_to_emergency_contact(input: service.CreatePersonInput):
         return vo.EmergencyContact(
+            name=input.emergency_contact_name,
             type=vo.ContactType(input.emergency_contact_type),
             value=input.emergency_contact_value,
             relationship=vo.ContactRelationship(input.emergency_contact_relationship),

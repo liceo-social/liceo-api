@@ -44,6 +44,7 @@ class ContactRelationship(Enum):
 
 @dataclass
 class EmergencyContact:
+    name: str | None
     type: ContactType
     relationship: ContactRelationship
     value: str

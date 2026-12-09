@@ -22,10 +22,11 @@ def get_person_input(project: ProjectFixture) -> CreatePersonInput:
         birthdate=datetime.now(),
         sex=vo.Sex.MALE,
         genre=vo.Genre.HETERO,
+        emergency_contact_name="Lena",
         emergency_contact_type="EMAIL",
-        emergency_contact_value="bruce@liceo.social",
+        emergency_contact_value="lena.dickinson@liceo.social",
         emergency_contact_relationship="FAMILY",
-        emergency_contact_notes="note",
+        emergency_contact_notes="sister",
         official_id_type="DNI",
         official_id_expiration_date=datetime.now(),
         official_id_value="national-id",
@@ -40,18 +41,16 @@ def test_save_person_successfully(
 ):
     saved_person = person_service.save_person(get_person_input(project_fixture))
 
-    assert saved_person
-    assert saved_person.id.id
-    assert saved_person.responsible.id
-    assert saved_person.created_by.id
     assert len(saved_person._events) == 1
-    assert len(saved_person.projects) == 1
 
-    paged_people = person_service.filter_people(
-        dtos.FilterPeopleDTO(name="Bruce", pagination=Pagination())
-    )
+    reloaded = person_service.load_person(saved_person.id)
 
-    assert paged_people.total == 1
+    assert reloaded
+    assert reloaded.id.id
+    assert reloaded.responsible.id
+    assert reloaded.created_by.id
+    assert len(reloaded.projects) == 1
+    assert reloaded.emergency_contact.name == saved_person.emergency_contact.name
 
 
 def test_filter_people(project_fixture: ProjectFixture, person_service: PersonService):

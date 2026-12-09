@@ -33,6 +33,9 @@ class DatabasePersonService(service.PersonService, AbstractService):
     is_coordinator_in_projects_port: IsCoordinatorInProjectsPort
     event_store: EventStoreService
 
+    def load_person(self, id: PersonId) -> Person | None:
+        return self.repository.load(id)
+
     def get_create_command(
         self, input: service.CreatePersonInput
     ) -> Person.CreatePersonCommand:

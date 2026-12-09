@@ -63,6 +63,7 @@ class CreatePersonIdentificationDTO:
 @dataclass
 class CreatePersonContactDTO:
     person_id: str
+    name: str | None
     type: str
     value: str
     created_by: str

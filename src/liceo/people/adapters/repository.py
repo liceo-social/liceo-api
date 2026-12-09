@@ -3,7 +3,7 @@ from datetime import datetime
 from shortuuid import uuid
 
 from liceo.infra.domain.vo import Paged
-from liceo.labs.db.sql import SQLRepository
+from liceo.labs.db.sql import SQLRepository, sql
 
 from ..application import dtos, repository
 from ..domain import entities, vo
@@ -56,14 +56,42 @@ class RowMapper:
     def from_row_to_metadata(row: dict) -> vo.FileMetadata:
         return vo.FileMetadata(id=row["id"], path=row["path"], filetype=row["filetype"])
 
+    @staticmethod
+    def from_row_to_emergency_contact(row: dict) -> vo.EmergencyContact:
+        return vo.EmergencyContact(
+            name=row["name"],
+            type=vo.ContactType(row["type"]),
+            relationship=vo.ContactRelationship(row["relationship"]),
+            value=row["value"],
+            notes=row["notes"],
+        )
+
+    @staticmethod
+    def from_row_to_project_ids(rows: list[dict]) -> list[vo.ProjectId]:
+        return [vo.ProjectId(row["ids"]) for row in rows]
+
 
 class SQLPersonRepository(repository.PersonRepository, SQLRepository):
+    @sql(RowMapper.from_row_to_emergency_contact)
+    def find_emergency_contact_by_person_id(
+        self, id: vo.PersonId
+    ) -> vo.EmergencyContact:
+        pass
+
+    @sql(RowMapper.from_row_to_project_ids)
+    def find_all_project_ids_by_person_id(self, id: vo.PersonId) -> list[vo.ProjectId]:
+        return []
+
     def load(self, id: vo.PersonId) -> entities.Person | None:
         row = self._get_connection().one(
             sql=self.resolve_sql(self.load), params={"id": id.id}
         )
 
-        return RowMapper.from_row_to_person(row)
+        person = RowMapper.from_row_to_person(row)
+        person.emergency_contact = self.find_emergency_contact_by_person_id(id)
+        person.projects = self.find_all_project_ids_by_person_id(id)
+
+        return person
 
     def generate_person_id(self) -> vo.PersonId:
         return vo.PersonId(id=uuid())
@@ -180,6 +208,7 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
             sql=sql,
             params={
                 "id": id.id,
+                "name": contact.name,
                 "type": contact.type,
                 "value": contact.value,
                 "relationship": contact.relationship,
