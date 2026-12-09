@@ -14,6 +14,7 @@ class EmergencyContactRequest(BaseModel):
     type: vo.ContactType
     value: str = Field(max_length=20)
     relationship: vo.ContactRelationship
+    name: str | None = Field(max_length=200)
     notes: str | None = Field(max_length=200)
 
 
@@ -62,6 +63,7 @@ class CreatePersonRequest(BaseModel):
                 if self.details.official_id
                 else None
             ),
+            emergency_contact_name=self.details.emergency_contact.name,
             emergency_contact_type=self.details.emergency_contact.type.value,
             emergency_contact_value=self.details.emergency_contact.value,
             emergency_contact_relationship=self.details.emergency_contact.relationship.value,
