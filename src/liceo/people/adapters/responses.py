@@ -21,6 +21,7 @@ class EmergencyContactResponse:
     value: str
     relationship: str
     notes: str | None
+    name: str | None
 
 
 @dataclass
@@ -49,6 +50,7 @@ class CreatePersonResponse:
                 name=person.basic_details.name, surname=person.basic_details.surname
             ),
             emergency_contact=EmergencyContactResponse(
+                name=person.emergency_contact.name,
                 type=person.emergency_contact.type.value,
                 value=person.emergency_contact.value,
                 relationship=person.emergency_contact.relationship.value,
@@ -68,11 +70,11 @@ class CreatePersonResponse:
 @dataclass
 class ListPeopleResponse:
     data: list[dtos.PersonDTO]
-    total_count: int
+    total: int
 
     @staticmethod
     def from_dto(dto: Paged[dtos.PersonDTO]) -> "ListPeopleResponse":
-        return ListPeopleResponse(data=dto.data, total_count=dto.total)
+        return ListPeopleResponse(data=dto.data, total=dto.total)
 
 
 @dataclass

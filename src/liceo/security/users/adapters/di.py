@@ -38,6 +38,7 @@ from .requests import (
     UpdateUserDetails,
     UpdateUserRequest,
     UserDetails,
+    ShowProfileRequest,
 )
 from .service import DatabaseBackedUserNotificationsService, UsersService
 
@@ -182,4 +183,10 @@ ResetPasswordConfirmationRequestDependency = Annotated[
 ]
 
 
-UserProfileRequestDependency = Annotated[UserInfo, Depends()]
+def create_show_request_dependency(user_info: UserInfo):
+    return ShowProfileRequest(id=user_info.id)
+
+
+ShowProfileRequestDependency = Annotated[
+    ShowProfileRequest, Depends(create_show_request_dependency)
+]

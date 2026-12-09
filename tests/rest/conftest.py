@@ -1,5 +1,6 @@
 import pytest
 from collections.abc import Generator
+from fixtures import Faker
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -28,3 +29,23 @@ def client(tested_app) -> Generator[TestClient, None, None]:
 def unauthorized_client(tested_app) -> Generator[TestClient, None, None]:
     with TestClient(tested_app) as client:
         yield client
+
+
+@pytest.fixture(scope="session")
+def project_id(client: TestClient) -> str:
+    response = client.post(
+        "/v1/projects",
+        json={
+            "name": Faker.random_project_name(),
+            "description": "This is a new project",
+        },
+    )
+
+    return response.json()["id"]
+
+
+@pytest.fixture(scope="session")
+def admin_id(client: TestClient) -> str:
+    response = client.get("/v1/users/profile")
+    json = response.json()
+    return json["id"]

@@ -8,12 +8,13 @@ from ..application.dtos import (
     ConfirmResetPasswordDTO,
     CreateUserDTO,
     FilterUsersDTO,
-    GetUserDTO,
     SendResetPasswordEmailDTO,
     UpdatePasswordDTO,
     UpdateSecurityDTO,
     UpdateUserDetailsDTO,
 )
+
+from ..domain.vo import UserId
 
 
 class UserDetails(BaseModel):
@@ -147,8 +148,8 @@ class UpdateSecurityRequest(BaseModel):
 class ShowUserRequest(BaseModel):
     id: str
 
-    def to_dto(self) -> GetUserDTO:
-        return GetUserDTO(self.id)
+    def get_user_id(self) -> UserId:
+        return UserId(self.id)
 
 
 class ResetPasswordRequest(BaseModel):
@@ -171,3 +172,10 @@ class ResetPasswordConfirmationRequest(BaseModel):
             password_repeated=self.password_repeated,
             username=self.username,
         )
+
+
+class ShowProfileRequest(BaseModel):
+    id: str
+
+    def get_user_id(self) -> UserId:
+        return UserId(self.id)

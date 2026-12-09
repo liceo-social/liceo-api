@@ -96,11 +96,6 @@ class UpdatedSecurityDTO:
 
 
 @dataclass
-class GetUserDTO:
-    id: str
-
-
-@dataclass
 class SendResetPasswordEmailDTO:
     username: str
 

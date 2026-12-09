@@ -22,7 +22,7 @@ router = specs.create_router()
 def create(
     request: di.CreatePersonRequestDependency, service: di.PersonServiceDependency
 ) -> responses.CreatePersonResponse | None:
-    responses.CreatePersonResponse.from_person(service.save_person(request.to_input()))
+    return responses.CreatePersonResponse.from_person(service.save_person(request.to_input()))
 
 
 @router.put(

@@ -1,5 +1,5 @@
 from liceo.infra.adapters.rest.endpoints import RestGroupSpec, open_api_permissions
-from liceo.security.common.adapters.di import has_permission
+from liceo.security.common.adapters.di import has_permission, UserInfo
 
 from ..domain.errors import UserIsAlreadyPresent
 from . import di, permissions, responses
@@ -27,6 +27,20 @@ def list(
 
 
 @router.get(
+    path="/profile",
+    summary="Gets the user profile basic information",
+    dependencies=[has_permission(permissions.USERS_PROFILE)],
+    openapi_extra={**open_api_permissions([permissions.USERS_PROFILE])},
+)
+def profile(
+    request: di.ShowProfileRequestDependency, service: di.UsersServiceDependency
+) -> responses.UserProfileResponse | None:
+    return responses.UserProfileResponse.from_user_dto(
+        service.get_user(request.get_user_id())
+    )
+
+
+@router.get(
     path="/{id}",
     summary="Allows admins to show a specific user",
     dependencies=[has_permission(permissions.USERS_SHOW)],
@@ -35,7 +49,7 @@ def list(
 def show(
     request: di.ShowUserRequestDependency, service: di.UsersServiceDependency
 ) -> responses.ShowUserResponse | None:
-    return responses.ShowUserResponse.from_dto(service.get_user(request.to_dto()))
+    return responses.ShowUserResponse.from_dto(service.get_user(request.get_user_id()))
 
 
 @router.post(
@@ -122,10 +136,3 @@ def confirm_reset_password(
     return responses.ResetPasswordConfirmationResponse.from_confirmation(
         service.confirm_reset_password(request.to_dto())
     )
-
-
-@router.get(path="/profile", summary="Gets the user profile basic information")
-def profile(
-    request: di.UserProfileRequestDependency, service: di.UsersServiceDependency
-) -> responses.UserProfileResponse | None:
-    return responses.UserProfileResponse.from_user_dto(service.get_user(request.id))

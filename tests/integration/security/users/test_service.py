@@ -2,17 +2,17 @@ import pytest
 
 from liceo.security.users.application.dtos import (
     CreateUserDTO,
-    CurrentUserDTO,
-    GetUserDTO,
+    CurrentUserDTO
 )
 from liceo.security.users.application.service import AbstractUsersService
 from liceo.security.users.domain.errors import UserIsAlreadyPresent
+from liceo.security.users.domain.vo import UserId
 
 
 def test_create_user_successfully(
     admin_user_id: str, users_service: AbstractUsersService
 ):
-    admin_user = users_service.get_user(GetUserDTO(id=admin_user_id))
+    admin_user = users_service.get_user(UserId(admin_user_id))
 
     assert admin_user
 
@@ -38,7 +38,7 @@ def test_create_user_fails_because_same_username(
     admin_user_id: str, users_service: AbstractUsersService
 ):
     with pytest.raises(UserIsAlreadyPresent):
-        admin_user = users_service.get_user(GetUserDTO(id=admin_user_id))
+        admin_user = users_service.get_user(UserId(admin_user_id))
         same_data = CreateUserDTO(
             name="Peter",
             surname="Doe",

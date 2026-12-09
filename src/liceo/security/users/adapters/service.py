@@ -73,8 +73,8 @@ class UsersService(service.AbstractUsersService, AbstractService):
     event_store: EventStoreService
     notifications: service.UserNotificationService
 
-    def get_user(self, input: dtos.GetUserDTO) -> dtos.UserDTO | None:
-        return mappers.user_to_user_dto(self.users.find_user_by_id(input.id))
+    def get_user(self, id: vo.UserId) -> dtos.UserDTO | None:
+        return mappers.user_to_user_dto(self.users.find_user_by_id(id.id))
 
     def list(self, input: dtos.FilterUsersDTO) -> Paged[dtos.UserDTO]:
         return self.users.filter_users(input)

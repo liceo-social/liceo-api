@@ -1,12 +1,13 @@
 from abc import abstractmethod, ABC
 from liceo.infra.domain.vo import Paged
 from ..domain.entities import User
+from ..domain.vo import UserId
 from . import dtos
 
 
 class AbstractUsersService(ABC):
     @abstractmethod
-    def get_user(self, input: dtos.GetUserDTO) -> dtos.UserDTO | None:
+    def get_user(self, id: UserId) -> dtos.UserDTO | None:
         pass
 
     @abstractmethod

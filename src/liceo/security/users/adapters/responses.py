@@ -125,6 +125,7 @@ class ResetPasswordConfirmationResponse(BaseModel):
 
 
 class UserProfileResponse(BaseModel):
+    id: str
     name: str
     username: str
     language: str
@@ -134,4 +135,6 @@ class UserProfileResponse(BaseModel):
         if user is None:
             return
 
-        return UserProfileResponse(name=user.full_name, username=user.username)
+        return UserProfileResponse(
+            id=user.id, name=user.full_name, username=user.username, language="es"
+        )
