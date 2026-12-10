@@ -60,5 +60,5 @@ class PersonRepository(ABC):
         pass
 
     @abstractmethod
-    def find_person_photo(self, person_id: str) -> vo.FileMetadata:
+    def find_person_photo(self, person_id: str) -> vo.FileMetadata | None:
         pass

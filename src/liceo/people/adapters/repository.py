@@ -53,7 +53,9 @@ class RowMapper:
         )
 
     @staticmethod
-    def from_row_to_metadata(row: dict) -> vo.FileMetadata:
+    def from_row_to_metadata(row: dict | None) -> vo.FileMetadata | None:
+        if not row:
+            return
         return vo.FileMetadata(id=row["id"], path=row["path"], filetype=row["filetype"])
 
     @staticmethod
@@ -248,8 +250,6 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
         )
         return person
 
-    def find_person_photo(self, person_id: str) -> vo.FileMetadata:
-        sql = self.resolve_sql(self.find_person_photo)
-        row = self._get_connection().one(sql=sql, params={"person_id": person_id})
-
-        return RowMapper.from_row_to_metadata(row)
+    @sql(RowMapper.from_row_to_metadata)
+    def find_person_photo(self, person_id: str) -> vo.FileMetadata | None:
+        pass
