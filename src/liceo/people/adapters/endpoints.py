@@ -73,7 +73,7 @@ def update_basic_details(
     dependencies=[has_permission(permissions.PEOPLE_LIST)],
     openapi_extra={**open_api_permissions([permissions.PEOPLE_LIST])},
 )
-def list_people(
+def list(
     request: di.FilteringPeopleRequestDependency, service: di.PersonServiceDependency
 ) -> responses.ListPeopleResponse:
     return responses.ListPeopleResponse.from_dto(
