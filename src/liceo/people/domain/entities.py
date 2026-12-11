@@ -15,7 +15,6 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
         main_id: vo.Identification | None
         emergency_contact: vo.EmergencyContact
         projects: list[vo.ProjectId]
-        responsible: vo.UserId
         is_responsible_from_projects: bool
         created_by: vo.UserId
 
@@ -40,8 +39,8 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
                 birthdate=self.birthdate,
                 sex=self.sex,
                 genre=self.genre,
+                responsible=self.responsible,
             )
-            aggregate.responsible = self.responsible
             aggregate.emergency_contact = self.emergency_contact
             aggregate.main_id = self.main_id
 
@@ -65,13 +64,11 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
 
     @dataclass
     class UpdateBasicDetailsCommand(vo.BasicDetails):
-        responsible: vo.UserId
         updated_by: vo.UserId
 
     @dataclass(kw_only=True)
     class BasicDetailsUpdated(AggregateEvent, vo.BasicDetails):
         event_type: str = "BASIC_DETAILS_UPDATED"
-        responsible: vo.UserId
         updated_by: vo.UserId
 
         def handle(self, aggregate: "Person"):
@@ -83,12 +80,11 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
                 birthdate=self.birthdate,
                 sex=self.sex,
                 genre=self.genre,
+                responsible=self.responsible,
             )
-            aggregate.responsible = self.responsible
 
     emergency_contact: vo.EmergencyContact
     basic_details: vo.BasicDetails
-    responsible: vo.UserId
     photo: vo.PhotoId
     main_id: vo.Identification | None = field(default=None)
     projects: list[vo.ProjectId] = field(default_factory=list)
@@ -105,9 +101,6 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
 
         if not cmd.has_projects():
             raise ValidationError(field="projects")
-
-        if not cmd.responsible:
-            raise ValidationError(field="responsible")
 
         if not cmd.is_responsible_from_projects:
             raise ValidationError(field="responsible.not_coordinator")

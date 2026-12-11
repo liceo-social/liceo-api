@@ -109,6 +109,7 @@ class BasicDetails:
     birthdate: datetime
     sex: Sex
     genre: Genre
+    responsible: UserId
 
 
 @dataclass

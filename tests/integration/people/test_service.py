@@ -48,7 +48,7 @@ def test_save_person_successfully(
     # identity
     assert reloaded
     assert reloaded.id.id
-    assert reloaded.responsible.id
+    assert reloaded.basic_details.responsible.id
     assert reloaded.created_by.id
     # basic details
     assert reloaded.basic_details.name

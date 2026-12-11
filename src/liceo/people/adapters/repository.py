@@ -25,9 +25,8 @@ class RowMapper:
             birthdate=row["birthdate"],
             sex=vo.Sex(row["sex"]),
             genre=vo.Genre(row["genre"]),
+            responsible=vo.UserId(id=row["responsible_id"]),
         )
-
-        person.responsible = vo.UserId(id=row["responsible_id"])
         person.set_created(vo.UserId(id=row["created_by"]), row["created_at"])
 
         updated_by = row.get("last_updated_by", None)
@@ -113,7 +112,7 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
                 "birthdate": person.basic_details.birthdate,
                 "sex": person.basic_details.sex,
                 "genre": person.basic_details.genre,
-                "responsible_id": person.responsible.id,
+                "responsible_id": person.basic_details.responsible.id,
                 "created_at": person.created_at,
                 "created_by": person.created_by.id,
             },
@@ -242,7 +241,7 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
                 "birthdate": person.basic_details.birthdate,
                 "sex": person.basic_details.sex,
                 "genre": person.basic_details.genre,
-                "responsible_id": person.responsible.id,
+                "responsible_id": person.basic_details.responsible.id,
                 "last_updated_at": person.last_updated_at,
                 "last_updated_by": person.last_updated_by.id,
             },

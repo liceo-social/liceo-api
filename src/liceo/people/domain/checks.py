@@ -21,3 +21,6 @@ def check_basic_details(details: vo.BasicDetails):
 
     if not details.genre:
         raise ValidationError(field="basic_details.genre")
+
+    if not details.responsible:
+        raise ValidationError(field="responsible")

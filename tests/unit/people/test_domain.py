@@ -30,6 +30,7 @@ def test_create_a_new_person_successfully():
 
     assert person._version == 1
     assert person.emergency_contact
+    assert person.basic_details.responsible
     assert person.main_id
 
 
@@ -105,10 +106,11 @@ def test_update_basic_details_succeeds():
             birthdate=datetime.now(),
             sex=Sex.FEMALE,
             genre=Genre.HETERO,
-            responsible=UserId("id"),
+            responsible=UserId("id2"),
             updated_by=UserId("updater"),
         )
     )
 
     assert person
+    assert person.basic_details.responsible.id == "id2"
     assert len(person._events) == 2
