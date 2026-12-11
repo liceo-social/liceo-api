@@ -8,6 +8,7 @@ from liceo.infra.domain.entities import AuditInfo
 from liceo.infra.domain.vo import Paged, Pagination
 from liceo.labs.db.sql import SQLRepository, sql
 
+from ..application.dtos import FilterProjectsDTO
 from ..application.repository import ProjectRepository
 from ..domain import entities, errors, vo
 
@@ -104,14 +105,15 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
         return project
 
     @override
-    def filter_projects_by_name(
-        self, name: str | None, pagination: Pagination
-    ) -> Paged[entities.Project]:
-        sql = self.resolve_sql(self.filter_projects_by_name)
-        params: dict = {"max": pagination.max, "offset": pagination.get_offset()}
+    def filter_projects(self, filter: FilterProjectsDTO) -> Paged[entities.Project]:
+        sql = self.resolve_sql(self.filter_projects)
+        params: dict = {
+            "max": filter.pagination.max,
+            "offset": filter.pagination.get_offset(),
+        }
 
-        if name:
-            params.update({"name": f"%{name}%"})
+        if filter.name:
+            params.update({"name": f"%{filter.name}%"})
 
         result = self._get_connection().all(
             self.sql_optimize_params(sql, params), params

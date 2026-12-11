@@ -11,7 +11,7 @@ from liceo.labs.db.core import AbstractService, managed_service, transactional
 from liceo.labs.sherlock.application.service import EventStoreService
 from liceo.security.users.application.service import AbstractUsersService
 
-from ..application import repository, service
+from ..application import dtos, repository, service
 from ..domain import entities, errors, vo
 
 
@@ -115,8 +115,8 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
     def filter_projects(
         self, input: service.FilterProjectsInput
     ) -> Paged[entities.Project]:
-        return self.projects.filter_projects_by_name(
-            name=input.name, pagination=input.pagination
+        return self.projects.filter_projects(
+            dtos.FilterProjectsDTO(name=input.name, pagination=input.pagination)
         )
 
     def find_all_coordinators_by_project_ids(

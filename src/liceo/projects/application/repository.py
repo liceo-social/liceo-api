@@ -2,6 +2,7 @@ from abc import ABC, abstractmethod
 
 from liceo.infra.domain.vo import Paged, Pagination
 
+from ..application import dtos
 from ..domain import entities, vo
 
 
@@ -23,8 +24,8 @@ class ProjectRepository(ABC):
         pass
 
     @abstractmethod
-    def filter_projects_by_name(
-        self, name: str | None, pagination: Pagination
+    def filter_projects(
+        self, filter: dtos.FilterProjectsDTO
     ) -> Paged[entities.Project]:
         pass
 
