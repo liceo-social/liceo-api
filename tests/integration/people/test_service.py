@@ -45,12 +45,24 @@ def test_save_person_successfully(
 
     reloaded = person_service.load_person(saved_person.id)
 
+    # identity
     assert reloaded
     assert reloaded.id.id
     assert reloaded.responsible.id
     assert reloaded.created_by.id
-    assert len(reloaded.projects) == 1
+    # basic details
+    assert reloaded.basic_details.name
+    assert reloaded.basic_details.surname
+    assert reloaded.basic_details.sex
+    assert reloaded.basic_details.birthdate
+    assert reloaded.basic_details.genre
+    # emergency contact
+    assert reloaded.emergency_contact.type
+    assert reloaded.emergency_contact.relationship
+    assert reloaded.emergency_contact.notes
     assert reloaded.emergency_contact.name == saved_person.emergency_contact.name
+    # relationships
+    assert len(reloaded.projects) == 1
 
 
 def test_filter_people(project_fixture: ProjectFixture, person_service: PersonService):

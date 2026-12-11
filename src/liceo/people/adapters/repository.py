@@ -18,16 +18,15 @@ class RowMapper:
         person = entities.Person(id=vo.PersonId(id=row["id"]), version=row["version"])
         photo_id = row["photo"]
         person.photo = vo.PhotoId(id=photo_id) if photo_id else None
-        person.basic_details = (
-            vo.BasicDetails(
-                name=row["name"],
-                surname=row["surname"],
-                alias=row["alias"],
-                birthdate=row["birthdate"],
-                sex=vo.Sex(row["sex"]),
-                genre=vo.Genre(row["genre"]),
-            ),
+        person.basic_details = vo.BasicDetails(
+            name=row["name"],
+            surname=row["surname"],
+            alias=row["alias"],
+            birthdate=row["birthdate"],
+            sex=vo.Sex(row["sex"]),
+            genre=vo.Genre(row["genre"]),
         )
+
         person.responsible = vo.UserId(id=row["responsible_id"])
         person.set_created(vo.UserId(id=row["created_by"]), row["created_at"])
 

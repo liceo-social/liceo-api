@@ -164,3 +164,10 @@ class DownloadPhotoRequest(BaseModel):
         return service.PhotoDownloadInput(
             person_id=self.person_id, downloaded_by=self.downloaded_by
         )
+
+
+class LoadBasicDetailsRequest(BaseModel):
+    id: str
+
+    def get_person_id(self) -> vo.PersonId:
+        return vo.PersonId(self.id)

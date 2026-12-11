@@ -22,7 +22,9 @@ router = specs.create_router()
 def create(
     request: di.CreatePersonRequestDependency, service: di.PersonServiceDependency
 ) -> responses.CreatePersonResponse | None:
-    return responses.CreatePersonResponse.from_person(service.save_person(request.to_input()))
+    return responses.CreatePersonResponse.from_person(
+        service.save_person(request.to_input())
+    )
 
 
 @router.put(
@@ -50,6 +52,20 @@ def download_photo(
 ):
     return responses.from_dto_to_streaming_response(
         service.download_photo(request.to_input())
+    )
+
+
+@router.get(
+    path="/{id}/basic",
+    summary="Loads person's basic details",
+    dependencies=[has_permission(permissions.PEOPLE_LOAD_BASIC_DETAILS)],
+    openapi_extra={**open_api_permissions([permissions.PEOPLE_LOAD_BASIC_DETAILS])},
+)
+def load_basic_details(
+    request: di.LoadBasicDetailsRequestDependency, service: di.PersonServiceDependency
+) -> responses.LoadBasicDetailsResponse | None:
+    return responses.LoadBasicDetailsResponse.from_person(
+        service.load_person(request.get_person_id())
     )
 
 

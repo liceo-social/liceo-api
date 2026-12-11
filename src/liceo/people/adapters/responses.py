@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from datetime import datetime
 
 from fastapi import status
 from fastapi.responses import Response, StreamingResponse
@@ -112,3 +113,28 @@ def from_dto_to_streaming_response(vo: vo.File | None) -> Response:
         return Response(status_code=status.HTTP_404_NOT_FOUND)
 
     return StreamingResponse(vo.data, media_type=vo.content_type)
+
+
+@dataclass
+class LoadBasicDetailsResponse:
+    id: str
+    name: str
+    surname: str
+    alias: str | None
+    sex: str
+    genre: str
+    birthdate: datetime
+
+    def from_person(person: entities.Person | None):
+        if not person:
+            return None
+
+        return LoadBasicDetailsResponse(
+            id=person.id.id,
+            name=person.basic_details.name,
+            surname=person.basic_details.surname,
+            alias=person.basic_details.alias,
+            sex=person.basic_details.sex.value,
+            genre=person.basic_details.genre.value,
+            birthdate=person.basic_details.birthdate,
+        )
