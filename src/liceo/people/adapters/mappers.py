@@ -40,6 +40,7 @@ class Create:
             responsible=vo.UserId(input.responsible),
             is_responsible_from_projects=is_responsible_from_projects,
             created_by=vo.UserId(input.created_by),
+            enrolled_at=input.enrolled_at,
         )
 
     @staticmethod

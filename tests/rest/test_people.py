@@ -32,6 +32,7 @@ def test_create_person_successfully(client: TestClient, project_id: str, admin_i
             },
             "projects": [project_id],
             "responsible": admin_id,
+            "enrolled_at": "2026-12-09T15:04:38.511Z",
         },
     )
     assert response.status_code == 200

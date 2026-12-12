@@ -216,6 +216,20 @@ CREATE TABLE IF NOT EXISTS liceo_people_files (
     CONSTRAINT fk_users_storage_person FOREIGN KEY (person_id) REFERENCES liceo_people(id)
 );
 
+CREATE TABLE IF NOT EXISTS liceo_people_enrollments (
+    id TEXT PRIMARY KEY,
+    person_id TEXT NOT NULL,
+    enrolled_at TIMESTAMP NOT NULL,
+    enrolled_by TEXT NOT NULL,
+    disenrolled_at TIMESTAMP,
+    disenrolled_by TEXT,
+    disenrolled_code TEXT,
+    disenrolled_notes TEXT,
+    CONSTRAINT fk_enrollments_person FOREIGN KEY (person_id) REFERENCES liceo_people(id),
+    CONSTRAINT fk_enrollments_enrolled_by FOREIGN KEY (enrolled_by) REFERENCES liceo_users(id),
+    CONSTRAINT fk_enrollments_disenrolled_by FOREIGN KEY (disenrolled_by) REFERENCES liceo_users(id)
+);
+
 
 -- ########################
 -- ###     PROJECTS     ###

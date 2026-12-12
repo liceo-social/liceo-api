@@ -70,6 +70,20 @@ class RowMapper:
     def from_row_to_project_ids(rows: list[dict]) -> list[vo.ProjectId]:
         return [vo.ProjectId(row["ids"]) for row in rows]
 
+    def from_row_to_enrollment(row: dict) -> vo.Enrollment:
+        return vo.Enrollment(
+            enrolled_at=row["enrolled_at"],
+            enrolled_by=vo.UserId(row["enrolled_by"]),
+            disenrolled_at=row.get("disenrolled_at", None),
+            disenrolled_by=(
+                vo.UserId(row.get("disenrolled_by"))
+                if row.get("disenrolled_by", None)
+                else None
+            ),
+            disenrolled_code=row.get("disenrolled_code", None),
+            disenrolled_notes=row.get("disenrolled_notes", None),
+        )
+
 
 class SQLPersonRepository(repository.PersonRepository, SQLRepository):
     @sql(RowMapper.from_row_to_emergency_contact)
@@ -82,6 +96,10 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
     def find_all_project_ids_by_person_id(self, id: vo.PersonId) -> list[vo.ProjectId]:
         return []
 
+    @sql(RowMapper.from_row_to_enrollment)
+    def find_current_enrollment_by_person_id(self, id: vo.PersonId) -> vo.Enrollment:
+        pass
+
     def load(self, id: vo.PersonId) -> entities.Person | None:
         row = self._get_connection().one(
             sql=self.resolve_sql(self.load), params={"id": id.id}
@@ -90,6 +108,7 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
         person = RowMapper.from_row_to_person(row)
         person.emergency_contact = self.find_emergency_contact_by_person_id(id)
         person.projects = self.find_all_project_ids_by_person_id(id)
+        person.enrollment = self.find_current_enrollment_by_person_id(id)
 
         return person
 
@@ -251,3 +270,20 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
     @sql(RowMapper.from_row_to_metadata)
     def find_person_photo(self, person_id: str) -> vo.FileMetadata | None:
         pass
+
+    def generate_enrollment_id(self) -> vo.EnrollmentId:
+        return vo.EnrollmentId(id=uuid())
+
+    def save_person_enrollment(
+        self, person: entities.Person, enrollment: vo.Enrollment
+    ) -> vo.Enrollment:
+        self._get_connection().execute(
+            sql=self.resolve_sql(self.save_person_enrollment),
+            params={
+                "id": self.generate_enrollment_id().id,
+                "person_id": person.id.id,
+                "enrolled_at": enrollment.enrolled_at,
+                "enrolled_by": enrollment.enrolled_by.id,
+            },
+        )
+        return enrollment

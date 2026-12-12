@@ -36,6 +36,7 @@ class CreatePersonDetails(BaseModel):
     emergency_contact: EmergencyContactRequest
     projects: list[str]
     responsible: str
+    enrolled_at: datetime
 
 
 class CreatePersonRequest(BaseModel):
@@ -71,6 +72,7 @@ class CreatePersonRequest(BaseModel):
             projects=self.details.projects,
             responsible=self.details.responsible,
             created_by=self.user.id,
+            enrolled_at=self.details.enrolled_at,
         )
 
 

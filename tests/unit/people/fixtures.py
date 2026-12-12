@@ -37,5 +37,6 @@ def create_a_person():
             is_responsible_from_projects=True,
             created_by=vo.UserId(id="user-id"),
             projects=[vo.ProjectId(id="project_id")],
+            enrolled_at=datetime.now(),
         )
     )

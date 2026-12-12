@@ -1,3 +1,4 @@
+from datetime import datetime
 from dataclasses import dataclass, field
 
 from liceo.infra.domain.entities import AuditableAggregate
@@ -17,6 +18,7 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
         projects: list[vo.ProjectId]
         is_responsible_from_projects: bool
         created_by: vo.UserId
+        enrolled_at: datetime
 
         def has_projects(self) -> bool:
             return self.projects is not None and len(self.projects) > 0
@@ -46,6 +48,23 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
 
             for project_id in self.projects:
                 aggregate.projects.append(project_id)
+
+    @dataclass(kw_only=True)
+    class PersonEnrolled(AggregateEvent):
+        event_type: str = "PERSON_ENROLLED"
+        person_id: vo.PersonId
+        enrolled_by: vo.UserId
+        enrolled_at: datetime
+
+        def handle(self, aggregate: "Person"):
+            aggregate.enrollment = vo.Enrollment(
+                enrolled_at=self.enrolled_at,
+                enrolled_by=self.enrolled_by,
+                disenrolled_at=None,
+                disenrolled_by=None,
+                disenrolled_code=None,
+                disenrolled_notes=None,
+            )
 
     @dataclass
     class ChangePhotoCommand:
@@ -83,6 +102,7 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
                 responsible=self.responsible,
             )
 
+    enrollment: vo.Enrollment
     emergency_contact: vo.EmergencyContact
     basic_details: vo.BasicDetails
     photo: vo.PhotoId
@@ -108,7 +128,10 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
         if not cmd.emergency_contact:
             raise ValidationError(field="emergency_contact")
 
-        return Person(cmd.id).append(
+        if not cmd.enrolled_at:
+            raise ValidationError(field="enrolled_at")
+
+        person = Person(cmd.id).append(
             Person.PersonCreated(
                 event_by=cmd.created_by,
                 created_by=cmd.created_by,
@@ -122,6 +145,15 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
                 emergency_contact=cmd.emergency_contact,
                 responsible=cmd.responsible,
                 projects=cmd.projects,
+            )
+        )
+
+        return person.append(
+            Person.PersonEnrolled(
+                event_by=cmd.created_by,
+                person_id=person.id,
+                enrolled_by=cmd.created_by,
+                enrolled_at=cmd.enrolled_at,
             )
         )
 

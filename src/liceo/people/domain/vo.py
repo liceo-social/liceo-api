@@ -159,3 +159,18 @@ class FileMetadata:
     id: str
     path: str
     filetype: str
+
+
+@dataclass
+class EnrollmentId:
+    id: str
+
+
+@dataclass
+class Enrollment:
+    enrolled_at: datetime
+    enrolled_by: UserId
+    disenrolled_at: datetime | None
+    disenrolled_by: UserId | None
+    disenrolled_code: str | None
+    disenrolled_notes: str | None

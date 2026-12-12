@@ -33,6 +33,7 @@ def get_person_input(project: ProjectFixture) -> CreatePersonInput:
         created_by=project.created_by,
         responsible=project.created_by,
         projects=[project.id],
+        enrolled_at=datetime.now(),
     )
 
 
@@ -41,7 +42,7 @@ def test_save_person_successfully(
 ):
     saved_person = person_service.save_person(get_person_input(project_fixture))
 
-    assert len(saved_person._events) == 1
+    assert len(saved_person._events) == 2
 
     reloaded = person_service.load_person(saved_person.id)
 
@@ -61,6 +62,9 @@ def test_save_person_successfully(
     assert reloaded.emergency_contact.relationship
     assert reloaded.emergency_contact.notes
     assert reloaded.emergency_contact.name == saved_person.emergency_contact.name
+    # enrollment
+    assert reloaded.enrollment.enrolled_at
+    assert reloaded.enrollment.enrolled_by == saved_person.created_by
     # relationships
     assert len(reloaded.projects) == 1
 
@@ -101,13 +105,13 @@ def test_update_basic_details_successfully(
 ):
     saved = person_service.save_person(get_person_input(project_fixture))
 
-    assert saved._version == 1
+    assert saved._version == 2
 
     updated = person_service.update_basic_details(
         get_update_basic_details_input(saved.id.id, admin_user_id)
     )
 
-    assert updated._version == 2
+    assert updated._version == 3
 
 
 def get_change_photo_input(person_id: str, changed_by: str) -> ChangePersonPhotoInput:
@@ -130,5 +134,5 @@ def test_change_person_photo_successfully(
         get_change_photo_input(saved.id.id, admin_user_id)
     )
 
-    assert updated._version == 2
+    assert updated._version == 3
     assert updated.photo

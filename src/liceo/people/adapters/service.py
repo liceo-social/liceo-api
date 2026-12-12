@@ -21,7 +21,7 @@ from ..application.dtos import (
 from ..application.repository import PersonRepository
 from ..domain.entities import Person
 from ..domain.errors import PersonNotFound
-from ..domain.vo import File, PersonId
+from ..domain.vo import File, PersonId, Enrollment, UserId
 
 
 @dataclass
@@ -74,6 +74,19 @@ class DatabasePersonService(service.PersonService, AbstractService):
                 added_by=input.created_by,
             )
         )
+        # create enrollment
+        self.repository.save_person_enrollment(
+            person=saved,
+            enrollment=Enrollment(
+                enrolled_by=UserId(input.created_by),
+                enrolled_at=input.enrolled_at,
+                disenrolled_at=None,
+                disenrolled_by=None,
+                disenrolled_code=None,
+                disenrolled_notes=None,
+            ),
+        )
+
         # track events
         self.event_store.append(saved)
         return saved

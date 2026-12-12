@@ -35,6 +35,8 @@ class CreatePersonInput(BasicDetailsInput):
     projects: list[str]
     # user
     created_by: str
+    # enrollment
+    enrolled_at: datetime
 
 
 @dataclass
