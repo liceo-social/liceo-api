@@ -96,6 +96,7 @@ class DatabasePersonService(service.PersonService, AbstractService):
         return self.repository.filter_people(
             FilterPeopleDTO(
                 name=input.name,
+                surname=input.surname,
                 projects=input.projects,
                 responsibles=input.responsibles,
                 pagination=input.pagination,

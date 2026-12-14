@@ -42,6 +42,7 @@ class CreatePersonInput(BasicDetailsInput):
 @dataclass
 class FilterPeopleInput:
     name: str | None = field(default=None)
+    surname: str | None = field(default=None)
     projects: list[str] = field(default_factory=list)
     responsibles: list[str] = field(default_factory=list)
     pagination: Pagination = field(default_factory=Pagination)

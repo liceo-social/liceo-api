@@ -1,5 +1,6 @@
 from datetime import datetime
 
+from dateutil.relativedelta import relativedelta
 from shortuuid import uuid
 
 from liceo.infra.domain.vo import Paged
@@ -149,17 +150,26 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
         if filter.name:
             params.update({"name": f"%{filter.name}%"})
 
+        if filter.surname:
+            params.update({"surname": f"%{filter.surname}"})
+
         if filter.sex:
             params.update({"sex": filter.sex.value})
 
         if filter.genre:
             params.update({"genre": filter.genre.value})
 
-        if filter.age_from:
-            params.update({"age_from": None})
+        current_datetime = datetime.now()
 
-        if filter.age_to:
-            params.update({"age_to": None})
+        if filter.age_from and filter.age_from >= 0:
+            params.update(
+                {"age_from": current_datetime - relativedelta(years=filter.age_from)}
+            )
+
+        if filter.age_to and filter.age_to >= 0:
+            params.update(
+                {"age_to": current_datetime - relativedelta(years=filter.age_to)}
+            )
 
         if filter.responsibles:
             params.update({"responsible_ids": filter.responsibles})

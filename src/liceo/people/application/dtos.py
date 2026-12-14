@@ -9,6 +9,7 @@ from ..domain import vo
 @dataclass
 class FilterPeopleDTO:
     name: str | None = field(default=None)
+    surname: str | None = field(default=None)
     projects: list[str] = field(default_factory=list)
     responsibles: list[str] = field(default_factory=list)
     pagination: Pagination = field(default_factory=Pagination)
