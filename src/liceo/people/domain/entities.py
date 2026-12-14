@@ -1,5 +1,5 @@
-from datetime import datetime
 from dataclasses import dataclass, field
+from datetime import datetime
 
 from liceo.infra.domain.entities import AuditableAggregate
 from liceo.infra.domain.error import ValidationError
@@ -62,6 +62,7 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
                 enrolled_by=self.enrolled_by,
                 disenrolled_at=None,
                 disenrolled_by=None,
+                disenrolled_approved_by=None,
                 disenrolled_code=None,
                 disenrolled_notes=None,
             )

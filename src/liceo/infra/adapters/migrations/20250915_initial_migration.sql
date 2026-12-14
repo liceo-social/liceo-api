@@ -223,11 +223,13 @@ CREATE TABLE IF NOT EXISTS liceo_people_enrollments (
     enrolled_by TEXT NOT NULL,
     disenrolled_at TIMESTAMP,
     disenrolled_by TEXT,
+    disenrolled_approved_by TEXT,
     disenrolled_code TEXT,
     disenrolled_notes TEXT,
     CONSTRAINT fk_enrollments_person FOREIGN KEY (person_id) REFERENCES liceo_people(id),
     CONSTRAINT fk_enrollments_enrolled_by FOREIGN KEY (enrolled_by) REFERENCES liceo_users(id),
-    CONSTRAINT fk_enrollments_disenrolled_by FOREIGN KEY (disenrolled_by) REFERENCES liceo_users(id)
+    CONSTRAINT fk_enrollments_disenrolled_by FOREIGN KEY (disenrolled_by) REFERENCES liceo_users(id),
+    CONSTRAINT fk_enrollments_disenrolled_approved_by FOREIGN KEY (disenrolled_approved_by) REFERENCES liceo_users(id)
 );
 
 

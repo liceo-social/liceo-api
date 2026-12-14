@@ -139,6 +139,7 @@ def created_person_fixture(
             emergency_contact_value="3333333",
             projects=[initial_project.id.id],
             created_by=admin_user_id,
+            enrolled_at=datetime.now(),
         )
     )
 

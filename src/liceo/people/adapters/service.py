@@ -21,7 +21,7 @@ from ..application.dtos import (
 from ..application.repository import PersonRepository
 from ..domain.entities import Person
 from ..domain.errors import PersonNotFound
-from ..domain.vo import File, PersonId, Enrollment, UserId
+from ..domain.vo import Enrollment, File, PersonId, UserId
 
 
 @dataclass
@@ -82,6 +82,7 @@ class DatabasePersonService(service.PersonService, AbstractService):
                 enrolled_at=input.enrolled_at,
                 disenrolled_at=None,
                 disenrolled_by=None,
+                disenrolled_approved_by=None,
                 disenrolled_code=None,
                 disenrolled_notes=None,
             ),

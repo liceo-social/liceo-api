@@ -172,5 +172,6 @@ class Enrollment:
     enrolled_by: UserId
     disenrolled_at: datetime | None
     disenrolled_by: UserId | None
+    disenrolled_approved_by: UserId | None
     disenrolled_code: str | None
     disenrolled_notes: str | None

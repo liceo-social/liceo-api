@@ -80,6 +80,7 @@ class RowMapper:
                 if row.get("disenrolled_by", None)
                 else None
             ),
+            disenrolled_approved_by=row.get("disenrolled_approved_by", None),
             disenrolled_code=row.get("disenrolled_code", None),
             disenrolled_notes=row.get("disenrolled_notes", None),
         )

@@ -1,9 +1,6 @@
 import pytest
 
-from liceo.security.users.application.dtos import (
-    CreateUserDTO,
-    CurrentUserDTO
-)
+from liceo.security.users.application.dtos import CreateUserDTO, CurrentUserDTO
 from liceo.security.users.application.service import AbstractUsersService
 from liceo.security.users.domain.errors import UserIsAlreadyPresent
 from liceo.security.users.domain.vo import UserId
