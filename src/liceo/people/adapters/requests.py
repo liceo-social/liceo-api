@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 from liceo.infra.domain.vo import Pagination
 from liceo.security.common.adapters.requests import UserContextModel
 
-from ..application import dtos
+from ..application import service
 from ..domain import vo
 
 
@@ -14,6 +14,7 @@ class EmergencyContactRequest(BaseModel):
     type: vo.ContactType
     value: str = Field(max_length=20)
     relationship: vo.ContactRelationship
+    name: str | None = Field(max_length=200)
     notes: str | None = Field(max_length=200)
 
 
@@ -35,14 +36,15 @@ class CreatePersonDetails(BaseModel):
     emergency_contact: EmergencyContactRequest
     projects: list[str]
     responsible: str
+    enrolled_at: datetime
 
 
 class CreatePersonRequest(BaseModel):
     user: UserContextModel
     details: CreatePersonDetails
 
-    def to_dto(self) -> dtos.CreatePersonDTO:
-        return dtos.CreatePersonDTO(
+    def to_input(self) -> service.CreatePersonInput:
+        return service.CreatePersonInput(
             name=self.details.name,
             surname=self.details.surname,
             alias=self.details.alias,
@@ -62,6 +64,7 @@ class CreatePersonRequest(BaseModel):
                 if self.details.official_id
                 else None
             ),
+            emergency_contact_name=self.details.emergency_contact.name,
             emergency_contact_type=self.details.emergency_contact.type.value,
             emergency_contact_value=self.details.emergency_contact.value,
             emergency_contact_relationship=self.details.emergency_contact.relationship.value,
@@ -69,6 +72,7 @@ class CreatePersonRequest(BaseModel):
             projects=self.details.projects,
             responsible=self.details.responsible,
             created_by=self.user.id,
+            enrolled_at=self.details.enrolled_at,
         )
 
 
@@ -86,8 +90,8 @@ class ChangePersonPhotoRequest(BaseModel):
     content: bytes
     changed_by: UserContextModel
 
-    def to_dto(self) -> dtos.ChangePersonPhotoDTO:
-        return dtos.ChangePersonPhotoDTO(
+    def to_input(self) -> service.ChangePersonPhotoInput:
+        return service.ChangePersonPhotoInput(
             person_id=self.id,
             filename=self.filename,
             filetype=self.filetype,
@@ -111,8 +115,8 @@ class FilteringPeopleRequest(BaseModel):
     def to_pagination(self):
         return Pagination(self.max, self.page)
 
-    def toDTO(self):
-        return dtos.FilterPeopleDTO(
+    def to_input(self):
+        return service.FilterPeopleInput(
             name=self.name,
             sex=self.sex,
             genre=self.genre,
@@ -140,8 +144,8 @@ class UpdateBasicDetailsRequest(BaseModel):
     person_id: str
     details: UpdatePersonDetails
 
-    def to_dto(self):
-        return dtos.UpdateBasicDetailsDTO(
+    def to_input(self):
+        return service.UpdateBasicDetailsInput(
             person_id=self.person_id,
             name=self.details.name,
             surname=self.details.surname,
@@ -158,7 +162,14 @@ class DownloadPhotoRequest(BaseModel):
     person_id: str
     downloaded_by: str
 
-    def to_dto(self):
-        return dtos.PhotoDownloadDTO(
+    def to_input(self):
+        return service.PhotoDownloadInput(
             person_id=self.person_id, downloaded_by=self.downloaded_by
         )
+
+
+class LoadBasicDetailsRequest(BaseModel):
+    id: str
+
+    def get_person_id(self) -> vo.PersonId:
+        return vo.PersonId(self.id)

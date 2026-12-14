@@ -75,6 +75,7 @@ INSERT INTO liceo_permissions (id, name, description) VALUES ('BFtJeZG2AprxV4EQT
 INSERT INTO liceo_permissions (id, name, description) VALUES ('NPFxsWHzDUdsYqsJReC9k8', 'USERS_UPDATE_DETAILS', 'allows updating user details');
 INSERT INTO liceo_permissions (id, name, description) VALUES ('tKEqg6EMhAFb6og8VJuz7B', 'USERS_UPDATE_PASSWORD', 'allows updating user password');
 INSERT INTO liceo_permissions (id, name, description) VALUES ('zrijiR9osDidEX6dQFp5hV', 'USERS_UPDATE_SECURITY', 'allows updating user security properties');
+INSERT INTO liceo_permissions (id, name, description) VALUES ('E5UHdKppeafy3WLn7XBpnr', 'USERS_PROFILE', 'allows users to check their profile info');
 
 -- ROLES
 INSERT INTO liceo_permissions (id, name, description) VALUES ('J9fYxw932HbnRs5RzaYbbs', 'ROLES_LIST', 'allows listing roles');
@@ -93,8 +94,9 @@ INSERT INTO liceo_permissions (id, name, description) VALUES ('Fi9rbWdjGrcpLttbk
 -- PEOPLE
 INSERT INTO liceo_permissions (id, name, description) VALUES ('33Eccx9gpXqbE9mCBi5596', 'PEOPLE_CREATE', 'allows to create people');
 INSERT INTO liceo_permissions (id, name, description) VALUES ('oR3CgrDBrYSbCr3gb4VN9H', 'PEOPLE_LIST', 'allows to list people');
-INSERT INTO liceo_permissions (id, name, description) VALUES ('RbSBSjYGonyzSZsutsdK8d', 'PEOPLE_UPDATE_BASIC_DETAILS', 'allows to update person basic details');
 INSERT INTO liceo_permissions (id, name, description) VALUES ('hWuU6mFGoARwrXqDyJLYmu', 'PEOPLE_PHOTO_DOWNLOAD', 'allows to download person profile photo');
+INSERT INTO liceo_permissions (id, name, description) VALUES ('RbSBSjYGonyzSZsutsdK8d', 'PEOPLE_UPDATE_BASIC_DETAILS', 'allows to update person basic details');
+INSERT INTO liceo_permissions (id, name, description) VALUES ('FxHh98UhkgCH7PGppQMuEE', 'PEOPLE_LOAD_BASIC_DETAILS', 'allows to update person basic details');
 
 -- PROJECTS
 INSERT INTO liceo_permissions (id, name, description) VALUES ('mgewHChKbk5rAbbc5fAnQU', 'PROJECTS_CREATE', 'allows to create projects');
@@ -166,6 +168,8 @@ INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeG
 INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeGLfmboVS7PkXC', 'tKEqg6EMhAFb6og8VJuz7B');
 -- ADMIN/USERS_UPDATE_SECURITY
 INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeGLfmboVS7PkXC', 'zrijiR9osDidEX6dQFp5hV');
+-- ADMIN/USERS_PROFILE
+INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeGLfmboVS7PkXC', 'E5UHdKppeafy3WLn7XBpnr');
 
 -- ADMIN/ROLE_LIST
 INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeGLfmboVS7PkXC', 'J9fYxw932HbnRs5RzaYbbs');
@@ -190,10 +194,12 @@ INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeG
 INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeGLfmboVS7PkXC', '33Eccx9gpXqbE9mCBi5596');
 -- ADMIN/PEOPLE_LIST
 INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeGLfmboVS7PkXC', 'oR3CgrDBrYSbCr3gb4VN9H');
--- ADMIN/PEOPLE_UPDATE_BASIC_DETAILS
-INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeGLfmboVS7PkXC', 'RbSBSjYGonyzSZsutsdK8d');
 -- ADMIN/PEOPLE_PHOTO_DOWNLOAD
 INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeGLfmboVS7PkXC', 'hWuU6mFGoARwrXqDyJLYmu');
+-- ADMIN/PEOPLE_UPDATE_BASIC_DETAILS
+INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeGLfmboVS7PkXC', 'RbSBSjYGonyzSZsutsdK8d');
+-- ADMIN/PEOPLE_LOAD_BASIC_DETAILS
+INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeGLfmboVS7PkXC', 'FxHh98UhkgCH7PGppQMuEE');
 
 -- ADMIN/PROJECTS_CREATE
 INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeGLfmboVS7PkXC', 'mgewHChKbk5rAbbc5fAnQU');

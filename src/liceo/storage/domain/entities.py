@@ -37,15 +37,14 @@ class FileMetadata(Aggregate[FileMetadataId, UserId]):
 
     @staticmethod
     def create(cmd: CreateFileMetadataCommand):
-        return FileMetadata(id=FileMetadataId(id=cmd.next_id))\
-            .append(
-                FileMetadata.FileMetadataCreated(
-                    event_by=UserId(cmd.created_by),
-                    created_by=cmd.created_by,
-                    filename=cmd.filename,
-                    path=cmd.path,
-                    type=cmd.type
-                )
+        return FileMetadata(id=FileMetadataId(id=cmd.next_id)).append(
+            FileMetadata.FileMetadataCreated(
+                event_by=UserId(cmd.created_by),
+                created_by=cmd.created_by,
+                filename=cmd.filename,
+                path=cmd.path,
+                type=cmd.type,
+            )
         )
 
     @property

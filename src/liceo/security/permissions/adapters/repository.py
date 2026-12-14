@@ -13,19 +13,17 @@ class SQLPermissionsRepository(PermissionsRepository, SQLRepository):
         permission.description = row["description"]
         return permission
 
-    def filter_permissions(self, name: str | None, pagination: Pagination) -> Paged[Permission]:
+    def filter_permissions(
+        self, name: str | None, pagination: Pagination
+    ) -> Paged[Permission]:
         sql = self.resolve_sql(self.filter_permissions)
-        params: dict = {
-            "offset": pagination.get_offset(),
-            "max": pagination.max
-        }
+        params: dict = {"offset": pagination.get_offset(), "max": pagination.max}
 
         if name is not None:
             params.update({"name": f"%{name}%"})
 
         result = self._get_connection().all(
-            self.sql_optimize_params(sql, params=params),
-            params
+            self.sql_optimize_params(sql, params=params), params
         )
 
         data = list(map(self._map_to_row_to_permission, result))

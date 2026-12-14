@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from datetime import datetime
 
 from liceo.infra.domain.vo import Paged
 
@@ -60,5 +61,15 @@ class PersonRepository(ABC):
         pass
 
     @abstractmethod
-    def find_person_photo(self, person_id: str) -> vo.FileMetadata:
+    def find_person_photo(self, person_id: str) -> vo.FileMetadata | None:
+        pass
+
+    @abstractmethod
+    def generate_enrollment_id(self) -> vo.EnrollmentId:
+        pass
+
+    @abstractmethod
+    def save_person_enrollment(
+        self, person: entities.Person, enrollment: vo.Enrollment
+    ) -> vo.Enrollment:
         pass

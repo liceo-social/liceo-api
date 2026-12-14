@@ -3,7 +3,8 @@ from pydantic import BaseModel, Field
 from liceo.infra.domain.vo import Pagination
 from liceo.security.common.adapters.requests import UserContextModel
 
-from ..application import dtos
+from ..application import service
+from ..domain import vo
 
 
 class CreateProjectDetails(BaseModel):
@@ -15,8 +16,8 @@ class CreateProjectRequest(BaseModel):
     details: CreateProjectDetails
     created_by: UserContextModel
 
-    def to_dto(self) -> dtos.CreateProjectDTO:
-        return dtos.CreateProjectDTO(
+    def to_input(self) -> service.CreateProjectInput:
+        return service.CreateProjectInput(
             name=self.details.name,
             description=self.details.description,
             created_by=self.created_by.id,
@@ -28,25 +29,35 @@ class ListProjectsRequest(BaseModel):
     max: int = Field(default=10, lt=20)
     page: int = Field(default=1)
 
-    def to_dto(self) -> dtos.FilterProjectsDTO:
-        return dtos.FilterProjectsDTO(
+    def to_input(self) -> service.FilterProjectsInput:
+        return service.FilterProjectsInput(
             name=self.name, pagination=Pagination(max=self.max, page=self.page)
         )
 
 
+class MemberIdItem(BaseModel):
+    id: str
+    type: str
+
+
 class AddMembersToProjectBody(BaseModel):
-    people_ids: list[str]
+    ids: list[MemberIdItem]
 
 
 class AddMembersToProjectRequest(BaseModel):
     created_by: UserContextModel
     project_id: str
-    payload: AddMembersToProjectBody
+    cycle_id: str
+    members: AddMembersToProjectBody
 
-    def to_dto(self) -> dtos.AddMultipleMembersDTO:
-        return dtos.AddMultipleMembersDTO(
+    def to_input(self) -> service.AddMembersInput:
+        return service.AddMembersInput(
             project_id=self.project_id,
-            people_ids=self.payload.people_ids,
+            cycle_id=self.cycle_id,
+            members=[
+                service.MemberInput(id=member.id, type=vo.MemberType(member.type))
+                for member in self.members.ids
+            ],
             created_by=self.created_by.id,
         )
 
@@ -61,8 +72,8 @@ class AddCoordinatorsToProjectRequest(BaseModel):
     payload: AddCoordinatorPayload
     project_id: str
 
-    def to_dto(self) -> dtos.AddMultipleCoordinatorsDTO:
-        return dtos.AddMultipleCoordinatorsDTO(
+    def to_input(self) -> service.AddMultipleCoordinatorsInput:
+        return service.AddMultipleCoordinatorsInput(
             user_ids=self.payload.user_ids,
             project_id=self.project_id,
             added_by=self.added_by.id,
@@ -73,23 +84,43 @@ class AddCoordinatorsToProjectRequest(BaseModel):
 class FindAllCoordinatorsByProjectsRequest(BaseModel):
     projects: list[str]
 
-    def to_dto(self) -> dtos.FindAllCoordinatorsByProjectIdsDTO:
-        return dtos.FindAllCoordinatorsByProjectIdsDTO(projects=self.projects)
+    def to_input(self) -> service.FindAllProjectCoordinatorsInput:
+        return service.FindAllProjectCoordinatorsInput(projects=self.projects)
+
+
+class AddCycleRequest(BaseModel):
+    name: str | None
+    project_id: str
+    added_by: str
+    is_active: bool = False
+
+    def to_input(self) -> service.AddProjectCycleInput:
+        return service.AddProjectCycleInput(
+            name=self.name,
+            project_id=self.project_id,
+            added_by=self.added_by,
+            is_active=self.is_active,
+        )
 
 
 class RemoveMembersPayload(BaseModel):
-    people_ids: list[str]
+    ids: list[MemberIdItem]
 
 
 class RemoveMembersRequest(BaseModel):
+    ids: list[MemberIdItem]
+    cycle_id: str
     project_id: str
-    people_ids: list[str]
     removed_by: str
 
-    def to_dto(self):
-        return dtos.RemoveMembersFromProjectDTO(
+    def to_input(self):
+        return service.RemoveMembersFromProjectInput(
             project_id=self.project_id,
-            people_ids=self.people_ids,
+            cycle_id=self.cycle_id,
+            ids=[
+                service.MemberId(id.id, service.MemberIdType(id.type))
+                for id in self.ids
+            ],
             removed_by=self.removed_by,
         )
 
@@ -103,8 +134,8 @@ class RemoveCoordinatorsRequest(BaseModel):
     coordinator_ids: list[str]
     removed_by: str
 
-    def to_dto(self):
-        return dtos.RemoveCoordinatorsFromProjectDTO(
+    def to_input(self):
+        return service.RemoveCoordinatorsFromProjectInput(
             project_id=self.project_id,
             coordinator_ids=self.coordinator_ids,
             removed_by=self.removed_by,

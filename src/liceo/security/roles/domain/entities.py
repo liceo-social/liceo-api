@@ -99,7 +99,7 @@ class Role(AuditableAggregate[vo.RoleId, vo.UserId]):
                 created_by=cmd.created_by,
                 name=cmd.name,
                 description=cmd.description,
-                permissions=cmd.permissions
+                permissions=cmd.permissions,
             )
         )
 
@@ -115,7 +115,7 @@ class Role(AuditableAggregate[vo.RoleId, vo.UserId]):
                 event_by=cmd.updated_by,
                 updated_by=cmd.updated_by,
                 name=cmd.name,
-                description=cmd.description
+                description=cmd.description,
             )
         )
 
@@ -142,10 +142,7 @@ class Role(AuditableAggregate[vo.RoleId, vo.UserId]):
             raise AttemptedByNoAdmin()
 
         return self.append(
-            Role.RoleDeleted(
-                event_by=cmd.deleted_by,
-                deleted_by=cmd.deleted_by
-            )
+            Role.RoleDeleted(event_by=cmd.deleted_by, deleted_by=cmd.deleted_by)
         )
 
     @property

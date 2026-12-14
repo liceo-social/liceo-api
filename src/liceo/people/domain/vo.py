@@ -44,6 +44,7 @@ class ContactRelationship(Enum):
 
 @dataclass
 class EmergencyContact:
+    name: str | None
     type: ContactType
     relationship: ContactRelationship
     value: str
@@ -108,11 +109,7 @@ class BasicDetails:
     birthdate: datetime
     sex: Sex
     genre: Genre
-
-
-@dataclass
-class PersonIdentificationId(AggregateId):
-    id: str
+    responsible: UserId
 
 
 @dataclass
@@ -122,17 +119,6 @@ class UserId(AggregateId):
 
 @dataclass
 class PersonId(AggregateId):
-    id: str
-
-
-from dataclasses import dataclass
-from enum import Enum
-
-from liceo.labs.sherlock.domain.entities import AggregateId
-
-
-@dataclass
-class PersonContactId(AggregateId):
     id: str
 
 
@@ -173,3 +159,19 @@ class FileMetadata:
     id: str
     path: str
     filetype: str
+
+
+@dataclass
+class EnrollmentId:
+    id: str
+
+
+@dataclass
+class Enrollment:
+    enrolled_at: datetime
+    enrolled_by: UserId
+    disenrolled_at: datetime | None
+    disenrolled_by: UserId | None
+    disenrolled_approved_by: UserId | None
+    disenrolled_code: str | None
+    disenrolled_notes: str | None

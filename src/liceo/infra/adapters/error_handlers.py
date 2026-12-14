@@ -12,6 +12,6 @@ def liceo_handler(request: Request, exc: I18Error) -> Response:
     """
     logging.getLogger("exceptions").error(exc, exc_info=exc)
     return JSONResponse(
-        status_code=400,
+        status_code=exc.http if exc.http else 400,
         content={"code": exc.code, "message": exc.message},
     )

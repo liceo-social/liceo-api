@@ -11,7 +11,6 @@ from liceo.labs.db.core import AbstractService, managed_service, transactional
 from liceo.labs.sherlock.application.service import EventStoreService
 from liceo.security.users.application.service import AbstractUsersService
 
-from ..adapters import mappers
 from ..application import dtos, repository, service
 from ..domain import entities, errors, vo
 
@@ -29,175 +28,186 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         return self.projects.find_project_by_id(project_id.id)
 
     @transactional()
-    def create_project(self, dto: dtos.CreateProjectDTO) -> entities.Project:
+    def create_project(self, input: service.CreateProjectInput) -> entities.Project:
         # create entity
-        command = mappers.from_create_dto_to_create_command(
-            id=self.projects.generate_id(), dto=dto
+        command = entities.Project.CreateProjectCommand(
+            id=self.projects.generate_id(),
+            initial_cycle_id=self.projects.generate_cycle_id(),
+            name=input.name,
+            description=input.description,
+            created_by=input.created_by,
         )
         project = entities.Project.create(command)
         # save entity
         saved_project = self.projects.save_project(project)
         # save owner coordinator
-        self.projects.add_coordinators_to_project(
-            coordinators=[mappers.from_create_project_dto_to_owner_dto(project.id, dto)]
-        )
+        self.projects.add_coordinators_to_project(project.coordinators)
+        # save cycle
+        self.projects.add_cycle(project.active_cycle)
         # save event
         self.event_store.append(saved_project)
         # return entity
         return project
 
-    @transactional()
-    def add_multiple_coordinators(
-        self, dto: dtos.AddMultipleCoordinatorsDTO
-    ) -> list[vo.ProjectCoordinator]:
-        project = self.projects.find_project_by_id(dto.project_id)
-
+    def _check_project_exists(self, project: entities.Project):
         if not project:
-            raise errors.ProjectNoutFoundError()
+            raise errors.ProjectNotFoundError()
 
-        if not self.is_coordinator_in_projects(
-            dtos.IsCoordinatorInProjectsDTO(
-                coordinator_id=dto.added_by, project_ids=[project.id.id]
-            )
+    # TODO: delete because this should be in project entity logic
+    def _check_coordinator_is_in_project(self, id: str, project_id: str):
+        if not self.is_coordinator_in_projects_port.is_coordinator_in_projects(
+            IsCoordinatorInProjectsInput(coordinator_id=id, project_ids=[project_id])
         ):
             raise errors.UserIsNotACoordinator()
 
+    @transactional()
+    def add_cycle(self, input: service.AddProjectCycleInput) -> vo.ProjectCycleId:
+        project = self.load(vo.ProjectId(input.project_id))
+
+        self._check_project_exists(project)
+
+        if input.is_active:
+            self.projects.update_cycles_to_not_active(project.id)
+
+        # adding project cycle to entity
+        project = project.add_project_cycle(
+            entities.Project.AddProjectCycleCommand(
+                id=vo.ProjectCycleId(self.projects.generate_id().id),
+                name=input.name,
+                is_active=input.is_active,
+                created_by=vo.UserId(input.added_by),
+            )
+        )
+        # update events
+        self.projects.mark_updated(project)
+        self.event_store.append(project)
+        # persist cycle
+        return self.projects.add_cycle(project.last_added_cycle)
+
+    def load_cycle(self, id: vo.ProjectCycleId) -> vo.ProjectCycle:
+        return self.projects.load_cycle(id)
+
+    @transactional()
+    def add_multiple_coordinators(
+        self, input: service.AddMultipleCoordinatorsInput
+    ) -> list[vo.ProjectCoordinator]:
+        project = self.projects.find_project_by_id(input.project_id)
+        # check project exists
+        self._check_project_exists(project)
+        # TODO: it should be in entity logic
+        self._check_coordinator_is_in_project(input.added_by, input.project_id)
         # domain entity updated
         project = project.add_coordinators(
-            mappers.from_add_coordinators_dto_to_command(dto)
+            entities.Project.AddMultipleCoordinatorsCommand(
+                user_ids=input.user_ids,
+                project_id=input.project_id,
+                is_owner=input.is_owner,
+                added_by=input.added_by,
+            )
         )
         # materialize update in aggregation table
         project = self.projects.mark_updated(project)
         # dump events
         self.event_store.append(project)
         # adding new coordinator in the database
-        return self.projects.add_coordinators_to_project(
-            mappers.from_add_coordinator_dto_to_vo(dto)
-        )
+        return self.projects.add_coordinators_to_project(project.coordinators)
 
-    def filter_projects(self, dto: dtos.FilterProjectsDTO) -> Paged[entities.Project]:
-        return self.projects.filter_projects_by_name(
-            name=dto.name, pagination=dto.pagination
+    def filter_projects(
+        self, input: service.FilterProjectsInput
+    ) -> Paged[entities.Project]:
+        return self.projects.filter_projects(
+            dtos.FilterProjectsDTO(name=input.name, pagination=input.pagination)
         )
 
     def find_all_coordinators_by_project_ids(
-        self, dto: dtos.FindAllCoordinatorsByProjectIdsDTO
+        self, input: service.FindAllProjectCoordinatorsInput
     ) -> Paged[vo.ProjectCoordinator]:
-        return self.projects.find_all_coordinators_by_project_ids(dto.projects)
-
-    def is_coordinator_in_projects(self, dto: dtos.IsCoordinatorInProjectsDTO) -> bool:
-        return self.is_coordinator_in_projects_port.is_coordinator_in_projects(
-            IsCoordinatorInProjectsInput(
-                coordinator_id=dto.coordinator_id, project_ids=dto.project_ids
-            )
-        ).is_in_projects
-
-    @transactional()
-    def add_multiple_members(
-        self, dto: dtos.AddMultipleMembersDTO
-    ) -> list[vo.ProjectMember]:
-        project = self.projects.find_project_by_id(dto.project_id)
-
-        if not project:
-            raise errors.ProjectNoutFoundError()
-
-        if not self.is_coordinator_in_projects(
-            dtos.IsCoordinatorInProjectsDTO(
-                coordinator_id=dto.created_by, project_ids=[project.id.id]
-            )
-        ):
-            raise errors.UserIsNotACoordinator()
-
-        inserted = self.projects.add_members_to_project(
-            project_id=dto.project_id,
-            people_ids=dto.people_ids,
-            added_by=dto.created_by,
+        return self.projects.find_all_coordinators_by_project_ids(
+            input.get_project_ids_as_vo()
         )
 
-        if inserted:
-            project = project.add_members(
-                mappers.from_inserted_members_to_cmd(inserted)
+    @transactional()
+    def add_members(
+        self, input: service.AddMembersInput
+    ) -> list[vo.ProjectCycleMember]:
+        # getting project
+        project = self.projects.find_project_by_id(input.project_id)
+        # check project exists
+        self._check_project_exists(project)
+        # adding members to project
+        project = project.add_members(
+            entities.Project.AddMultipleMembersCommand(
+                cycle_id=input.cycle_id,
+                ids=input.get_member_ids(),
+                created_by=input.created_by,
             )
-            project = self.projects.mark_updated(project)
-            self.event_store.append(project)
+        )
 
-        return inserted
+        # persisting to database
+        project = self.projects.mark_updated(project)
+        self.event_store.append(project)
+        return self.projects.add_members_to_cycle(input.get_members())
 
     @transactional()
-    def add_new_member_to_projects(
-        self, dto: dtos.AddMemberToProjectsDTO
-    ) -> list[vo.ProjectMember]:
-        return [
-            vo.ProjectMember(
-                person_id=dto.person_id,
-                project_id=project_added_id,
-                added_by=dto.created_by,
+    def add_person_to_projects(
+        self, input: service.AddPersonToProjectsInput
+    ) -> list[vo.ProjectCycleMember]:
+        result = self.add_member_to_projects_port.add_member_to_projects(
+            AddMemberToProjectsInput(
+                person_id=input.person_id,
+                project_ids=input.project_ids,
+                added_by=input.created_by,
             )
-            for project_added_id in self.add_member_to_projects_port.add_member_to_projects(
-                AddMemberToProjectsInput(
-                    person_id=dto.person_id,
-                    project_ids=dto.project_ids,
-                    added_by=dto.created_by,
-                )
-            ).projects
+        )
+
+        if not result.success:
+            return []
+
+        return [
+            vo.ProjectCycleMember(
+                id=vo.ProjectCycleMemberId(
+                    input.person_id,
+                    vo.ProjectCycleId(member_added.cycle),
+                    vo.MemberType.PERSON,
+                ),
+                added_by=vo.UserId(input.created_by),
+            )
+            for member_added in result.members
         ]
 
     @transactional()
-    def remove_members_from_project(
-        self, dto: dtos.RemoveMembersFromProjectDTO
-    ) -> list[vo.ProjectMember]:
-        project = self.projects.find_project_by_id(dto.project_id)
-
+    def remove_members(
+        self, input: service.RemoveMembersFromProjectInput
+    ) -> list[vo.ProjectCycleMember]:
+        project = self.projects.find_project_by_id(input.project_id)
         # silently end if no project is found
-        if not project:
-            raise errors.ProjectNoutFoundError()
-
-        # if removed_by is not a coordinator of the project
-        if not self.is_coordinator_in_projects(
-            dtos.IsCoordinatorInProjectsDTO(
-                coordinator_id=dto.removed_by, project_ids=[project.id.id]
-            )
-        ):
-            raise errors.UserIsNotACoordinator()
-
+        self._check_project_exists(project)
         # modify domain entity
-        project = project.remove_members(mappers.from_remove_members_dto_to_cmd(dto))
+        project = project.remove_members(input.to_remove_members_command())
         # persist change in entity
         self.projects.mark_updated(project)
         # update event sourcing
         self.event_store.append(project)
         # persist removal from project
-        removed_members = self.projects.remove_members_from_project(
-            dto.project_id, dto.people_ids, dto.removed_by
+        return self.projects.remove_members_from_cycle(
+            project_id=input.project_id,
+            cycle_id=input.cycle_id,
+            ids=input.get_cycle_member_ids(),
+            removed_by=input.removed_by,
         )
 
-        return [
-            vo.ProjectMember(
-                project_id=vo.ProjectId(dto.project_id),
-                person_id=member.person_id,
-                added_by=vo.UserId(dto.removed_by),
-            )
-            for member in removed_members
-        ]
-
     def remove_coordinators_from_project(
-        self, dto: dtos.RemoveCoordinatorsFromProjectDTO
+        self, input: service.RemoveCoordinatorsFromProjectInput
     ) -> list[vo.ProjectCoordinator]:
-        project = self.load(vo.ProjectId(dto.project_id))
-
-        if not project:
-            raise errors.ProjectNoutFoundError()
-
-        if not self.is_coordinator_in_projects_port.is_coordinator_in_projects(
-            IsCoordinatorInProjectsInput(
-                coordinator_id=dto.removed_by, project_ids=[dto.project_id]
-            )
-        ):
-            raise errors.UserIsNotACoordinator()
-
+        project = self.load(vo.ProjectId(input.project_id))
+        # silently end if no project is found
+        self._check_project_exists(project)
         # remove coordinators from entity
         project = project.remove_coordinators(
-            mappers.from_remove_coordinators_dto_to_cmd(dto)
+            entities.Project.RemoveCoordinatorsCommand(
+                removed_by=vo.UserId(input.removed_by),
+                coordinator_ids=input.coordinator_ids,
+            )
         )
         # update the entity
         self.projects.mark_updated(project)
@@ -205,7 +215,7 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         self.event_store.append(project)
         # remove coordinators from database
         return self.projects.remove_coordinators_from_project(
-            project_id=dto.project_id,
-            coordinator_ids=dto.coordinator_ids,
-            removed_by=dto.removed_by,
+            project_id=input.project_id,
+            coordinator_ids=input.coordinator_ids,
+            removed_by=input.removed_by,
         )

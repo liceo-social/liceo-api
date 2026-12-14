@@ -47,7 +47,9 @@ class Mail(Aggregate[vo.MailId, vo.UserId]):
 
         def handle(self, aggregate: "Mail"):
             aggregate.last_error = self.error
-            aggregate.next_attempt_at = datetime.now() + timedelta(minutes=2 ^ aggregate.retry_count)
+            aggregate.next_attempt_at = datetime.now() + timedelta(
+                minutes=2 ^ aggregate.retry_count
+            )
             aggregate.retry_count = aggregate.retry_count + 1
 
     @dataclass
@@ -82,31 +84,18 @@ class Mail(Aggregate[vo.MailId, vo.UserId]):
                 created_by=cmd.created_by,
                 recipient=cmd.recipient,
                 subject=cmd.subject,
-                body=cmd.body
+                body=cmd.body,
             )
         )
 
     def queue(self):
-        return self.append(
-            Mail.MailQueued(
-                event_by=None
-            )
-        )
+        return self.append(Mail.MailQueued(event_by=None))
 
     def mark_failed(self, cmd: MarkMailAsFailedCommand):
-        return self.append(
-            Mail.MailFailed(
-                event_by=None,
-                error=cmd.error
-            )
-        )
+        return self.append(Mail.MailFailed(event_by=None, error=cmd.error))
 
     def mark_sent(self):
-        return self.append(
-            Mail.MailSent(
-                event_by=None
-            )
-        )
+        return self.append(Mail.MailSent(event_by=None))
 
     @property
     def aggregate_type(self) -> str:

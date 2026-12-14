@@ -7,41 +7,6 @@ from ..domain import vo
 
 
 @dataclass
-class PhotoDTO:
-    filename: str
-    filetype: str
-    content: str
-
-
-@dataclass
-class BasicDetailsDTO:
-    name: str
-    surname: str
-    alias: str | None
-    birthdate: datetime
-    sex: str
-    genre: str
-    responsible: str
-
-
-@dataclass
-class CreatePersonDTO(BasicDetailsDTO):
-    # official id
-    official_id_type: str | None
-    official_id_value: str | None
-    official_id_expiration_date: datetime | None
-    # emergency contact
-    emergency_contact_type: str
-    emergency_contact_value: str
-    emergency_contact_relationship: str
-    emergency_contact_notes: str | None
-    # projects
-    projects: list[str]
-    # user
-    created_by: str
-
-
-@dataclass
 class FilterPeopleDTO:
     name: str | None = field(default=None)
     projects: list[str] = field(default_factory=list)
@@ -98,6 +63,7 @@ class CreatePersonIdentificationDTO:
 @dataclass
 class CreatePersonContactDTO:
     person_id: str
+    name: str | None
     type: str
     value: str
     created_by: str
@@ -113,15 +79,3 @@ class ChangePersonPhotoDTO:
     filename: str
     content: bytes
     changed_by: str
-
-
-@dataclass
-class UpdateBasicDetailsDTO(BasicDetailsDTO):
-    person_id: str
-    updated_by: str
-
-
-@dataclass
-class PhotoDownloadDTO:
-    person_id: str
-    downloaded_by: str

@@ -3,20 +3,115 @@ from datetime import datetime
 from shortuuid import uuid
 
 from liceo.infra.domain.vo import Paged
-from liceo.labs.db.sql import SQLRepository
+from liceo.labs.db.sql import SQLRepository, sql
 
 from ..application import dtos, repository
 from ..domain import entities, vo
-from . import mappers
+
+
+class RowMapper:
+    @staticmethod
+    def from_row_to_person(row: dict | None) -> entities.Person | None:
+        if not row:
+            return
+
+        person = entities.Person(id=vo.PersonId(id=row["id"]), version=row["version"])
+        photo_id = row["photo"]
+        person.photo = vo.PhotoId(id=photo_id) if photo_id else None
+        person.basic_details = vo.BasicDetails(
+            name=row["name"],
+            surname=row["surname"],
+            alias=row["alias"],
+            birthdate=row["birthdate"],
+            sex=vo.Sex(row["sex"]),
+            genre=vo.Genre(row["genre"]),
+            responsible=vo.UserId(id=row["responsible_id"]),
+        )
+        person.set_created(vo.UserId(id=row["created_by"]), row["created_at"])
+
+        updated_by = row.get("last_updated_by", None)
+        if updated_by:
+            person.set_updated(vo.UserId(id=updated_by), row["last_updated_at"])
+
+        return person
+
+    @staticmethod
+    def map_to_person_dto(row: dict) -> dtos.PersonDTO:
+        return dtos.PersonDTO(
+            id=row["id"],
+            photo=row["photo"],
+            full_name=row["full_name"],
+            active=row.get("active", True),  # TODO
+            age=row["age"],
+            created_at=row["created_at"],
+            created_by=row["created_by"],
+            responsible=dtos.UserDTO(
+                id=row["responsible_id"], full_name=row["responsible_name"]
+            ),
+        )
+
+    @staticmethod
+    def from_row_to_metadata(row: dict | None) -> vo.FileMetadata | None:
+        if not row:
+            return
+        return vo.FileMetadata(id=row["id"], path=row["path"], filetype=row["filetype"])
+
+    @staticmethod
+    def from_row_to_emergency_contact(row: dict) -> vo.EmergencyContact:
+        return vo.EmergencyContact(
+            name=row["name"],
+            type=vo.ContactType(row["type"]),
+            relationship=vo.ContactRelationship(row["relationship"]),
+            value=row["value"],
+            notes=row["notes"],
+        )
+
+    @staticmethod
+    def from_row_to_project_ids(rows: list[dict]) -> list[vo.ProjectId]:
+        return [vo.ProjectId(row["ids"]) for row in rows]
+
+    def from_row_to_enrollment(row: dict) -> vo.Enrollment:
+        return vo.Enrollment(
+            enrolled_at=row["enrolled_at"],
+            enrolled_by=vo.UserId(row["enrolled_by"]),
+            disenrolled_at=row.get("disenrolled_at", None),
+            disenrolled_by=(
+                vo.UserId(row.get("disenrolled_by"))
+                if row.get("disenrolled_by", None)
+                else None
+            ),
+            disenrolled_approved_by=row.get("disenrolled_approved_by", None),
+            disenrolled_code=row.get("disenrolled_code", None),
+            disenrolled_notes=row.get("disenrolled_notes", None),
+        )
 
 
 class SQLPersonRepository(repository.PersonRepository, SQLRepository):
+    @sql(RowMapper.from_row_to_emergency_contact)
+    def find_emergency_contact_by_person_id(
+        self, id: vo.PersonId
+    ) -> vo.EmergencyContact:
+        pass
+
+    @sql(RowMapper.from_row_to_project_ids)
+    def find_all_project_ids_by_person_id(self, id: vo.PersonId) -> list[vo.ProjectId]:
+        return []
+
+    @sql(RowMapper.from_row_to_enrollment)
+    def find_current_enrollment_by_person_id(self, id: vo.PersonId) -> vo.Enrollment:
+        pass
+
     def load(self, id: vo.PersonId) -> entities.Person | None:
         row = self._get_connection().one(
             sql=self.resolve_sql(self.load), params={"id": id.id}
         )
 
-        return mappers.Load.from_row_to_person(row)
+        person = RowMapper.from_row_to_person(row)
+        person.emergency_contact = self.find_emergency_contact_by_person_id(id)
+        person.projects = self.find_all_project_ids_by_person_id(id)
+        person.enrollment = self.find_current_enrollment_by_person_id(id)
+
+        return person
 
     def generate_person_id(self) -> vo.PersonId:
         return vo.PersonId(id=uuid())
@@ -37,7 +132,7 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
                 "birthdate": person.basic_details.birthdate,
                 "sex": person.basic_details.sex,
                 "genre": person.basic_details.genre,
-                "responsible_id": person.responsible.id,
+                "responsible_id": person.basic_details.responsible.id,
                 "created_at": person.created_at,
                 "created_by": person.created_by.id,
             },
@@ -72,7 +167,7 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
         sql = self.sql_optimize(sql, params, {"created_at": False})
         result = self._get_connection().all(sql, params=params)
 
-        data = list(map(mappers.Filter.map_to_person_dto, result))
+        data = list(map(RowMapper.map_to_person_dto, result))
         total_count = result[0]["total_count"] if len(result) > 0 else 0
 
         return Paged(total=total_count, data=data)
@@ -133,6 +228,7 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
             sql=sql,
             params={
                 "id": id.id,
+                "name": contact.name,
                 "type": contact.type,
                 "value": contact.value,
                 "relationship": contact.relationship,
@@ -165,15 +261,30 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
                 "birthdate": person.basic_details.birthdate,
                 "sex": person.basic_details.sex,
                 "genre": person.basic_details.genre,
-                "responsible_id": person.responsible.id,
+                "responsible_id": person.basic_details.responsible.id,
                 "last_updated_at": person.last_updated_at,
                 "last_updated_by": person.last_updated_by.id,
             },
         )
         return person
 
-    def find_person_photo(self, person_id: str) -> vo.FileMetadata:
-        sql = self.resolve_sql(self.find_person_photo)
-        row = self._get_connection().one(sql=sql, params={"person_id": person_id})
+    @sql(RowMapper.from_row_to_metadata)
+    def find_person_photo(self, person_id: str) -> vo.FileMetadata | None:
+        pass
 
-        return mappers.Files.from_row_to_metadata(row)
+    def generate_enrollment_id(self) -> vo.EnrollmentId:
+        return vo.EnrollmentId(id=uuid())
+
+    def save_person_enrollment(
+        self, person: entities.Person, enrollment: vo.Enrollment
+    ) -> vo.Enrollment:
+        self._get_connection().execute(
+            sql=self.resolve_sql(self.save_person_enrollment),
+            params={
+                "id": self.generate_enrollment_id().id,
+                "person_id": person.id.id,
+                "enrolled_at": enrollment.enrolled_at,
+                "enrolled_by": enrollment.enrolled_by.id,
+            },
+        )
+        return enrollment

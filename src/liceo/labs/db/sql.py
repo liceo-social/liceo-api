@@ -22,11 +22,7 @@ CACHE_SQL: bool = os.getenv("SHERLOCK_CACHE_SQL") is not None
 class SQLResolver:
     @staticmethod
     def _resolve_sql_file_cacheable(module_name: str, func_name: str) -> str:
-        logger.debug(
-            "resolving sql file ['%s', '%s']",
-            module_name,
-            func_name
-        )
+        logger.debug("resolving sql file ['%s', '%s']", module_name, func_name)
         module = sys.modules.get(module_name)
         if module is None or not module.__file__:
             # module not loaded or invalid
@@ -68,7 +64,9 @@ class SQLRepository(Repository):
     def resolve_sql(self, func: Callable[..., Any]) -> str:
         return SQLResolver.resolve_sql(func)
 
-    def sql_optimize(self, sql, params: ExecutionParams | None, orders: Mapping[str, bool] | None) -> str:
+    def sql_optimize(
+        self, sql, params: ExecutionParams | None, orders: Mapping[str, bool] | None
+    ) -> str:
         return self.sql_optimize_order_by(self.sql_optimize_params(sql, params), orders)
 
     def sql_optimize_params(self, sql: str, params: ExecutionParams | None) -> str:
@@ -88,12 +86,12 @@ class SQLRepository(Repository):
         sql_keys = [f":{k}" for k in keys]
 
         for line in sql.splitlines():
-            if line.__contains__(':'):
+            if line.__contains__(":"):
                 # if there's any parameter present
                 if any([line.__contains__(k) for k in sql_keys]):
                     lines.append(line)
                 # if not only if there're expressions like ::text[]
-                elif line.__contains__('::'):
+                elif line.__contains__("::"):
                     lines.append(line)
             else:
                 lines.append(line)
@@ -108,7 +106,8 @@ class SQLRepository(Repository):
         for line in sql.splitlines():
             if line.lower().__contains__("order by"):
                 orders_str = ",".join(
-                    [f"{k} {'ASC' if v else 'DESC'}" for k, v in orders.items()])
+                    [f"{k} {'ASC' if v else 'DESC'}" for k, v in orders.items()]
+                )
                 lines.append(f"ORDER BY {orders_str}")
             else:
                 lines.append(line)

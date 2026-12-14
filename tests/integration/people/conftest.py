@@ -21,9 +21,12 @@ from liceo.projects.adapters.ports import (
 )
 from liceo.projects.adapters.repository import SQLProjectRepository
 from liceo.projects.adapters.service import DatabaseAwareProjectService
-from liceo.projects.application.dtos import CreateProjectDTO
 from liceo.projects.application.repository import ProjectRepository
-from liceo.projects.application.service import ProjectService
+from liceo.projects.application.service import (
+    AddProjectCycleInput,
+    CreateProjectInput,
+    ProjectService,
+)
 from liceo.security.users.application.service import AbstractUsersService
 from liceo.storage.application.storage import Storage
 
@@ -104,10 +107,18 @@ def project_fixture(
     admin_user_id: str, project_service: ProjectService
 ) -> ProjectFixture:
     project = project_service.create_project(
-        CreateProjectDTO(
+        CreateProjectInput(
             name="default_project",
             description="the default project",
             created_by=admin_user_id,
+        )
+    )
+    project_service.add_cycle(
+        AddProjectCycleInput(
+            project_id=project.id.id,
+            added_by=admin_user_id,
+            name="default",
+            is_active=True,
         )
     )
     fixture = ProjectFixture(id=project.id.id, created_by=project.created_by.id)

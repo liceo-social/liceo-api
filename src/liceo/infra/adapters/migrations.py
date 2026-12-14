@@ -12,5 +12,6 @@ class MigrationLoader:
     def apply(self):
         migrations_path = Path(__file__).parent / "migrations"
         db_migrations = DBM(
-            connection_factory=self.connection_factory, path=migrations_path)
+            connection_factory=self.connection_factory, path=migrations_path
+        )
         db_migrations.create_migrations_table().apply_migrations()

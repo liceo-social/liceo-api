@@ -1,4 +1,4 @@
-from liceo.infra.domain.error import I18Error
+from liceo.infra.domain.error import I18Error, AlreadyExistsError
 
 
 class RepeatedPasswordNotCorrect(I18Error):
@@ -47,3 +47,8 @@ class MissingResetPasswordValues(I18Error):
             "security.users.error.reset",
             "missing password or repeated password",
         )
+
+
+class UserIsAlreadyPresent(AlreadyExistsError):
+    def __init__(self):
+        super().__init__("user already exists")

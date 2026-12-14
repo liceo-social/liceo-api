@@ -4,60 +4,6 @@ from liceo.infra.domain.vo import Pagination
 
 
 @dataclass
-class CreateProjectDTO:
-    name: str
-    description: str
-    created_by: str
-
-
-@dataclass
 class FilterProjectsDTO:
     name: str | None = field(default=None)
-    pagination: Pagination | None = field(default_factory=Pagination)
-
-
-@dataclass
-class AddMultipleMembersDTO:
-    project_id: str
-    people_ids: list[str]
-    created_by: str
-
-
-@dataclass
-class AddMemberToProjectsDTO:
-    person_id: str
-    project_ids: list[str]
-    created_by: str
-
-
-@dataclass
-class RemoveMembersFromProjectDTO:
-    project_id: str
-    people_ids: list[str]
-    removed_by: str
-
-
-@dataclass
-class RemoveCoordinatorsFromProjectDTO:
-    project_id: str
-    coordinator_ids: list[str]
-    removed_by: str
-
-
-@dataclass
-class AddMultipleCoordinatorsDTO:
-    user_ids: list[str]
-    project_id: str
-    is_owner: bool
-    added_by: str
-
-
-@dataclass
-class FindAllCoordinatorsByProjectIdsDTO:
-    projects: list[str]
-
-
-@dataclass
-class IsCoordinatorInProjectsDTO:
-    coordinator_id: str
-    project_ids: list[str]
+    pagination: Pagination = field(default_factory=Pagination)

@@ -3,7 +3,12 @@ from dataclasses import dataclass
 from liceo.labs.logs import logged
 from liceo.labs.sherlock.application.service import EventStoreService
 from liceo.mail.domain.entities import Mail
-from liceo.labs.db.core import AbstractService, managed_service, transactional, skip_default_connection
+from liceo.labs.db.core import (
+    AbstractService,
+    managed_service,
+    transactional,
+    skip_default_connection,
+)
 
 from ..application import repository, service, dtos
 
@@ -23,7 +28,7 @@ class DatabaseMailSchedulerService(service.MailScheduler, AbstractService):
                 recipient=input.recipient,
                 subject=input.subject,
                 body=input.body,
-                created_by=input.created_by
+                created_by=input.created_by,
             )
         ).queue()
 
@@ -40,6 +45,8 @@ class Jinja2RendererService(service.TemplateRenderer):
         return self.environment.get_template(template_name).render(content)
 
 
-class DevNullMailGateway(service.MailGateway, logged("liceo.mail.adapters.gateway.MailGateway")):
+class DevNullMailGateway(
+    service.MailGateway, logged("liceo.mail.adapters.gateway.MailGateway")
+):
     def send(self, recipient: str, subject: str, content: str) -> None:
         self._logger.info("MAIL SENT")

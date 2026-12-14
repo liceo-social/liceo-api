@@ -17,17 +17,13 @@ class MailWorker:
             try:
                 # trying to send it
                 self.gateway.send(
-                    recipient=mail.recipient,
-                    subject=mail.subject,
-                    content=mail.body
+                    recipient=mail.recipient, subject=mail.subject, content=mail.body
                 )
                 self.repository.mark_sent(mail.mark_sent())
             except MailGatewayError as e:
                 # if something happens we mark the db record
                 self.repository.mark_failed(
-                    mail.mark_failed(
-                        Mail.MarkMailAsFailedCommand(e.code)
-                    )
+                    mail.mark_failed(Mail.MarkMailAsFailedCommand(e.code))
                 )
             finally:
                 # whatever happens goes to the audit trail

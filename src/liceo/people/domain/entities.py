@@ -1,4 +1,5 @@
 from dataclasses import dataclass, field
+from datetime import datetime
 
 from liceo.infra.domain.entities import AuditableAggregate
 from liceo.infra.domain.error import ValidationError
@@ -15,9 +16,9 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
         main_id: vo.Identification | None
         emergency_contact: vo.EmergencyContact
         projects: list[vo.ProjectId]
-        responsible: vo.UserId
         is_responsible_from_projects: bool
         created_by: vo.UserId
+        enrolled_at: datetime
 
         def has_projects(self) -> bool:
             return self.projects is not None and len(self.projects) > 0
@@ -40,13 +41,31 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
                 birthdate=self.birthdate,
                 sex=self.sex,
                 genre=self.genre,
+                responsible=self.responsible,
             )
-            aggregate.responsible = self.responsible
             aggregate.emergency_contact = self.emergency_contact
             aggregate.main_id = self.main_id
 
             for project_id in self.projects:
                 aggregate.projects.append(project_id)
+
+    @dataclass(kw_only=True)
+    class PersonEnrolled(AggregateEvent):
+        event_type: str = "PERSON_ENROLLED"
+        person_id: vo.PersonId
+        enrolled_by: vo.UserId
+        enrolled_at: datetime
+
+        def handle(self, aggregate: "Person"):
+            aggregate.enrollment = vo.Enrollment(
+                enrolled_at=self.enrolled_at,
+                enrolled_by=self.enrolled_by,
+                disenrolled_at=None,
+                disenrolled_by=None,
+                disenrolled_approved_by=None,
+                disenrolled_code=None,
+                disenrolled_notes=None,
+            )
 
     @dataclass
     class ChangePhotoCommand:
@@ -65,13 +84,11 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
 
     @dataclass
     class UpdateBasicDetailsCommand(vo.BasicDetails):
-        responsible: vo.UserId
         updated_by: vo.UserId
 
     @dataclass(kw_only=True)
     class BasicDetailsUpdated(AggregateEvent, vo.BasicDetails):
         event_type: str = "BASIC_DETAILS_UPDATED"
-        responsible: vo.UserId
         updated_by: vo.UserId
 
         def handle(self, aggregate: "Person"):
@@ -83,12 +100,12 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
                 birthdate=self.birthdate,
                 sex=self.sex,
                 genre=self.genre,
+                responsible=self.responsible,
             )
-            aggregate.responsible = self.responsible
 
+    enrollment: vo.Enrollment
     emergency_contact: vo.EmergencyContact
     basic_details: vo.BasicDetails
-    responsible: vo.UserId
     photo: vo.PhotoId
     main_id: vo.Identification | None = field(default=None)
     projects: list[vo.ProjectId] = field(default_factory=list)
@@ -106,16 +123,16 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
         if not cmd.has_projects():
             raise ValidationError(field="projects")
 
-        if not cmd.responsible:
-            raise ValidationError(field="responsible")
-
         if not cmd.is_responsible_from_projects:
             raise ValidationError(field="responsible.not_coordinator")
 
         if not cmd.emergency_contact:
             raise ValidationError(field="emergency_contact")
 
-        return Person(cmd.id).append(
+        if not cmd.enrolled_at:
+            raise ValidationError(field="enrolled_at")
+
+        person = Person(cmd.id).append(
             Person.PersonCreated(
                 event_by=cmd.created_by,
                 created_by=cmd.created_by,
@@ -129,6 +146,15 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
                 emergency_contact=cmd.emergency_contact,
                 responsible=cmd.responsible,
                 projects=cmd.projects,
+            )
+        )
+
+        return person.append(
+            Person.PersonEnrolled(
+                event_by=cmd.created_by,
+                person_id=person.id,
+                enrolled_by=cmd.created_by,
+                enrolled_at=cmd.enrolled_at,
             )
         )
 

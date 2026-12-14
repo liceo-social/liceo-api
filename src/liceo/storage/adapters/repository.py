@@ -27,8 +27,9 @@ class SQLFileMetadataRepository(FileMetadataRepository, SQLRepository):
                 "type": file.type,
                 "path": file.path,
                 "created_by": file.created_by,
-                "created_at": file.created_at
-            })
+                "created_at": file.created_at,
+            },
+        )
         return file
 
     def generate_id(self) -> str:

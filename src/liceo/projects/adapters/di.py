@@ -110,7 +110,7 @@ def created_add_project_member_request(
     payload: requests.AddMembersToProjectBody = Body(),
 ):
     return requests.AddMembersToProjectRequest(
-        created_by=user_info, project_id=project_id, payload=payload
+        created_by=user_info, project_id=project_id, members=payload
     )
 
 
@@ -139,13 +139,26 @@ FindAllCoordinatorsByProjectsRequestDependency = Annotated[
 ]
 
 
+def create_add_cycle() -> requests.AddCycleRequest:
+    pass
+
+
+AddCycleRequestDependency = Annotated[
+    requests.AddCycleRequest, Depends(create_add_cycle)
+]
+
+
 def create_remove_members_from_project(
     user_info: UserInfo,
     project_id: str = Path(),
+    cycle_id: str = Path(),
     payload: requests.RemoveMembersPayload = Body(),
 ):
     return requests.RemoveMembersRequest(
-        project_id=project_id, removed_by=user_info.id, people_ids=payload.people_ids
+        project_id=project_id,
+        cycle_id=cycle_id,
+        removed_by=user_info.id,
+        ids=payload.ids,
     )
 
 

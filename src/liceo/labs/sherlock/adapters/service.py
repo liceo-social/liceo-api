@@ -13,5 +13,7 @@ class DatabaseEventStoreService(EventStoreService, AbstractService):
 
     @transactional()
     def append(self, aggregate: Aggregate) -> None:
-        if (self.events.append_batched_events(aggregate._events) != len(aggregate._events)):
+        if self.events.append_batched_events(aggregate._events) != len(
+            aggregate._events
+        ):
             raise ConcurrentException()

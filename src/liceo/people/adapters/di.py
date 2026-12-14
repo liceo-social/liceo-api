@@ -92,6 +92,15 @@ ChangePersonPhotoRequestDependency = Annotated[
 FilteringPeopleRequestDependency = Annotated[requests.FilteringPeopleRequest, Query()]
 
 
+def create_load_basic_details_request(id: str = Path()):
+    return requests.LoadBasicDetailsRequest(id=id)
+
+
+LoadBasicDetailsRequestDependency = Annotated[
+    requests.LoadBasicDetailsRequest, Depends(create_load_basic_details_request)
+]
+
+
 def update_basic_details_request(
     user: UserInfo, id: str = Path(), details: requests.UpdatePersonDetails = Body()
 ):

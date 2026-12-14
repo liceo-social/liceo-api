@@ -2,12 +2,13 @@ from typing import Any, List, Sequence
 from liceo.labs.utils import singleton
 from liceo.infra.domain.vo import DatabaseConfig
 from sqlalchemy import Connection as SAConnection, create_engine, text, bindparam
+from sqlalchemy.exc import IntegrityError
 from liceo.labs.db.core import (
     Connection as LiceoConnection,
     ConnectionFactory as LiceoConnectionFactory,
 )
 from liceo.labs.db.core import ExecutionParams, Mapping
-
+from liceo.infra.domain.error import I18Error
 
 class SQLAlchemyConnection(LiceoConnection):
     def __init__(self, conn: SAConnection):
@@ -101,3 +102,28 @@ class SQLAlchemyConnectionFactory(LiceoConnectionFactory):
 
     def create(self) -> LiceoConnection:
         return SQLAlchemyConnection(self._engine.connect())
+
+
+class DBUtils:
+    @staticmethod
+    def is_uniqueness_error(exc: Exception)-> bool:
+        # PostgreSQL (psycopg / psycopg2)
+        if getattr(exc, "sqlstate", None) == "23505":
+            return True
+
+        # PostgreSQL (pg8000)
+        if len(exc.args) > 0 and isinstance(exc.args[0], Mapping):
+            if exc.args[0].get("C", None) == "23505":
+                return True
+
+        # SQLAlchemy IntegrityError wrapping a driver exception
+        orig = getattr(exc, "orig", None)
+
+        if orig is not None:
+            return DBUtils.is_uniqueness_error(orig)
+
+        # SQLite
+        if getattr(exc, "sqlite_errorcode", None) in (2067, 1555):
+            return True
+
+        return False

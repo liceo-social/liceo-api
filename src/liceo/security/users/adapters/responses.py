@@ -1,8 +1,9 @@
 from pydantic import BaseModel
+
 from liceo.infra.domain.vo import Paged
+
+from ..application.dtos import UpdatedSecurityDTO, UserDTO
 from ..domain.entities import User
-from ..application.dtos import UpdatedSecurityDTO
-from ..application.dtos import UserDTO
 
 
 class CreateUserResponse(BaseModel):
@@ -24,7 +25,7 @@ class UpdateUserDetailsResponse(BaseModel):
 
     @staticmethod
     def from_user(user: User | None):
-        if (user):
+        if user:
             return UpdateUserDetailsResponse(
                 id=user.id.id,
                 version=user._version,
@@ -32,7 +33,7 @@ class UpdateUserDetailsResponse(BaseModel):
                 surname=user.surname,
                 photo=user.photo,
                 username=user.username,
-                role=user.roles[0]
+                role=user.roles[0],
             )
 
 
@@ -42,7 +43,7 @@ class UpdatePasswordResponse(BaseModel):
 
     @staticmethod
     def from_user(user: User | None):
-        if (user):
+        if user:
             return UpdatePasswordResponse(id=user.id.id, version=user._version)
 
 
@@ -73,7 +74,7 @@ class UpdatedSecurityResponse(BaseModel):
             password_expired=dto.password_expired,
             account_active=dto.account_active,
             account_blocked=dto.account_blocked,
-            account_expired=dto.account_expired
+            account_expired=dto.account_expired,
         )
 
 
@@ -124,13 +125,16 @@ class ResetPasswordConfirmationResponse(BaseModel):
 
 
 class UserProfileResponse(BaseModel):
-    name: str;
-    username: str;
-    language: str;
+    id: str
+    name: str
+    username: str
+    language: str
 
     @staticmethod
     def from_user_dto(user: UserDTO | None) -> "UserProfileResponse":
-        if (user is None):
+        if user is None:
             return
 
-        return UserProfileResponse(name=user.full_name, username=user.username)
+        return UserProfileResponse(
+            id=user.id, name=user.full_name, username=user.username, language="es"
+        )

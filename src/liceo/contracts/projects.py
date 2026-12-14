@@ -11,9 +11,16 @@ class AddMemberToProjectsInput:
     added_by: str
 
 
+@dataclass
+class AddedMemberId:
+    id: str
+    cycle: str
+    type: str
+
+
 @dataclass(frozen=True)
 class AddMemberToProjectsResult(BaseResult):
-    projects: list[str] = field(default_factory=list)
+    members: list[AddedMemberId] = field(default_factory=list)
 
 
 class AddMemberToProjectsPort(ABC):

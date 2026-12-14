@@ -3,54 +3,74 @@ from pathlib import Path
 
 from liceo.infra.domain.vo import Pagination
 from liceo.people.application import dtos
-from liceo.people.application.service import PersonService
+from liceo.people.application.service import (
+    ChangePersonPhotoInput,
+    CreatePersonInput,
+    PersonService,
+    UpdateBasicDetailsInput,
+)
 from liceo.people.domain import vo
 
 from .conftest import ProjectFixture
 
 
-def get_person_dto(project: ProjectFixture) -> dtos.CreatePersonDTO:
-    return dtos.CreatePersonDTO(
+def get_person_input(project: ProjectFixture) -> CreatePersonInput:
+    return CreatePersonInput(
         name="Bruce",
         surname="Dickinson",
         alias="Bruce",
         birthdate=datetime.now(),
         sex=vo.Sex.MALE,
         genre=vo.Genre.HETERO,
+        emergency_contact_name="Lena",
         emergency_contact_type="EMAIL",
-        emergency_contact_value="bruce@liceo.social",
+        emergency_contact_value="lena.dickinson@liceo.social",
         emergency_contact_relationship="FAMILY",
-        emergency_contact_notes="note",
+        emergency_contact_notes="sister",
         official_id_type="DNI",
         official_id_expiration_date=datetime.now(),
         official_id_value="national-id",
         created_by=project.created_by,
         responsible=project.created_by,
         projects=[project.id],
+        enrolled_at=datetime.now(),
     )
 
 
 def test_save_person_successfully(
     project_fixture: ProjectFixture, person_service: PersonService
 ):
-    saved_person = person_service.save_person(get_person_dto(project_fixture))
+    saved_person = person_service.save_person(get_person_input(project_fixture))
 
-    assert saved_person
-    assert saved_person.id.id
-    assert saved_person.responsible.id
-    assert saved_person.created_by.id
-    assert len(saved_person._events) == 1
-    assert len(saved_person.projects) == 1
+    assert len(saved_person._events) == 2
 
-    paged_people = person_service.filter_people(
-        dtos.FilterPeopleDTO(name="Bruce", pagination=Pagination())
-    )
+    reloaded = person_service.load_person(saved_person.id)
 
-    assert paged_people.total == 1
+    # identity
+    assert reloaded
+    assert reloaded.id.id
+    assert reloaded.basic_details.responsible.id
+    assert reloaded.created_by.id
+    # basic details
+    assert reloaded.basic_details.name
+    assert reloaded.basic_details.surname
+    assert reloaded.basic_details.sex
+    assert reloaded.basic_details.birthdate
+    assert reloaded.basic_details.genre
+    # emergency contact
+    assert reloaded.emergency_contact.type
+    assert reloaded.emergency_contact.relationship
+    assert reloaded.emergency_contact.notes
+    assert reloaded.emergency_contact.name == saved_person.emergency_contact.name
+    # enrollment
+    assert reloaded.enrollment.enrolled_at
+    assert reloaded.enrollment.enrolled_by == saved_person.created_by
+    # relationships
+    assert len(reloaded.projects) == 1
 
 
 def test_filter_people(project_fixture: ProjectFixture, person_service: PersonService):
-    saved_person = person_service.save_person(get_person_dto(project_fixture))
+    saved_person = person_service.save_person(get_person_input(project_fixture))
     empty_paged = person_service.filter_people(
         dtos.FilterPeopleDTO(name="No name", pagination=Pagination())
     )
@@ -64,10 +84,10 @@ def test_filter_people(project_fixture: ProjectFixture, person_service: PersonSe
     assert non_empty_paged.total == 1
 
 
-def get_update_basic_details_dto(
+def get_update_basic_details_input(
     person_id: str, updated_by: str
-) -> dtos.UpdateBasicDetailsDTO:
-    return dtos.UpdateBasicDetailsDTO(
+) -> UpdateBasicDetailsInput:
+    return UpdateBasicDetailsInput(
         person_id=person_id,
         name="OtherName",
         surname="OtherSurname",
@@ -83,21 +103,21 @@ def get_update_basic_details_dto(
 def test_update_basic_details_successfully(
     project_fixture: ProjectFixture, person_service: PersonService, admin_user_id: str
 ):
-    saved = person_service.save_person(get_person_dto(project_fixture))
+    saved = person_service.save_person(get_person_input(project_fixture))
 
-    assert saved._version == 1
+    assert saved._version == 2
 
     updated = person_service.update_basic_details(
-        get_update_basic_details_dto(saved.id.id, admin_user_id)
+        get_update_basic_details_input(saved.id.id, admin_user_id)
     )
 
-    assert updated._version == 2
+    assert updated._version == 3
 
 
-def get_change_photo_dto(person_id: str, changed_by: str) -> dtos.ChangePersonPhotoDTO:
+def get_change_photo_input(person_id: str, changed_by: str) -> ChangePersonPhotoInput:
     source_file = Path(__file__).parent / "files/500px-Albert_Einstein_Head_cleaned.jpg"
     with open(source_file, "rb") as photo:
-        return dtos.ChangePersonPhotoDTO(
+        return ChangePersonPhotoInput(
             person_id=person_id,
             filetype="image/jpg",
             filename="albert.jpg",
@@ -109,10 +129,10 @@ def get_change_photo_dto(person_id: str, changed_by: str) -> dtos.ChangePersonPh
 def test_change_person_photo_successfully(
     project_fixture: ProjectFixture, person_service: PersonService, admin_user_id: str
 ):
-    saved = person_service.save_person(get_person_dto(project_fixture))
+    saved = person_service.save_person(get_person_input(project_fixture))
     updated = person_service.change_person_photo(
-        get_change_photo_dto(saved.id.id, admin_user_id)
+        get_change_photo_input(saved.id.id, admin_user_id)
     )
 
-    assert updated._version == 2
+    assert updated._version == 3
     assert updated.photo

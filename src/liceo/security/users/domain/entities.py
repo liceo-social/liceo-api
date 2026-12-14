@@ -133,7 +133,7 @@ class User(AuditableAggregate[vo.UserId, vo.UserId]):
                 hashed_token=self.hashed_token,
                 created_at=self.created_at,
                 expires_at=self.expires_at,
-                used_at=None
+                used_at=None,
             )
 
     @dataclass
@@ -171,11 +171,11 @@ class User(AuditableAggregate[vo.UserId, vo.UserId]):
 
     @staticmethod
     def create(cmd: CreateUserCommand):
-        if (not cmd.created_by_admin):
+        if not cmd.created_by_admin:
             raise errors.AttemptedByNoAdmin()
 
-        return User(id=vo.UserId(id=cmd.next_id()))\
-            .append(User.UserCreated(
+        return User(id=vo.UserId(id=cmd.next_id())).append(
+            User.UserCreated(
                 event_by=cmd.created_by,
                 created_by=cmd.created_by,
                 name=cmd.name,
@@ -183,7 +183,8 @@ class User(AuditableAggregate[vo.UserId, vo.UserId]):
                 surname=cmd.surname,
                 username=cmd.username,
                 role=cmd.role,
-            ))
+            )
+        )
 
     def _is_changed_by_same_user(self, changed_by: vo.UserId):
         return self.id and self.id == changed_by
@@ -203,7 +204,7 @@ class User(AuditableAggregate[vo.UserId, vo.UserId]):
                 surname=cmd.surname,
                 username=cmd.username,
                 photo=cmd.photo,
-                role=cmd.role
+                role=cmd.role,
             )
         )
 
@@ -217,7 +218,9 @@ class User(AuditableAggregate[vo.UserId, vo.UserId]):
         if not cmd.is_new_password_repeated_correct():
             raise errors.RepeatedPasswordNotCorrect()
 
-        if cmd.old_password is None or not cmd.old_password_check_handler(cmd.old_password):
+        if cmd.old_password is None or not cmd.old_password_check_handler(
+            cmd.old_password
+        ):
             raise errors.OldPasswordNotCorrect()
 
         return self.append(
@@ -244,17 +247,19 @@ class User(AuditableAggregate[vo.UserId, vo.UserId]):
                 account_active=cmd.account_active,
                 account_blocked=cmd.account_blocked,
                 account_expired=cmd.account_expired,
-                password_expired=cmd.password_expired
+                password_expired=cmd.password_expired,
             )
         )
 
     def reset_password_request(self, cmd: ResetPasswordRequestCommand):
-        return self.append(User.ResetPasswordRequestCreated(
-            hashed_token=cmd.hashed_token,
-            created_at=cmd.created_at,
-            expires_at=cmd.expires_at,
-            event_by=vo.UserId(cmd.created_by)
-        ))
+        return self.append(
+            User.ResetPasswordRequestCreated(
+                hashed_token=cmd.hashed_token,
+                created_at=cmd.created_at,
+                expires_at=cmd.expires_at,
+                event_by=vo.UserId(cmd.created_by),
+            )
+        )
 
     def reset_password(self, cmd: ResetPasswordCommand):
         if not (cmd.password and cmd.password_repeated):
@@ -263,10 +268,9 @@ class User(AuditableAggregate[vo.UserId, vo.UserId]):
         if cmd.password != cmd.password_repeated:
             raise errors.RepeatedPasswordNotCorrect()
 
-        return self.append(User.PasswordReset(
-            password=cmd.hashed_password,
-            event_by=self.id
-        ))
+        return self.append(
+            User.PasswordReset(password=cmd.hashed_password, event_by=self.id)
+        )
 
     @property
     def full_name(self):

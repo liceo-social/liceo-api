@@ -17,12 +17,12 @@ class SQLEventStoreRepository(EventStoreRepository, SQLRepository):
                 "event_at": event.event_at,
                 "event_by": event.event_by.id if event.event_by else None,
                 "version": event.version,
-                "data": dumps(event.unsecure_dict())
-            } for event in events
+                "data": dumps(event.unsecure_dict()),
+            }
+            for event in events
         ]
         # using executemany semantics
         result = self._get_connection().execute(
-            sql=self.resolve_sql(self.append_batched_events),
-            params=param_list
+            sql=self.resolve_sql(self.append_batched_events), params=param_list
         )
         return result.rowcount

@@ -1,8 +1,20 @@
 from pydantic import BaseModel, Field
+
 from liceo.infra.domain.vo import Pagination
 from liceo.security.common.adapters.di import UserInfo
 from liceo.security.common.application.dto import CurrentUserDTO
-from ..application.dtos import CreateUserDTO, FilterUsersDTO, UpdateUserDetailsDTO, UpdatePasswordDTO, UpdateSecurityDTO, GetUserDTO, SendResetPasswordEmailDTO, ConfirmResetPasswordDTO
+
+from ..application.dtos import (
+    ConfirmResetPasswordDTO,
+    CreateUserDTO,
+    FilterUsersDTO,
+    SendResetPasswordEmailDTO,
+    UpdatePasswordDTO,
+    UpdateSecurityDTO,
+    UpdateUserDetailsDTO,
+)
+
+from ..domain.vo import UserId
 
 
 class UserDetails(BaseModel):
@@ -27,8 +39,8 @@ class CreateUserRequest(BaseModel):
             created_by=CurrentUserDTO(
                 id=self.created_by.id,
                 roles=self.created_by.roles,
-                is_admin=self.created_by.is_admin
-            )
+                is_admin=self.created_by.is_admin,
+            ),
         )
 
 
@@ -53,8 +65,8 @@ class UpdateUserRequest(BaseModel):
             updated_by=CurrentUserDTO(
                 id=self.updated_by.id,
                 roles=self.updated_by.roles,
-                is_admin=self.updated_by.is_admin
-            )
+                is_admin=self.updated_by.is_admin,
+            ),
         )
 
 
@@ -73,7 +85,7 @@ class FilteringUsersRequest(BaseModel):
             name=self.name,
             surname=self.surname,
             username=self.username,
-            pagination=self.to_pagination()
+            pagination=self.to_pagination(),
         )
 
 
@@ -99,8 +111,8 @@ class UpdatePasswordRequest(BaseModel):
             updated_by=CurrentUserDTO(
                 id=self.updated_by.id,
                 roles=self.updated_by.roles,
-                is_admin=self.updated_by.is_admin
-            )
+                is_admin=self.updated_by.is_admin,
+            ),
         )
 
 
@@ -128,16 +140,16 @@ class UpdateSecurityRequest(BaseModel):
             updated_by=CurrentUserDTO(
                 id=self.updated_by.id,
                 roles=self.updated_by.roles,
-                is_admin=self.updated_by.is_admin
-            )
+                is_admin=self.updated_by.is_admin,
+            ),
         )
 
 
 class ShowUserRequest(BaseModel):
     id: str
 
-    def to_dto(self) -> GetUserDTO:
-        return GetUserDTO(self.id)
+    def get_user_id(self) -> UserId:
+        return UserId(self.id)
 
 
 class ResetPasswordRequest(BaseModel):
@@ -154,5 +166,16 @@ class ResetPasswordConfirmationRequest(BaseModel):
     password_repeated: str
 
     def to_dto(self) -> ConfirmResetPasswordDTO:
-        return ConfirmResetPasswordDTO(token=self.token, password=self.password, password_repeated=self.password_repeated, username=self.username)
+        return ConfirmResetPasswordDTO(
+            token=self.token,
+            password=self.password,
+            password_repeated=self.password_repeated,
+            username=self.username,
+        )
 
+
+class ShowProfileRequest(BaseModel):
+    id: str
+
+    def get_user_id(self) -> UserId:
+        return UserId(self.id)

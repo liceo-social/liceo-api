@@ -5,7 +5,13 @@ from liceo.labs.db.core import managed_service, transactional, AbstractService
 from ..application.service import StorageService
 from ..application.repository import FileMetadataRepository
 from ..application.storage import Storage
-from ..application.dtos import FileDTO, DeleteFileDTO, LoadFileDTO, LoadedFileDTO, SaveFileDTO
+from ..application.dtos import (
+    FileDTO,
+    DeleteFileDTO,
+    LoadFileDTO,
+    LoadedFileDTO,
+    SaveFileDTO,
+)
 from ..domain.entities import FileMetadata
 
 
@@ -33,7 +39,7 @@ class LocalStorageService(StorageService, AbstractService):
                 filename=file_name,
                 path=file_path,
                 type=file_type.mime,
-                created_by=dto.created_by
+                created_by=dto.created_by,
             )
         )
 
@@ -43,7 +49,7 @@ class LocalStorageService(StorageService, AbstractService):
         return FileDTO(
             id=saved_metadata.id.id,
             filename=saved_metadata.filename,
-            file_type=file_type.mime
+            file_type=file_type.mime,
         )
 
     def load_file_content(self, dto: LoadFileDTO) -> LoadedFileDTO | None:
@@ -53,8 +59,7 @@ class LocalStorageService(StorageService, AbstractService):
             return None
 
         return LoadedFileDTO(
-            data=self.storage.read(file_metadata.path),
-            content_type="image/png"
+            data=self.storage.read(file_metadata.path), content_type="image/png"
         )
 
     def load_file_info(self, dto: LoadFileDTO) -> FileDTO:

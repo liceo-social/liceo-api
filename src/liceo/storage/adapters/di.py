@@ -5,7 +5,7 @@ from liceo.infra.adapters.di import (
     EventStoreDependency,
     TransactionManagerDependency,
     ConnectionManagerDependency,
-    ConnectionFactoryDependency
+    ConnectionFactoryDependency,
 )
 from ..application.service import StorageService
 from ..application.storage import Storage
@@ -34,7 +34,7 @@ def create_storage_service(
     event_store: EventStoreDependency,
     storage: StorageDependency,
     transaction_manager: TransactionManagerDependency,
-    connection_manager: ConnectionManagerDependency
+    connection_manager: ConnectionManagerDependency,
 ):
     return LocalStorageService(
         repository=repository,

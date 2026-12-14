@@ -50,9 +50,7 @@ class User(Aggregate[UserId, UserId]):
 
         return self.append(
             User.UserAuthenticated(
-                event_by=UserId(cmd.user_id),
-                username=cmd.username,
-                token=token
+                event_by=UserId(cmd.user_id), username=cmd.username, token=token
             )
         )
 

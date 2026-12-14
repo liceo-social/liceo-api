@@ -28,8 +28,8 @@ class SQLRolesRepository(RolesRepository, SQLRepository):
                 "name": role.name,
                 "description": role.description,
                 "created_by": role.audit.created_by,
-                "created_at": role.audit.created_at
-            }
+                "created_at": role.audit.created_at,
+            },
         )
         return role
 
@@ -42,8 +42,8 @@ class SQLRolesRepository(RolesRepository, SQLRepository):
                 "name": role.name,
                 "description": role.description,
                 "last_updated_at": role.audit.last_updated_at,
-                "last_updated_by": role.audit.last_updated_by
-            }
+                "last_updated_by": role.audit.last_updated_by,
+            },
         )
         return role
 
@@ -63,8 +63,8 @@ class SQLRolesRepository(RolesRepository, SQLRepository):
                 "id": role.id.id,
                 "version": role._version,
                 "last_updated_by": role.last_updated_by,
-                "last_updated_at": role.last_updated_at
-            }
+                "last_updated_at": role.last_updated_at,
+            },
         )
 
     def update_role_permissions(self, role: Role) -> Role:
@@ -72,12 +72,7 @@ class SQLRolesRepository(RolesRepository, SQLRepository):
         self._delete_role_permissions(role.id)
         # adding new permissions
         sql = self.resolve_sql(self.update_role_permissions)
-        params = [
-            {
-                "permission_id": p.id,
-                "role_id": role.id
-            } for p in role.permissions
-        ]
+        params = [{"permission_id": p.id, "role_id": role.id} for p in role.permissions]
         self._get_connection().execute(sql, params=params)
         # dont miss updating role audit metadata
         self._update_audit(role)
@@ -88,6 +83,8 @@ class SQLRolesRepository(RolesRepository, SQLRepository):
         self._delete_role_permissions(role.id.id)
         self._get_connection().execute(
             self.resolve_sql(self.delete),
-            params={"id": role.id, }
+            params={
+                "id": role.id,
+            },
         )
         self._update_audit(role)

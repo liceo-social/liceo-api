@@ -15,8 +15,7 @@ from liceo.labs.db.core import (
 from liceo.labs.sherlock.application.service import EventStoreService
 from liceo.people.adapters.repository import SQLPersonRepository
 from liceo.people.adapters.service import DatabasePersonService
-from liceo.people.application.dtos import CreatePersonDTO
-from liceo.people.application.service import PersonService
+from liceo.people.application.service import CreatePersonInput, PersonService
 from liceo.people.domain.vo import Genre, Sex
 from liceo.projects.adapters.ports import (
     AddMemberToProjectsPortImpl,
@@ -25,7 +24,6 @@ from liceo.projects.adapters.ports import (
 from liceo.projects.adapters.repository import SQLProjectRepository
 from liceo.projects.adapters.service import DatabaseAwareProjectService
 from liceo.projects.application import repository, service
-from liceo.projects.application.dtos import CreateProjectDTO
 from liceo.security.users.application.service import AbstractUsersService
 from liceo.storage.application.storage import Storage
 
@@ -103,15 +101,27 @@ class CreatedPersonFixture:
 
 @pytest.fixture()
 def created_person_fixture(
-    admin_user_id: str, project_service: PersonService, person_service: PersonService
+    admin_user_id: str,
+    project_service: service.ProjectService,
+    person_service: PersonService,
 ) -> CreatedPersonFixture:
     initial_project = project_service.create_project(
-        CreateProjectDTO(
+        service.CreateProjectInput(
             name="Initial Project", description="description", created_by=admin_user_id
         )
     )
+
+    project_service.add_cycle(
+        service.AddProjectCycleInput(
+            project_id=initial_project.id.id,
+            added_by=admin_user_id,
+            name="default",
+            is_active=True,
+        )
+    )
+
     person = person_service.save_person(
-        CreatePersonDTO(
+        CreatePersonInput(
             name="Name",
             surname="Surname",
             birthdate=datetime.now(),
@@ -122,12 +132,14 @@ def created_person_fixture(
             official_id_type="DNI",
             official_id_value="3",
             official_id_expiration_date=datetime.now(),
+            emergency_contact_name=None,
             emergency_contact_notes="notes",
             emergency_contact_relationship="FAMILY",
             emergency_contact_type="PHONE",
             emergency_contact_value="3333333",
             projects=[initial_project.id.id],
             created_by=admin_user_id,
+            enrolled_at=datetime.now(),
         )
     )
 

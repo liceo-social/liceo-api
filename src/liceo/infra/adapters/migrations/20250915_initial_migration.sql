@@ -170,6 +170,7 @@ CREATE TABLE IF NOT EXISTS liceo_people (
 
 CREATE TABLE IF NOT EXISTS liceo_people_contacts (
     id TEXT PRIMARY KEY,
+    name TEXT,
     type TEXT NOT NULL,
     value TEXT NOT NULL,
     relationship TEXT NOT NULL,
@@ -215,6 +216,22 @@ CREATE TABLE IF NOT EXISTS liceo_people_files (
     CONSTRAINT fk_users_storage_person FOREIGN KEY (person_id) REFERENCES liceo_people(id)
 );
 
+CREATE TABLE IF NOT EXISTS liceo_people_enrollments (
+    id TEXT PRIMARY KEY,
+    person_id TEXT NOT NULL,
+    enrolled_at TIMESTAMP NOT NULL,
+    enrolled_by TEXT NOT NULL,
+    disenrolled_at TIMESTAMP,
+    disenrolled_by TEXT,
+    disenrolled_approved_by TEXT,
+    disenrolled_code TEXT,
+    disenrolled_notes TEXT,
+    CONSTRAINT fk_enrollments_person FOREIGN KEY (person_id) REFERENCES liceo_people(id),
+    CONSTRAINT fk_enrollments_enrolled_by FOREIGN KEY (enrolled_by) REFERENCES liceo_users(id),
+    CONSTRAINT fk_enrollments_disenrolled_by FOREIGN KEY (disenrolled_by) REFERENCES liceo_users(id),
+    CONSTRAINT fk_enrollments_disenrolled_approved_by FOREIGN KEY (disenrolled_approved_by) REFERENCES liceo_users(id)
+);
+
 
 -- ########################
 -- ###     PROJECTS     ###
@@ -229,22 +246,9 @@ CREATE TABLE IF NOT EXISTS liceo_projects (
     created_by TEXT NOT NULL,
     last_updated_at TIMESTAMP,
     last_updated_by TEXT,
+    UNIQUE("name"),
     CONSTRAINT fk_projects_created_by FOREIGN KEY (created_by) REFERENCES liceo_users(id),
     CONSTRAINT fk_projects_last_updated_by FOREIGN KEY (last_updated_by) REFERENCES liceo_users(id)
-);
-
-CREATE TABLE IF NOT EXISTS liceo_projects_members (
-    project_id TEXT NOT NULL,
-    person_id TEXT NOT NULL,
-    created_at TIMESTAMP NOT NULL,
-    created_by TEXT NOT NULL,
-    last_updated_at TIMESTAMP,
-    last_updated_by TEXT,
-    UNIQUE("project_id", "person_id"),
-    CONSTRAINT fk_projects_members_project_id FOREIGN KEY (project_id) REFERENCES liceo_projects(id),
-    CONSTRAINT fk_projects_members_person_id FOREIGN KEY (person_id) REFERENCES liceo_people(id),
-    CONSTRAINT fk_projects_members_created_by FOREIGN KEY (created_by) REFERENCES liceo_users(id),
-    CONSTRAINT fk_projects_members_last_updated_by FOREIGN KEY (last_updated_by) REFERENCES liceo_users(id)
 );
 
 CREATE TABLE IF NOT EXISTS liceo_projects_coordinators (
@@ -260,6 +264,51 @@ CREATE TABLE IF NOT EXISTS liceo_projects_coordinators (
     CONSTRAINT fk_projects_coordinators_user_id FOREIGN KEY (user_id) REFERENCES liceo_users(id),
     CONSTRAINT fk_projects_coordinators_created_by FOREIGN KEY (created_by) REFERENCES liceo_users(id),
     CONSTRAINT fk_projects_coordinators_last_updated_by FOREIGN KEY (last_updated_by) REFERENCES liceo_users(id)
+);
+
+
+CREATE TABLE IF NOT EXISTS liceo_projects_cycles (
+    id TEXT PRIMARY KEY,
+    project_id TEXT,
+    name TEXT,
+    active_since TIMESTAMP,
+    active_until TIMESTAMP,
+    is_active BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP,
+    created_by TEXT,
+    last_updated_at TIMESTAMP,
+    last_updated_by TEXT,
+    CONSTRAINT fk_projects_cycles_project_id FOREIGN KEY (project_id) REFERENCES liceo_projects(id),
+    CONSTRAINT fk_projects_cycles_created_by FOREIGN KEY (created_by) REFERENCES liceo_users(id),
+    CONSTRAINT fk_projects_cycles_last_updated_by FOREIGN KEY (last_updated_by) REFERENCES liceo_users(id)
+);
+
+CREATE TABLE IF NOT EXISTS liceo_projects_cycles_people (                           
+    person_id TEXT NOT NULL,
+    cycle_id TEXT NOT NULL,
+    created_at TIMESTAMP NOT NULL,
+    created_by TEXT NOT NULL,
+    last_updated_at TIMESTAMP,
+    last_updated_by TEXT,
+    UNIQUE("cycle_id", "person_id"),
+    CONSTRAINT fk_projects_cycles_people_cycle_id FOREIGN KEY (cycle_id) REFERENCES liceo_projects_cycles(id),
+    CONSTRAINT fk_projects_cycles_people_person_id FOREIGN KEY (person_id) REFERENCES liceo_people(id),
+    CONSTRAINT fk_projects_cycles_people_created_by FOREIGN KEY (created_by) REFERENCES liceo_users(id),
+    CONSTRAINT fk_projects_cycles_people_last_updated_by FOREIGN KEY (last_updated_by) REFERENCES liceo_users(id)
+);
+
+CREATE TABLE IF NOT EXISTS liceo_projects_cycles_users (
+    user_id TEXT NOT NULL,
+    cycle_id TEXT NOT NULL,
+    created_at TIMESTAMP NOT NULL,
+    created_by TEXT NOT NULL,
+    last_updated_at TIMESTAMP,
+    last_updated_by TEXT,
+    UNIQUE("cycle_id", "user_id"),
+    CONSTRAINT fk_projects_cycles_users_cycle_id FOREIGN KEY (cycle_id) REFERENCES liceo_projects_cycles(id),
+    CONSTRAINT fk_projects_cycles_users_user_id FOREIGN KEY (user_id) REFERENCES liceo_users(id),
+    CONSTRAINT fk_projects_cycles_users_created_by FOREIGN KEY (created_by) REFERENCES liceo_users(id),
+    CONSTRAINT fk_projects_cycles_users_last_updated_by FOREIGN KEY (last_updated_by) REFERENCES liceo_users(id)
 );
 
 CREATE UNIQUE INDEX liceo_projects_coordinators_only_one_owner ON liceo_projects_coordinators (is_owner, project_id) WHERE is_owner = TRUE;

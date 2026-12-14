@@ -88,7 +88,9 @@ class FileConfig(BaseModel):
 
 @singleton
 class LiceoConfiguration(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="LICEO_API_", env_nested_delimiter="__")
+    model_config = SettingsConfigDict(
+        env_prefix="LICEO_API_", env_nested_delimiter="__"
+    )
 
     crypto: CryptoConfig = CryptoConfig()
     db: DatabaseConfig = DatabaseConfig()
