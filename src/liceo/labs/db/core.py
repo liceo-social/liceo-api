@@ -1,9 +1,10 @@
-from functools import wraps
-from dataclasses import dataclass
+from abc import ABC, abstractmethod
 from contextlib import AbstractContextManager, contextmanager
 from contextvars import ContextVar
-from abc import ABC, abstractmethod
-from typing import Optional, Any, List, Mapping, Sequence, Union
+from dataclasses import dataclass
+from functools import wraps
+from typing import Any, List, Mapping, Optional, Sequence, Union
+
 from liceo.labs.logs import logged
 
 SingleParams = Mapping[str, Any]
@@ -13,19 +14,47 @@ ExecutionParams = Union[SingleParams, MultiParams]
 
 class Connection(ABC):
     @abstractmethod
-    def one(self, sql: str, params: ExecutionParams | None = None) -> dict | None:
+    def one(
+        self,
+        sql: str,
+        params: ExecutionParams | None = None,
+        order_by: Mapping[str, bool] | None = None,
+        expand_params: bool = False,
+        optimize_params: bool = True,
+    ) -> dict | None:
         pass
 
     @abstractmethod
-    def as_bool(self, sql: str, params: ExecutionParams | None = None) -> bool:
+    def as_bool(
+        self,
+        sql: str,
+        params: ExecutionParams | None = None,
+        order_by: Mapping[str, bool] | None = None,
+        expand_params: bool = False,
+        optimize_params: bool = True,
+    ) -> bool:
         pass
 
     @abstractmethod
-    def insert(self, sql: str, params: ExecutionParams | None = None) -> dict | None:
+    def insert(
+        self,
+        sql: str,
+        params: ExecutionParams | None = None,
+        order_by: Mapping[str, bool] | None = None,
+        expand_params: bool = False,
+        optimize_params: bool = True,
+    ) -> dict | None:
         pass
 
     @abstractmethod
-    def all(self, sql: str, params: ExecutionParams | None = None) -> List[dict]:
+    def all(
+        self,
+        sql: str,
+        params: ExecutionParams | None = None,
+        order_by: Mapping[str, bool] | None = None,
+        expand_params: bool = False,
+        optimize_params: bool = True,
+    ) -> List[dict]:
         pass
 
     @abstractmethod
@@ -33,7 +62,9 @@ class Connection(ABC):
         self,
         sql: str,
         params: ExecutionParams | None = None,
-        expanded_params: ExecutionParams | None = None,
+        order_by: Mapping[str, bool] | None = None,
+        expand_params: bool = False,
+        optimize_params: bool = True,
     ) -> Any:
         pass
 

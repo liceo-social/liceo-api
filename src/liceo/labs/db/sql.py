@@ -1,10 +1,11 @@
+import inspect
 import os
 import sys
-import inspect
-from functools import wraps, lru_cache
+from functools import lru_cache, wraps
 from logging import getLogger
-from typing import Any, Callable, Mapping, Sequence, TypeVar, Union
 from pathlib import Path
+from typing import Any, Callable, Mapping, Sequence, TypeVar, Union
+
 from liceo.labs.db.core import Repository
 
 A = TypeVar("A", bound=Any)
@@ -63,56 +64,6 @@ class SQLResolver:
 class SQLRepository(Repository):
     def resolve_sql(self, func: Callable[..., Any]) -> str:
         return SQLResolver.resolve_sql(func)
-
-    def sql_optimize(
-        self, sql, params: ExecutionParams | None, orders: Mapping[str, bool] | None
-    ) -> str:
-        return self.sql_optimize_order_by(self.sql_optimize_params(sql, params), orders)
-
-    def sql_optimize_params(self, sql: str, params: ExecutionParams | None) -> str:
-        if params is None:
-            return sql
-
-        keys = []
-        lines = []
-
-        if isinstance(params, Mapping):
-            keys = params.keys()
-
-        if isinstance(params, Sequence):
-            if all([isinstance(param, Mapping) for param in params]):
-                keys = set([x for x in [p.keys() for p in params]])
-
-        sql_keys = [f":{k}" for k in keys]
-
-        for line in sql.splitlines():
-            if line.__contains__(":"):
-                # if there's any parameter present
-                if any([line.__contains__(k) for k in sql_keys]):
-                    lines.append(line)
-                # if not only if there're expressions like ::text[]
-                elif line.__contains__("::"):
-                    lines.append(line)
-            else:
-                lines.append(line)
-
-        return "\n".join(lines)
-
-    def sql_optimize_order_by(self, sql: str, orders: Mapping[str, bool] | None) -> str:
-        if orders is None or len(orders) <= 0:
-            return sql
-
-        lines = []
-        for line in sql.splitlines():
-            if line.lower().__contains__("order by"):
-                orders_str = ",".join(
-                    [f"{k} {'ASC' if v else 'DESC'}" for k, v in orders.items()]
-                )
-                lines.append(f"ORDER BY {orders_str}")
-            else:
-                lines.append(line)
-
-        return "\n".join(lines)
 
 
 def sql(mapper: Callable[..., A] = lambda row: row):

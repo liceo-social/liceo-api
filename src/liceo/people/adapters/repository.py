@@ -153,6 +153,9 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
         if filter.surname:
             params.update({"surname": f"%{filter.surname}"})
 
+        if filter.alias:
+            params.update({"alias": f"%{filter.alias}"})
+
         if filter.sex:
             params.update({"sex": filter.sex.value})
 
@@ -174,8 +177,9 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
         if filter.responsibles:
             params.update({"responsible_ids": filter.responsibles})
 
-        sql = self.sql_optimize(sql, params, {"created_at": False})
-        result = self._get_connection().all(sql, params=params)
+        result = self._get_connection().all(
+            sql, params=params, expand_params=True, order_by={"created_at": False}
+        )
 
         data = list(map(RowMapper.map_to_person_dto, result))
         total_count = result[0]["total_count"] if len(result) > 0 else 0

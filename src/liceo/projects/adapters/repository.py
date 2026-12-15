@@ -115,9 +115,7 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
         if filter.name:
             params.update({"name": f"%{filter.name}%"})
 
-        result = self._get_connection().all(
-            self.sql_optimize_params(sql, params), params
-        )
+        result = self._get_connection().all(sql=sql, params=params)
         transformed = list(map(RowMappers.to_project, result))
         return Paged(
             total=result[0]["total_count"] if result else 0,
@@ -162,9 +160,10 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
     def find_all_coordinators_by_project_ids(
         self, project_ids: list[vo.ProjectId]
     ) -> Paged[vo.ProjectCoordinator]:
-        sql = self.resolve_sql(self.find_all_coordinators_by_project_ids)
         rows = self._get_connection().all(
-            sql=sql, params={"ids": [id.id for id in project_ids]}
+            sql=self.resolve_sql(self.find_all_coordinators_by_project_ids),
+            params={"ids": [id.id for id in project_ids]},
+            expand_params=True,
         )
 
         if not rows or len(rows) <= 0:
@@ -185,6 +184,7 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
                 "user_id": coordinator_id,
                 "expected_count": len(project_ids),
             },
+            expand_params=True,
         )
 
     def _add_people_members_to_cycle(
@@ -255,8 +255,8 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
             return []
         removed = self._get_connection().execute(
             sql=self.resolve_sql(self._remove_members_of_type_person_from_cycle),
-            params={"cycle_id": cycle_id},
-            expanded_params={"ids": ids},
+            params={"cycle_id": cycle_id, "ids": ids},
+            expand_params=True,
         )
         return [
             vo.ProjectCycleMember(
@@ -281,8 +281,8 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
             return []
         removed = self._get_connection().execute(
             sql=self.resolve_sql(self._remove_members_of_type_user_from_cycle),
-            params={"cycle_id": cycle_id},
-            expanded_params={"ids": ids},
+            params={"cycle_id": cycle_id, "ids": ids},
+            expand_params=True,
         )
         return [
             vo.ProjectCycleMember(
@@ -320,8 +320,8 @@ class SQLProjectRepository(ProjectRepository, SQLRepository):
     ) -> list[vo.ProjectCoordinator]:
         removed_rows = self._get_connection().execute(
             sql=self.resolve_sql(self.remove_coordinators_from_project),
-            params={"project_id": project_id},
-            expanded_params={"coordinator_ids": coordinator_ids},
+            params={"project_id": project_id, "coordinator_ids": coordinator_ids},
+            expand_params=True,
         )
         return [
             vo.ProjectCoordinator(

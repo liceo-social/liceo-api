@@ -104,6 +104,7 @@ class FilteringPeopleRequest(BaseModel):
     max: int = Field(100, gt=0, le=100)
     page: int = Field(0, ge=0)
     name: str | None = None
+    alias: str | None = None
     surname: str | None = None
     sex: vo.Sex | None = None
     genre: vo.Genre | None = None
@@ -120,6 +121,7 @@ class FilteringPeopleRequest(BaseModel):
         return service.FilterPeopleInput(
             name=self.name,
             surname=self.surname,
+            alias=self.alias,
             sex=self.sex,
             genre=self.genre,
             age_from=self.age_from,

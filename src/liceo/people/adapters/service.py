@@ -97,6 +97,7 @@ class DatabasePersonService(service.PersonService, AbstractService):
             FilterPeopleDTO(
                 name=input.name,
                 surname=input.surname,
+                alias=input.alias,
                 projects=input.projects,
                 responsibles=input.responsibles,
                 pagination=input.pagination,
