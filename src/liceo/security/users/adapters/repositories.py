@@ -61,7 +61,6 @@ class SQLUsersRepository(UsersRepository, SQLRepository):
         return None
 
     def filter_users(self, filter: FilterUsersDTO) -> Paged[UserDTO]:
-        sql = self.resolve_sql(self.filter_users)
         params: dict = {
             "offset": filter.pagination.get_offset(),
             "max": filter.pagination.max,
@@ -70,19 +69,20 @@ class SQLUsersRepository(UsersRepository, SQLRepository):
         if filter.name is not None:
             params.update({"name": f"%{filter.name}%"})
 
-        sql = self.sql_optimize(sql, params, {"created_at": False})
-        result = self._get_connection().all(sql, params=params)
+        result = self._get_connection().all(
+            sql=self.resolve_sql(self.filter_users),
+            params=params,
+            order_by={"created_at": False},
+        )
         data = list(map(mappers.map_to_user_dto, result))
         total_count = result[0]["total_count"]
 
         return Paged(total=0 if len(result) == 0 else total_count, data=data)
 
     def save_user(self, user: User) -> User:
-        sql = self.resolve_sql(self.save_user)
-
         try:
             self._get_connection().insert(
-                sql,
+                sql=self.resolve_sql(self.save_user),
                 params={
                     "id": user.id.id,
                     "version": user._version,
