@@ -150,10 +150,10 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
             params.update({"name": f"%{filter.name}%"})
 
         if filter.surname:
-            params.update({"surname": f"%{filter.surname}"})
+            params.update({"surname": f"%{filter.surname}%"})
 
         if filter.alias:
-            params.update({"alias": f"%{filter.alias}"})
+            params.update({"alias": f"%{filter.alias}%"})
 
         if filter.sex:
             params.update({"sex": filter.sex.value})
