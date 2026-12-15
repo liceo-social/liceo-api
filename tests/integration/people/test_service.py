@@ -69,7 +69,9 @@ def test_save_person_successfully(
     assert len(reloaded.projects) == 1
 
 
-def test_filter_people(project_fixture: ProjectFixture, person_service: PersonService):
+def test_filter_people_by_name(
+    project_fixture: ProjectFixture, person_service: PersonService
+):
     saved_person = person_service.save_person(get_person_input(project_fixture))
     empty_paged = person_service.filter_people(
         dtos.FilterPeopleDTO(name="No name", pagination=Pagination())
@@ -82,6 +84,108 @@ def test_filter_people(project_fixture: ProjectFixture, person_service: PersonSe
     )
 
     assert non_empty_paged.total == 1
+
+
+def test_filter_people_by_surname(
+    project_fixture: ProjectFixture, person_service: PersonService
+):
+    input = get_person_input(project_fixture)
+    saved = person_service.save_person(input)
+    empty = person_service.filter_people(dtos.FilterPeopleDTO(surname="othersurname"))
+
+    assert empty.total == 0
+
+    non_empty = person_service.filter_people(
+        dtos.FilterPeopleDTO(surname=saved.basic_details.surname)
+    )
+
+    assert non_empty.total == 1
+
+
+def test_filter_people_by_alias(
+    project_fixture: ProjectFixture, person_service: PersonService
+):
+    input = get_person_input(project_fixture)
+    saved = person_service.save_person(input)
+    empty = person_service.filter_people(dtos.FilterPeopleDTO(alias="otheralias"))
+
+    assert empty.total == 0
+
+    non_empty = person_service.filter_people(
+        dtos.FilterPeopleDTO(alias=saved.basic_details.alias)
+    )
+
+    assert non_empty.total == 1
+
+
+def test_filter_people_by_sex(
+    project_fixture: ProjectFixture, person_service: PersonService
+):
+    input = get_person_input(project_fixture)
+    saved = person_service.save_person(input)
+    empty = person_service.filter_people(dtos.FilterPeopleDTO(sex=vo.Sex.FEMALE))
+
+    assert empty.total == 0
+
+    non_empty = person_service.filter_people(
+        dtos.FilterPeopleDTO(sex=saved.basic_details.sex)
+    )
+
+    assert non_empty.total == 1
+
+
+def test_filter_people_by_genre(
+    project_fixture: ProjectFixture, person_service: PersonService
+):
+    input = get_person_input(project_fixture)
+    saved = person_service.save_person(input)
+    empty = person_service.filter_people(
+        dtos.FilterPeopleDTO(genre=vo.Genre.INTERSEXUAL)
+    )
+
+    assert empty.total == 0
+
+    non_empty = person_service.filter_people(
+        dtos.FilterPeopleDTO(genre=saved.basic_details.genre)
+    )
+
+    assert non_empty.total == 1
+
+
+def test_filter_people_by_responsibles(
+    project_fixture: ProjectFixture, person_service: PersonService
+):
+    input = get_person_input(project_fixture)
+    saved = person_service.save_person(input)
+    empty = person_service.filter_people(
+        dtos.FilterPeopleDTO(responsibles=["nonvalidresponsibleid"])
+    )
+
+    assert empty.total == 0
+
+    non_empty = person_service.filter_people(
+        dtos.FilterPeopleDTO(responsibles=[saved.basic_details.responsible.id])
+    )
+
+    assert non_empty.total == 1
+
+
+def test_filter_people_by_projects(
+    project_fixture: ProjectFixture, person_service: PersonService
+):
+    input = get_person_input(project_fixture)
+    saved = person_service.save_person(input)
+    empty = person_service.filter_people(
+        dtos.FilterPeopleDTO(projects=["nonvalidprojectid"])
+    )
+
+    assert empty.total == 0
+
+    non_empty = person_service.filter_people(
+        dtos.FilterPeopleDTO(projects=[id.id for id in saved.projects])
+    )
+
+    assert non_empty.total == 1
 
 
 def get_update_basic_details_input(

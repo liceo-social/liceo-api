@@ -141,7 +141,6 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
         return person
 
     def filter_people(self, filter: dtos.FilterPeopleDTO) -> Paged[dtos.PersonDTO]:
-        sql = self.resolve_sql(self.filter_people)
         params: dict = {
             "offset": filter.pagination.get_offset(),
             "max": filter.pagination.max,
@@ -177,8 +176,14 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
         if filter.responsibles:
             params.update({"responsible_ids": filter.responsibles})
 
+        if filter.projects:
+            params.update({"project_ids": filter.projects})
+
         result = self._get_connection().all(
-            sql, params=params, expand_params=True, order_by={"created_at": False}
+            sql=self.resolve_sql(self.filter_people),
+            params=params,
+            expand_params=True,
+            order_by={"created_at": False},
         )
 
         data = list(map(RowMapper.map_to_person_dto, result))

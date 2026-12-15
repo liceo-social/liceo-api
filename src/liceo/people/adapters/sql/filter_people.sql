@@ -18,6 +18,12 @@ SELECT
 FROM liceo_people lp
 LEFT JOIN liceo_users lu
 ON lp.responsible_id = lu.id
+JOIN liceo_projects_cycles_people lpcp
+ON lpcp.person_id = lp.id
+JOIN liceo_projects_cycles lpc
+ON lpc.id = lpcp.cycle_id
+JOIN liceo_projects lpr
+ON lpc.project_id = lpr.id
 WHERE 1 = 1
 AND lp.name ilike :name
 AND lp.surname ilike :surname
@@ -27,6 +33,7 @@ AND lp.genre=:genre
 AND lp.birthdate <= :age_from
 AND lp.birthdate >= :age_to
 AND lp.responsible_id IN :responsible_ids
+AND lpr.id IN :project_ids
 ORDER BY lp.created_at DESC
 LIMIT :max
 OFFSET :offset;
