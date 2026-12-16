@@ -155,6 +155,7 @@ CREATE TABLE IF NOT EXISTS liceo_people (
     surname TEXT,
     photo TEXT,
     alias TEXT,
+    active BOOLEAN DEFAULT TRUE,
     birthdate TIMESTAMP,
     sex TEXT,
     genre TEXT,

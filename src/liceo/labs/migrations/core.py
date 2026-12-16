@@ -89,7 +89,7 @@ class DBM(Repository, logged("liceo.labs.migrations")):
                         {"filename": filename.name, "hash": file_content.hash},
                     )
                     if succeeded_row.rowcount > 0:
-                        conn.execute(file_content.sql, {})
+                        conn.execute(file_content.sql, {}, optimize_params=False)
                         self._logger.info("migration %s applied", filename.name)
                     else:
                         self._logger.info("migration %s skipped", filename.name)
