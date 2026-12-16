@@ -7,6 +7,7 @@ SELECT
     lp.name || ' ' || lp.surname AS full_name,
     lp.alias,
     lp.birthdate,
+    lp.active,
     EXTRACT(YEAR FROM AGE(current_date, lp.birthdate))::INTEGER as age,
     lp.sex,
     lp.genre,
@@ -30,6 +31,7 @@ AND lp.surname ilike :surname
 AND lp.alias ilike :alias
 AND lp.sex=:sex
 AND lp.genre=:genre
+AND lp.active=:active
 AND lp.birthdate <= :age_from
 AND lp.birthdate >= :age_to
 AND lp.responsible_id IN :responsible_ids

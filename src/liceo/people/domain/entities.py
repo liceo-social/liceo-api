@@ -186,5 +186,9 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
         )
 
     @property
+    def active(self) -> bool:
+        return self.enrollment.disenrolled_at is not None
+
+    @property
     def aggregate_type(self) -> str:
         return "PERSON"

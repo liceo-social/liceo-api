@@ -105,7 +105,7 @@ class DatabasePersonService(service.PersonService, AbstractService):
                 genre=input.genre,
                 age_from=input.age_from,
                 age_to=input.age_to,
-                active=input.active,
+                include_inactive=input.include_inactive,
             )
         )
 

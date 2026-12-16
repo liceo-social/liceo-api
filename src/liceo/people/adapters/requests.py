@@ -110,7 +110,7 @@ class FilteringPeopleRequest(BaseModel):
     genre: vo.Genre | None = None
     age_from: int | None = None
     age_to: int | None = None
-    active: bool | None = None
+    include_inactive: bool | None = None
     projects: list[str] = []
     responsibles: list[str] = []
 
@@ -126,7 +126,7 @@ class FilteringPeopleRequest(BaseModel):
             genre=self.genre,
             age_from=self.age_from,
             age_to=self.age_to,
-            active=self.active,
+            include_inactive=self.include_inactive,
             projects=self.projects,
             responsibles=self.responsibles,
             pagination=self.to_pagination(),

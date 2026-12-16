@@ -18,7 +18,7 @@ class FilterPeopleDTO:
     genre: vo.Genre | None = field(default=None)
     age_from: int | None = field(default=None)
     age_to: int | None = field(default=None)
-    active: bool | None = field(default=None)
+    include_inactive: bool | None = field(default=None)
 
 
 @dataclass

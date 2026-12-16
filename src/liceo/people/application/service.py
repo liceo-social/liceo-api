@@ -44,6 +44,7 @@ class FilterPeopleInput:
     name: str | None = field(default=None)
     surname: str | None = field(default=None)
     alias: str | None = field(default=None)
+    include_inactive: bool | None = field(default=None)
     projects: list[str] = field(default_factory=list)
     responsibles: list[str] = field(default_factory=list)
     pagination: Pagination = field(default_factory=Pagination)
@@ -51,7 +52,6 @@ class FilterPeopleInput:
     genre: vo.Genre | None = field(default=None)
     age_from: int | None = field(default=None)
     age_to: int | None = field(default=None)
-    active: bool | None = field(default=None)
 
 
 @dataclass

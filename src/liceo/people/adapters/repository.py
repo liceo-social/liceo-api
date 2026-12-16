@@ -42,7 +42,7 @@ class RowMapper:
             id=row["id"],
             photo=row["photo"],
             full_name=row["full_name"],
-            active=row.get("active", True),  # TODO
+            active=row["active"],
             age=row["age"],
             created_at=row["created_at"],
             created_by=row["created_by"],
@@ -172,6 +172,9 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
             params.update(
                 {"age_to": current_datetime - relativedelta(years=filter.age_to)}
             )
+
+        if not filter.include_inactive:
+            params.update({"active": True})
 
         if filter.responsibles:
             params.update({"responsible_ids": filter.responsibles})
