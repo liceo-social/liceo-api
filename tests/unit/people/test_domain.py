@@ -31,7 +31,7 @@ def test_create_a_new_person_successfully():
 
     assert person._version == 2
     assert person.emergency_contact
-    assert person.basic_details.responsible
+    assert person.basic_details.responsible.id
     assert person.enrollment.enrolled_at
     assert person.enrollment.enrolled_by == person.created_by
     assert person.main_id
@@ -139,5 +139,5 @@ def test_update_basic_details_succeeds():
     )
 
     assert person
-    assert person.basic_details.responsible.id == "id2"
+    assert person.basic_details.responsible.id.id == "id2"
     assert len(person._events) == 3

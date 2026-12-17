@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from datetime import datetime
-
+from pydantic import BaseModel, field_serializer
 from fastapi import status
 from fastapi.responses import Response, StreamingResponse
 
@@ -8,6 +8,15 @@ from liceo.infra.domain.vo import Paged
 
 from ..application import dtos
 from ..domain import entities, vo
+
+
+class BaseResponse(BaseModel):
+
+    @field_serializer("*", when_used="json")
+    def serialize_datetime(self, value):
+        if isinstance(value, datetime):
+            return value.isoformat(timespec="seconds")
+        return value
 
 
 @dataclass
@@ -115,26 +124,32 @@ def from_dto_to_streaming_response(vo: vo.File | None) -> Response:
     return StreamingResponse(vo.data, media_type=vo.content_type)
 
 
-@dataclass
-class LoadBasicDetailsResponse:
+class LoadPersonResponse(BaseResponse):
     id: str
     name: str
     surname: str
+    photo: str | None
     alias: str | None
     sex: str
     genre: str
     birthdate: datetime
+    responsible: dtos.UserDTO
 
     def from_person(person: entities.Person | None):
         if not person:
             return None
 
-        return LoadBasicDetailsResponse(
+        return LoadPersonResponse(
             id=person.id.id,
             name=person.basic_details.name,
             surname=person.basic_details.surname,
+            photo=person.photo.id if person.photo else None,
             alias=person.basic_details.alias,
             sex=person.basic_details.sex.value,
             genre=person.basic_details.genre.value,
             birthdate=person.basic_details.birthdate,
+            responsible=dtos.UserDTO(
+                id=person.basic_details.responsible.id.id,
+                full_name=person.basic_details.responsible.full_name,
+            ),
         )

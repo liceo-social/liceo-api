@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from typing import Iterator
@@ -102,7 +102,24 @@ class PersonFile:
 
 
 @dataclass
+class Responsible:
+    id: UserId
+    full_name: str | None = field(default=None)
+
+
+@dataclass
 class BasicDetails:
+    name: str
+    surname: str
+    alias: str | None
+    birthdate: datetime
+    sex: Sex
+    genre: Genre
+    responsible: Responsible
+
+
+@dataclass
+class BasicDetailsFields:
     name: str
     surname: str
     alias: str | None

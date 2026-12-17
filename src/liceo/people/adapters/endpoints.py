@@ -56,15 +56,15 @@ def download_photo(
 
 
 @router.get(
-    path="/{id}/basic",
+    path="/{id}",
     summary="Loads person's basic details",
     dependencies=[has_permission(permissions.PEOPLE_LOAD_BASIC_DETAILS)],
     openapi_extra={**open_api_permissions([permissions.PEOPLE_LOAD_BASIC_DETAILS])},
 )
-def load_basic_details(
+def load(
     request: di.LoadBasicDetailsRequestDependency, service: di.PersonServiceDependency
-) -> responses.LoadBasicDetailsResponse | None:
-    return responses.LoadBasicDetailsResponse.from_person(
+) -> responses.LoadPersonResponse | None:
+    return responses.LoadPersonResponse.from_person(
         service.load_person(request.get_person_id())
     )
 

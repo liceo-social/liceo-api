@@ -11,7 +11,7 @@ from ..domain import checks, vo
 @dataclass(init=False)
 class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
     @dataclass
-    class CreatePersonCommand(vo.BasicDetails):
+    class CreatePersonCommand(vo.BasicDetailsFields):
         id: vo.PersonId
         main_id: vo.Identification | None
         emergency_contact: vo.EmergencyContact
@@ -24,7 +24,7 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
             return self.projects is not None and len(self.projects) > 0
 
     @dataclass(kw_only=True)
-    class PersonCreated(AggregateEvent, vo.BasicDetails):
+    class PersonCreated(AggregateEvent, vo.BasicDetailsFields):
         event_type: str = "PERSON_CREATED"
         main_id: vo.Identification | None
         emergency_contact: vo.EmergencyContact
@@ -34,14 +34,14 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
 
         def handle(self, aggregate: "Person"):
             aggregate.mark_created_by(self.created_by)
-            aggregate.basic_details = vo.BasicDetails(
+            aggregate.basic_details = vo.BasicDetailsFields(
                 name=self.name,
                 surname=self.surname,
                 alias=self.alias,
                 birthdate=self.birthdate,
                 sex=self.sex,
                 genre=self.genre,
-                responsible=self.responsible,
+                responsible=vo.Responsible(id=self.responsible),
             )
             aggregate.emergency_contact = self.emergency_contact
             aggregate.main_id = self.main_id
@@ -83,24 +83,24 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
             aggregate.photo = self.photo
 
     @dataclass
-    class UpdateBasicDetailsCommand(vo.BasicDetails):
+    class UpdateBasicDetailsCommand(vo.BasicDetailsFields):
         updated_by: vo.UserId
 
     @dataclass(kw_only=True)
-    class BasicDetailsUpdated(AggregateEvent, vo.BasicDetails):
+    class BasicDetailsUpdated(AggregateEvent, vo.BasicDetailsFields):
         event_type: str = "BASIC_DETAILS_UPDATED"
         updated_by: vo.UserId
 
         def handle(self, aggregate: "Person"):
             aggregate.mark_updated_by(self.updated_by)
-            aggregate.basic_details = vo.BasicDetails(
+            aggregate.basic_details = vo.BasicDetailsFields(
                 name=self.name,
                 surname=self.surname,
                 alias=self.alias,
                 birthdate=self.birthdate,
                 sex=self.sex,
                 genre=self.genre,
-                responsible=self.responsible,
+                responsible=vo.Responsible(id=self.responsible),
             )
 
     enrollment: vo.Enrollment

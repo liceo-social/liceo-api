@@ -57,6 +57,9 @@ def test_save_person_successfully(
     assert reloaded.basic_details.sex
     assert reloaded.basic_details.birthdate
     assert reloaded.basic_details.genre
+    assert reloaded.basic_details.responsible
+    assert reloaded.basic_details.responsible.id.id
+    assert reloaded.basic_details.responsible.full_name
     # emergency contact
     assert reloaded.emergency_contact.type
     assert reloaded.emergency_contact.relationship

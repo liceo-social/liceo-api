@@ -3,7 +3,7 @@ from liceo.infra.domain.error import ValidationError
 from ..domain import vo
 
 
-def check_basic_details(details: vo.BasicDetails):
+def check_basic_details(details: vo.BasicDetailsFields):
     if not (details.name and details.name.strip()):
         raise ValidationError(field="basic_details.name")
 
