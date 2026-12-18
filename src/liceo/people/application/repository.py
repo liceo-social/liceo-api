@@ -53,7 +53,7 @@ class PersonRepository(ABC):
         pass
 
     @abstractmethod
-    def update_person_photo(self, person_id: str, photo_id: str) -> vo.PersonId:
+    def update_person_photo(self,version: int,  person_id: str, photo_id: str) -> vo.PersonId:
         pass
 
     @abstractmethod

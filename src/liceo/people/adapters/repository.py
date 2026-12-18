@@ -266,10 +266,10 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
         )
         return id
 
-    def update_person_photo(self, person_id: str, photo_id: str) -> vo.PersonId:
+    def update_person_photo(self, version: int, person_id: str, photo_id: str) -> vo.PersonId:
         self._get_connection().execute(
             sql=self.resolve_sql(self.update_person_photo),
-            params={"person_id": person_id, "photo_id": photo_id},
+            params={"version": version, "person_id": person_id, "photo_id": photo_id},
         )
         return vo.PersonId(id=person_id)
 

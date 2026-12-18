@@ -241,5 +241,7 @@ def test_change_person_photo_successfully(
         get_change_photo_input(saved.id.id, admin_user_id)
     )
 
-    assert updated._version == 3
-    assert updated.photo
+    reloaded = person_service.load_person(updated.id)
+
+    assert reloaded._version == 3
+    assert reloaded.photo

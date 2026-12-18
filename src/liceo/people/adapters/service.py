@@ -129,13 +129,13 @@ class DatabasePersonService(service.PersonService, AbstractService):
         photo_file = self.repository.add_person_file(
             self.get_person_file_dto(person, input)
         )
-        # update domain table (person)
-        self.repository.update_person_photo(
-            person_id=person.id.id, photo_id=photo_file.id
-        )
         # update domain entity (person aggregate)
         person = person.change_photo(
             mappers.Edit.photo_file_to_change_photo_cmd(photo_file)
+        )
+        # update domain table (person)
+        self.repository.update_person_photo(
+            version=person._version, person_id=person.id.id, photo_id=photo_file.id
         )
         # return entity domain updated
         self.event_store.append(person)
