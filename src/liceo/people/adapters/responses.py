@@ -1,8 +1,9 @@
 from dataclasses import dataclass
 from datetime import datetime
-from pydantic import BaseModel, field_serializer
+
 from fastapi import status
 from fastapi.responses import Response, StreamingResponse
+from pydantic import BaseModel, field_serializer
 
 from liceo.infra.domain.vo import Paged
 
@@ -153,3 +154,31 @@ class LoadPersonResponse(BaseResponse):
                 full_name=person.basic_details.responsible.full_name,
             ),
         )
+
+
+class ContactItemResponse(BaseResponse):
+    id: str
+    name: str | None
+    type: str
+    relationship: str
+    value: str
+    notes: str | None
+    is_emergency: bool
+
+    @staticmethod
+    def from_vo(contact: vo.Contact) -> "ContactItemResponse":
+        return ContactItemResponse(
+            id=contact.id.id,
+            name=contact.name,
+            relationship=contact.relationship.value,
+            type=contact.type.value,
+            value=contact.value,
+            notes=contact.notes,
+            is_emergency=contact.is_emergency,
+        )
+
+
+class GetContactsResponse(BaseResponse):
+    @staticmethod
+    def from_vo(contacts: list[vo.Contact]) -> list[ContactItemResponse]:
+        return [ContactItemResponse.from_vo(item) for item in contacts]

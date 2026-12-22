@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from ..application import dtos, service
 from ..domain import entities, vo
 
@@ -19,6 +21,7 @@ class Create:
     @staticmethod
     def from_input_to_create_person_command(
         id: vo.PersonId,
+        contact_id: vo.ContactId,
         input: service.CreatePersonInput,
         is_responsible_from_projects: bool,
     ):
@@ -35,7 +38,7 @@ class Create:
                 value=input.official_id_value,
                 expiration_date=input.official_id_expiration_date,
             ),
-            emergency_contact=Create.from_dto_to_emergency_contact(input),
+            emergency_contact=Create.from_dto_to_emergency_contact(input, contact_id),
             projects=[vo.ProjectId(p) for p in input.projects],
             responsible=vo.UserId(input.responsible),
             is_responsible_from_projects=is_responsible_from_projects,
@@ -44,13 +47,20 @@ class Create:
         )
 
     @staticmethod
-    def from_dto_to_emergency_contact(input: service.CreatePersonInput):
-        return vo.EmergencyContact(
+    def from_dto_to_emergency_contact(
+        input: service.CreatePersonInput, contact_id: vo.ContactId
+    ):
+        return vo.Contact(
+            id=contact_id,
+            person_id=None,
             name=input.emergency_contact_name,
             type=vo.ContactType(input.emergency_contact_type),
+            is_emergency=True,
             value=input.emergency_contact_value,
             relationship=vo.ContactRelationship(input.emergency_contact_relationship),
             notes=input.emergency_contact_notes,
+            created_by=vo.UserId(input.created_by),
+            created_at=datetime.now(),
         )
 
     @staticmethod

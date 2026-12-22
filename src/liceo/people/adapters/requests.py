@@ -177,3 +177,20 @@ class LoadBasicDetailsRequest(BaseModel):
 
     def get_person_id(self) -> vo.PersonId:
         return vo.PersonId(self.id)
+
+
+class GetContactsRequest(BaseModel):
+    id: str
+
+    def get_person_id(self) -> vo.PersonId:
+        return vo.PersonId(self.id)
+
+
+class DeleteContactRequest(BaseModel):
+    person_id: str
+    contact_id: str
+
+    def to_input(self) -> service.DeleteContactInput:
+        return service.DeleteContactInput(
+            person_id=self.person_id, contact_id=self.contact_id
+        )

@@ -3,8 +3,19 @@ from datetime import datetime
 import pytest
 
 from liceo.infra.domain.error import ValidationError
+from liceo.people.domain import errors
 from liceo.people.domain.entities import Person
-from liceo.people.domain.vo import Genre, PersonId, ProjectId, Sex, UserId
+from liceo.people.domain.vo import (
+    Contact,
+    ContactId,
+    ContactRelationship,
+    ContactType,
+    Genre,
+    PersonId,
+    ProjectId,
+    Sex,
+    UserId,
+)
 
 from . import fixtures
 
@@ -141,3 +152,112 @@ def test_update_basic_details_succeeds():
     assert person
     assert person.basic_details.responsible.id.id == "id2"
     assert len(person._events) == 3
+
+
+def test_delete_contact_successfully():
+    person = Person.create(
+        Person.CreatePersonCommand(
+            id=PersonId("person-id"),
+            name="John",
+            surname="Perez Doe",
+            alias="reckless",
+            birthdate=datetime.fromisocalendar(1980, 1, 1),
+            sex=Sex.MALE,
+            genre=Genre.HETERO,
+            main_id=fixtures.create_main_id(),
+            emergency_contact=fixtures.create_emergency_contact(),
+            responsible=UserId(id="responsible-id"),
+            is_responsible_from_projects=True,
+            created_by=UserId(id="user-id"),
+            projects=[ProjectId(id="project_id")],
+            enrolled_at=datetime.now(),
+        )
+    )
+
+    initial_emergency_contact_id = person.emergency_contact.id.id
+
+    person.add_contact(
+        Person.AddContactCommand(
+            id=ContactId("contact-id-2"),
+            name="another-contact",
+            type=ContactType.SOCIAL,
+            relationship=ContactRelationship.FRIEND,
+            value="@friend",
+            notes="notes",
+            is_emergency=False,
+            added_by=UserId("admin"),
+        )
+    )
+
+    assert len(person.contacts) == 2
+    assert person._version == 3
+    assert person.emergency_contact.id.id == initial_emergency_contact_id
+
+
+def test_delete_contact_fails_because_only_one_contact():
+    with pytest.raises(errors.ThereMustBeAtLeastOneContact):
+        person = Person.create(
+            Person.CreatePersonCommand(
+                id=PersonId("person-id"),
+                name="John",
+                surname="Perez Doe",
+                alias="reckless",
+                birthdate=datetime.fromisocalendar(1980, 1, 1),
+                sex=Sex.MALE,
+                genre=Genre.HETERO,
+                main_id=fixtures.create_main_id(),
+                emergency_contact=fixtures.create_emergency_contact(),
+                responsible=UserId(id="responsible-id"),
+                is_responsible_from_projects=True,
+                created_by=UserId(id="user-id"),
+                projects=[ProjectId(id="project_id")],
+                enrolled_at=datetime.now(),
+            )
+        )
+
+        person.delete_contact(
+            Person.DeleteContactCommand(
+                contact_id=person.emergency_contact.id, deleted_by=UserId(id="user-id")
+            )
+        )
+
+
+def test_delete_contact_fails_because_trying_to_delete_emergency_contact():
+    with pytest.raises(errors.CantDeleteEmergencyContact):
+        person = Person.create(
+            Person.CreatePersonCommand(
+                id=PersonId("person-id"),
+                name="John",
+                surname="Perez Doe",
+                alias="reckless",
+                birthdate=datetime.fromisocalendar(1980, 1, 1),
+                sex=Sex.MALE,
+                genre=Genre.HETERO,
+                main_id=fixtures.create_main_id(),
+                emergency_contact=fixtures.create_emergency_contact(),
+                responsible=UserId(id="responsible-id"),
+                is_responsible_from_projects=True,
+                created_by=UserId(id="user-id"),
+                projects=[ProjectId(id="project_id")],
+                enrolled_at=datetime.now(),
+            )
+        )
+
+        person.add_contact(
+            Person.AddContactCommand(
+                id=ContactId("contact-id-2"),
+                name="another-contact",
+                type=ContactType.SOCIAL,
+                relationship=ContactRelationship.FRIEND,
+                value="@friend",
+                notes="notes",
+                is_emergency=False,
+                added_by=UserId("admin"),
+            )
+        )
+
+        person.delete_contact(
+            Person.DeleteContactCommand(
+                contact_id=person.emergency_contact.id, deleted_by=UserId(id="user-id")
+            )
+        )

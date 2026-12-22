@@ -13,15 +13,20 @@ from liceo.storage.application.storage import Storage
 
 from ..adapters import mappers
 from ..application import service
-from ..application.dtos import (
-    AddPersonFileDTO,
-    FilterPeopleDTO,
-    PersonDTO,
-)
+from ..application.dtos import AddPersonFileDTO, FilterPeopleDTO, PersonDTO
 from ..application.repository import PersonRepository
 from ..domain.entities import Person
-from ..domain.errors import PersonNotFound
-from ..domain.vo import Enrollment, File, PersonId, UserId
+from ..domain.errors import ContactNotFound, PersonNotFound
+from ..domain.vo import (
+    Contact,
+    ContactId,
+    ContactRelationship,
+    ContactType,
+    Enrollment,
+    File,
+    PersonId,
+    UserId,
+)
 
 
 @dataclass
@@ -46,8 +51,10 @@ class DatabasePersonService(service.PersonService, AbstractService):
                 )
             )
         )
+
         return mappers.Create.from_input_to_create_person_command(
             id=self.repository.generate_person_id(),
+            contact_id=self.repository.generate_contact_id(),
             input=input,
             is_responsible_from_projects=is_responsible_from_projects,
         )
@@ -59,9 +66,8 @@ class DatabasePersonService(service.PersonService, AbstractService):
             Person.create(self.get_create_command(input))
         )
         # save emergency contact
-        self.repository.save_person_contact(
-            mappers.Create.create_person_contact_input(saved.id.id, input)
-        )
+        self.repository.save_person_contact(saved.contacts[-1])
+
         # save person emergency contact
         self.repository.save_person_identification(
             mappers.Create.create_person_identification_dto(saved)
@@ -162,3 +168,105 @@ class DatabasePersonService(service.PersonService, AbstractService):
             return
 
         return File(data=self.storage.read(photo.path), content_type=photo.filetype)
+
+    def get_person_contacts(self, id: PersonId) -> list[Contact]:
+        return self.repository.find_all_contacts_by_person(id.id)
+
+    @transactional()
+    def delete_person_contact(self, input: service.DeleteContactInput) -> Contact:
+        person = self.load_person(input.person_id)
+
+        # check person exists
+        if not person:
+            raise PersonNotFound()
+
+        # deleting contact from person
+        person = person.delete_contact(
+            Person.DeleteContactCommand(
+                contact_id=input.contact_id, deleted_by=input.deleted_by
+            )
+        )
+
+        # deleting contact from database
+        self.repository.delete_person_contact(
+            person_id=input.person_id, contact_id=input.contact_id
+        )
+
+        # updating person metadata
+        self.repository.update_person_metadata(person)
+
+        # updating events
+        self.event_store.append(person)
+
+        # return deleted id
+        return input.contact_id
+
+    @transactional()
+    def add_person_contact(self, input: service.AddContactInput) -> ContactId:
+        person = self.repository.load(PersonId(input.person_id))
+
+        if not person:
+            raise PersonNotFound()
+
+        # generate new contact id
+        contact_id = self.repository.generate_contact_id()
+
+        person = person.add_contact(
+            Person.AddContactCommand(
+                added_by=UserId(input.added_by),
+                id=contact_id,
+                name=input.name,
+                type=ContactType(input.type),
+                value=input.value,
+                relationship=ContactRelationship(input.relationship),
+                notes=input.notes,
+                is_emergency=input.is_emergency,
+            )
+        )
+
+        # add contact to database
+        self.repository.save_person_contact(person.contacts[-1])
+
+        # update person metadata
+        self.repository.update_person_metadata(person)
+
+        # add events
+        self.event_store.append(person)
+
+        # return added contact id
+        return contact_id
+
+    @transactional()
+    def update_person_contact(self, input: service.UpdateContactInput) -> ContactId:
+        person = self.repository.load(PersonId(input.person_id))
+
+        if not person:
+            raise PersonNotFound()
+
+        person.update_contact(
+            Person.UpdateContactCommand(
+                contact_id=ContactId(input.contact_id),
+                name=input.name,
+                value=input.value,
+                type=ContactType(input.type),
+                relationship=ContactRelationship(input.relationship),
+                is_emergency=input.is_emergency,
+                notes=input.notes,
+                updated_by=input.updated_by,
+            )
+        )
+
+        # getting contact to be able to persist to database
+        contact_to_update = person._find_contact_by_id(ContactId(input.contact_id))
+
+        # update in database
+        self.repository.save_person_contact(contact_to_update)
+
+        # update person metadata
+        self.repository.update_person_metadata(person)
+
+        # add events
+        self.event_store.append(person)
+
+        # return added contact id
+        return contact_to_update.id

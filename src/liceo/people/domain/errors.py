@@ -1,8 +1,27 @@
-from liceo.infra.domain.error import NotFoundError
-
-from .entities import Person
+from liceo.infra.domain.error import I18Error, NotFoundError
 
 
 class PersonNotFound(NotFoundError):
     def __init__(self):
-        super().__init__(entity_name=Person.__name__)
+        super().__init__(entity_name="Person")
+
+
+class ContactNotFound(NotFoundError):
+    def __init__(self):
+        super().__init__(entity_name="Contact")
+
+
+class ThereMustBeAtLeastOneContact(I18Error):
+    def __init__(self):
+        super().__init__(
+            code="person.error.contacts.at_least_one",
+            message="the person must have at least one contact",
+        )
+
+
+class CantDeleteEmergencyContact(I18Error):
+    def __init__(self):
+        super().__init__(
+            code="person.error.contacts.cant_delete_emergency",
+            message="can't delete emergency contact",
+        )

@@ -119,3 +119,21 @@ def create_download_photo_request(user: UserInfo, id: str = Path()):
 DownloadPhotoRequestDependency = Annotated[
     requests.DownloadPhotoRequest, Depends(create_download_photo_request)
 ]
+
+
+def create_get_contacts_request(id: str = Path()):
+    return requests.GetContactsRequest(id=id)
+
+
+GetContactsRequestDependency = Annotated[
+    requests.GetContactsRequest, Depends(create_get_contacts_request)
+]
+
+
+def create_delete_contact_request(id: str = Path(), contact_id: str = Path()):
+    return requests.DeleteContactRequest(person_id=id, contact_id=contact_id)
+
+
+DeleteContactRequestDependency = Annotated[
+    requests.DeleteContactRequest, Depends(create_delete_contact_request)
+]

@@ -12,12 +12,17 @@ def create_main_id():
 
 
 def create_emergency_contact():
-    return vo.EmergencyContact(
+    return vo.Contact(
+        id=vo.ContactId("contact-id"),
+        person_id=None,
         name=None,
+        is_emergency=True,
         type=vo.ContactType.MOBILE,
         value="0000000",
         notes="Call from 17h ownwards",
         relationship=vo.ContactRelationship.OWN,
+        created_by=vo.UserId("user-id"),
+        created_at=datetime.now(),
     )
 
 

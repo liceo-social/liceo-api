@@ -1,6 +1,8 @@
-import pytest
 from datetime import datetime
-from liceo.projects.domain import entities, vo, errors
+
+import pytest
+
+from liceo.projects.domain import entities, errors, vo
 
 
 def test_create_project_succeeds():

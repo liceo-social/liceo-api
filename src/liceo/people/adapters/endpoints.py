@@ -89,9 +89,61 @@ def update_basic_details(
     dependencies=[has_permission(permissions.PEOPLE_LIST)],
     openapi_extra={**open_api_permissions([permissions.PEOPLE_LIST])},
 )
-def list(
+def list_people(
     request: di.FilteringPeopleRequestDependency, service: di.PersonServiceDependency
 ) -> responses.ListPeopleResponse:
     return responses.ListPeopleResponse.from_dto(
         dto=service.filter_people(request.to_input())
+    )
+
+
+@router.get(
+    path="/{id}/contacts",
+    summary="Gets a given person contacts",
+    dependencies=[has_permission(permissions.PEOPLE_CONTACTS)],
+    openapi_extra={**open_api_permissions([permissions.PEOPLE_CONTACTS])},
+)
+def get_contacts(
+    request: di.GetContactsRequestDependency, service: di.PersonServiceDependency
+) -> list[responses.ContactItemResponse]:
+    return responses.GetContactsResponse.from_vo(
+        service.get_person_contacts(request.get_person_id())
+    )
+
+
+@router.post(
+    path="/{id}/contacts",
+    summary="Adds a new contact to the person",
+    dependencies=[has_permission(permissions.PEOPLE_CONTACTS_ADD)],
+    openapi_extra={**open_api_permissions([permissions.PEOPLE_CONTACTS_ADD])},
+)
+def add_contact(
+    request: object, service: di.PersonServiceDependency
+) -> responses.ContactItemResponse:
+    pass
+
+
+@router.put(
+    path="/{id}/contacts/{contact_id}",
+    summary="Updates a specific person's contact",
+    dependencies=[has_permission(permissions.PEOPLE_CONTACTS_UPDATE)],
+    openapi_extra={**open_api_permissions([permissions.PEOPLE_CONTACTS_UPDATE])},
+)
+def update_contact(
+    request: object, service: di.PersonServiceDependency
+) -> responses.ContactItemResponse:
+    pass
+
+
+@router.delete(
+    path="/{id}/contacts/{contact_id}",
+    summary="Deletes a specific person's contact",
+    dependencies=[has_permission(permissions.PEOPLE_CONTACTS_DELETE)],
+    openapi_extra={**open_api_permissions([permissions.PEOPLE_CONTACTS_DELETE])},
+)
+def delete_contact(
+    request: di.DeleteContactRequestDependency, service: di.PersonServiceDependency
+) -> responses.ContactItemResponse:
+    return responses.ContactItemResponse.from_vo(
+        service.delete_person_contact(request.to_input())
     )

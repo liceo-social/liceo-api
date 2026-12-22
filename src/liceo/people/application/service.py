@@ -75,6 +75,38 @@ class PhotoDownloadInput:
     downloaded_by: str
 
 
+@dataclass
+class AddContactInput:
+    person_id: str
+    added_by: str
+    name: str | None
+    type: str
+    is_emergency: bool
+    relationship: str
+    value: str
+    notes: str | None
+
+
+@dataclass
+class UpdateContactInput:
+    person_id: str
+    contact_id: str
+    updated_by: str
+    name: str | None
+    type: str
+    is_emergency: bool
+    relationship: str
+    value: str
+    notes: str | None
+
+
+@dataclass
+class DeleteContactInput:
+    person_id: vo.PersonId
+    contact_id: vo.ContactId
+    deleted_by: vo.UserId
+
+
 class PersonService(ABC):
     @abstractmethod
     def load_person(self, id: vo.PersonId) -> entities.Person | None:
@@ -100,4 +132,20 @@ class PersonService(ABC):
 
     @abstractmethod
     def download_photo(self, input: PhotoDownloadInput) -> vo.File | None:
+        pass
+
+    @abstractmethod
+    def get_person_contacts(self, id: vo.PersonId) -> list[vo.Contact]:
+        pass
+
+    @abstractmethod
+    def delete_person_contact(self, input: DeleteContactInput) -> vo.Contact:
+        pass
+
+    @abstractmethod
+    def add_person_contact(self, input: AddContactInput) -> vo.ContactId:
+        pass
+
+    @abstractmethod
+    def update_person_contact(self, input: UpdateContactInput) -> vo.ContactId:
         pass

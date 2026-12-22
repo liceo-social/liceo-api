@@ -43,17 +43,17 @@ class PersonRepository(ABC):
         pass
 
     @abstractmethod
-    def generate_contact_id(self) -> vo.PersonContactId:
+    def generate_contact_id(self) -> vo.ContactId:
         pass
 
     @abstractmethod
-    def save_person_contact(
-        self, contact: dtos.CreatePersonContactDTO
-    ) -> vo.PersonContactId | None:
+    def save_person_contact(self, contact: vo.Contact) -> vo.ContactId | None:
         pass
 
     @abstractmethod
-    def update_person_photo(self,version: int,  person_id: str, photo_id: str) -> vo.PersonId:
+    def update_person_photo(
+        self, version: int, person_id: str, photo_id: str
+    ) -> vo.PersonId:
         pass
 
     @abstractmethod
@@ -72,4 +72,18 @@ class PersonRepository(ABC):
     def save_person_enrollment(
         self, person: entities.Person, enrollment: vo.Enrollment
     ) -> vo.Enrollment:
+        pass
+
+    @abstractmethod
+    def find_all_contacts_by_person(self, person_id: vo.PersonId) -> list[vo.Contact]:
+        pass
+
+    @abstractmethod
+    def delete_person_contact(
+        self, person_id: vo.PersonId, contact_id: vo.ContactId
+    ) -> vo.ContactId:
+        pass
+
+    @abstractmethod
+    def update_person_metadata(self, person: entities.Person) -> entities.Person:
         pass

@@ -5,7 +5,7 @@ from liceo.infra.domain.entities import AuditableAggregate
 from liceo.infra.domain.error import ValidationError
 from liceo.labs.sherlock.domain.entities import AggregateEvent
 
-from ..domain import checks, vo
+from ..domain import checks, errors, vo
 
 
 @dataclass(init=False)
@@ -14,7 +14,7 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
     class CreatePersonCommand(vo.BasicDetailsFields):
         id: vo.PersonId
         main_id: vo.Identification | None
-        emergency_contact: vo.EmergencyContact
+        emergency_contact: vo.Contact
         projects: list[vo.ProjectId]
         is_responsible_from_projects: bool
         created_by: vo.UserId
@@ -27,7 +27,7 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
     class PersonCreated(AggregateEvent, vo.BasicDetailsFields):
         event_type: str = "PERSON_CREATED"
         main_id: vo.Identification | None
-        emergency_contact: vo.EmergencyContact
+        emergency_contact: vo.Contact
         projects: list[vo.ProjectId]
         responsible: vo.UserId
         created_by: vo.UserId
@@ -43,7 +43,8 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
                 genre=self.genre,
                 responsible=vo.Responsible(id=self.responsible),
             )
-            aggregate.emergency_contact = self.emergency_contact
+            self.emergency_contact.person_id = aggregate.id
+            aggregate.contacts.append(self.emergency_contact)
             aggregate.main_id = self.main_id
 
             for project_id in self.projects:
@@ -103,17 +104,108 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
                 responsible=vo.Responsible(id=self.responsible),
             )
 
+    @dataclass
+    class AddContactCommand:
+        added_by: vo.UserId
+        id: vo.ContactId
+        name: str | None
+        type: vo.ContactType
+        is_emergency: bool
+        relationship: vo.ContactRelationship
+        value: str
+        notes: str | None
+
+    @dataclass(kw_only=True)
+    class ContactAdded(AggregateEvent):
+        event_type: str = "CONTACT_ADDED"
+        id: vo.ContactId
+        name: str
+        type: vo.ContactType
+        relatioship: vo.ContactRelationship
+        is_emergency: bool
+        value: str
+        notes: str | None
+        added_by: vo.UserId
+
+        def handle(self, aggregate: "Person"):
+            aggregate.contacts.append(
+                vo.Contact(
+                    id=self.id,
+                    person_id=aggregate.id,
+                    name=self.name,
+                    type=self.type,
+                    is_emergency=self.is_emergency,
+                    relationship=self.relatioship,
+                    value=self.value,
+                    notes=self.notes,
+                    created_by=self.added_by,
+                    created_at=datetime.now(),
+                )
+            )
+
+    @dataclass
+    class DeleteContactCommand:
+        contact_id: vo.ContactId
+        deleted_by: vo.UserId
+
+    @dataclass(kw_only=True)
+    class ContactDeleted(AggregateEvent):
+        event_type: str = "CONTACT_DELETED"
+        contact_id: vo.ContactId
+        deleted_by: vo.UserId
+
+        def handle(self, aggregate: "Person"):
+            aggregate.mark_updated_by(self.deleted_by)
+            contact_to_delete = aggregate._find_contact_by_id(self.contact_id)
+
+            if contact_to_delete:
+                aggregate.contacts.remove(contact_to_delete)
+
+    @dataclass
+    class UpdateContactCommand:
+        contact_id: vo.ContactId
+        name: str
+        type: vo.ContactType
+        relationship: vo.ContactRelationship
+        is_emergency: bool
+        notes: str | None
+        value: str
+        updated_by: vo.UserId
+
+    @dataclass(kw_only=True)
+    class ContactUpdated(AggregateEvent):
+        event_type: str = "CONTACT_UPDATED"
+        updated_by: vo.UserId
+        contact_id: vo.ContactId
+        name: str
+        type: vo.ContactType
+        relationship: vo.ContactRelationship
+        is_emergency: bool
+        notes: str | None
+        value: str
+
+        def handle(self, aggregate: "Person"):
+            aggregate.mark_updated_by(self.updated_by)
+            updated = aggregate._find_contact_by_id(self.contact_id)
+            updated.name = self.name
+            updated.value = self.value
+            updated.type = self.type
+            updated.relationship = self.relationship
+            updated.notes = self.notes
+            updated.is_emergency = self.is_emergency
+
     enrollment: vo.Enrollment
-    emergency_contact: vo.EmergencyContact
     basic_details: vo.BasicDetails
     photo: vo.PhotoId
     main_id: vo.Identification | None = field(default=None)
+    contacts: list[vo.Contact] = field(default_factory=list)
     projects: list[vo.ProjectId] = field(default_factory=list)
 
     def __init__(self, id: vo.PersonId, version: int = 0):
         super().__init__(id)
         self._version = version
         self.projects = []
+        self.contacts = []
         self.main_id = None
 
     @staticmethod
@@ -185,9 +277,90 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
             )
         )
 
+    def _find_contact_by_id(self, id: vo.ContactId) -> vo.Contact | None:
+        for contact in self.contacts:
+            if contact.id == id:
+                return contact
+
+        return None
+
+    def add_contact(self, cmd: AddContactCommand):
+        if cmd.relationship != vo.ContactRelationship.OWN and not cmd.name:
+            raise ValidationError("name")
+
+        if cmd.is_emergency:
+            for contact in self.contacts:
+                contact.is_emergency = False
+
+            self.append(
+                Person.EmergencyContactChanged(
+                    changed_by=cmd.added_by, new_emergency_contact_id=cmd.id
+                )
+            )
+
+        return self.append(
+            Person.ContactAdded(
+                id=cmd.id,
+                name=cmd.name,
+                is_emergency=cmd.is_emergency,
+                type=cmd.type,
+                relatioship=cmd.relationship,
+                value=cmd.value,
+                notes=cmd.notes,
+                event_by=cmd.added_by,
+                added_by=cmd.added_by,
+            )
+        )
+
+    def delete_contact(self, cmd: DeleteContactCommand):
+        contact_to_delete = self._find_contact_by_id(cmd.contact_id)
+
+        if not contact_to_delete:
+            raise errors.ContactNotFound()
+
+        if len(self.contacts) == 1:
+            raise errors.ThereMustBeAtLeastOneContact()
+
+        if len(self.contacts) > 1 and contact_to_delete.is_emergency:
+            raise errors.CantDeleteEmergencyContact()
+
+        return self.append(
+            self.ContactDeleted(
+                contact_id=cmd.contact_id,
+                deleted_by=cmd.deleted_by,
+                event_by=cmd.deleted_by,
+            )
+        )
+
+    def update_contact(self, cmd: UpdateContactCommand):
+        contact_to_update = self._find_contact_by_id(cmd.contact_id)
+
+        if not contact_to_update:
+            raise errors.ContactNotFound()
+
+        return self.append(
+            Person.ContactUpdated(
+                contact_id=cmd.contact_id,
+                name=cmd.name,
+                value=cmd.value,
+                type=cmd.type,
+                relationship=cmd.relationship,
+                is_emergency=cmd.is_emergency,
+                notes=cmd.notes,
+                event_by=cmd.updated_by,
+                updated_by=cmd.updated_by,
+            )
+        )
+
     @property
     def active(self) -> bool:
         return self.enrollment.disenrolled_at is not None
+
+    @property
+    def emergency_contact(self) -> vo.Contact | None:
+        for contact in self.contacts:
+            if contact.is_emergency:
+                return contact
 
     @property
     def aggregate_type(self) -> str:

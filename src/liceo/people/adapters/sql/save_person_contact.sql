@@ -23,4 +23,12 @@ VALUES
     :is_emergency,
     :created_at,
     :created_by
-) RETURNING id;
+) 
+ON CONFLICT (id) DO UPDATE SET
+    name=EXCLUDED.name,  
+    type=EXCLUDED.type,
+    value=EXCLUDED.value,
+    relationship=EXCLUDED.relationship,
+    notes=EXCLUDED.notes,
+    is_emergency=EXCLUDED.is_emergency
+RETURNING id;

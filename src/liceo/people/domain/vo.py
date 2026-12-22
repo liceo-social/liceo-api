@@ -17,11 +17,6 @@ class UserId(AggregateId):
 
 
 @dataclass
-class PersonContactId(AggregateId):
-    id: str
-
-
-@dataclass
 class ProjectId(AggregateId):
     id: str
 
@@ -43,12 +38,22 @@ class ContactRelationship(Enum):
 
 
 @dataclass
-class EmergencyContact:
+class ContactId:
+    id: str
+
+
+@dataclass
+class Contact:
+    id: ContactId | None
+    person_id: PersonId | None
     name: str | None
     type: ContactType
+    is_emergency: bool
     relationship: ContactRelationship
     value: str
     notes: str | None
+    created_by: UserId
+    created_at: datetime
 
 
 @dataclass
@@ -147,22 +152,6 @@ class UserId(AggregateId):
 @dataclass
 class PersonId(AggregateId):
     id: str
-
-
-class ContactType(Enum):
-    PHONE = "PHONE"
-    MOBILE = "MOBILE"
-    EMAIL = "EMAIL"
-    SOCIAL = "SOCIAL"
-    OTHER = "OTHER"
-
-
-class ContactRelationship(Enum):
-    FAMILY = "FAMILY"
-    COUPLE = "COUPLE"
-    FRIEND = "FRIEND"
-    OWN = "OWN"
-    OTHER = "OTHER"
 
 
 @dataclass
