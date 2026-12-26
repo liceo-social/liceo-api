@@ -118,9 +118,11 @@ def get_contacts(
     openapi_extra={**open_api_permissions([permissions.PEOPLE_CONTACTS_ADD])},
 )
 def add_contact(
-    request: object, service: di.PersonServiceDependency
-) -> responses.ContactItemResponse:
-    pass
+    request: di.AddContactRequestDependency, service: di.PersonServiceDependency
+) -> responses.CreateContactResponse:
+    return responses.CreateContactResponse.from_vo(
+        service.add_person_contact(request.to_input())
+    )
 
 
 @router.put(
@@ -130,9 +132,11 @@ def add_contact(
     openapi_extra={**open_api_permissions([permissions.PEOPLE_CONTACTS_UPDATE])},
 )
 def update_contact(
-    request: object, service: di.PersonServiceDependency
-) -> responses.ContactItemResponse:
-    pass
+    request: di.UpdateContactRequestDependency, service: di.PersonServiceDependency
+) -> responses.UpdateContactResponse:
+    return responses.ContactItemResponse.from_vo(
+        service.update_person_contact(request.to_input())
+    )
 
 
 @router.delete(
@@ -143,7 +147,7 @@ def update_contact(
 )
 def delete_contact(
     request: di.DeleteContactRequestDependency, service: di.PersonServiceDependency
-) -> responses.ContactItemResponse:
+) -> responses.DeleteContactResponse:
     return responses.ContactItemResponse.from_vo(
         service.delete_person_contact(request.to_input())
     )

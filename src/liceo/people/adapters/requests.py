@@ -186,6 +186,51 @@ class GetContactsRequest(BaseModel):
         return vo.PersonId(self.id)
 
 
+class ContactFields(BaseModel):
+    name: str | None
+    type: str
+    is_emergency: bool
+    relationship: str
+    value: str
+    notes: str | None
+
+
+class AddContactRequest(ContactFields):
+    person_id: str
+    added_by: str
+
+    def to_input(self) -> service.AddContactInput:
+        return service.AddContactInput(
+            person_id=self.person_id,
+            added_by=self.added_by,
+            name=self.name,
+            type=self.type,
+            is_emergency=self.is_emergency,
+            relationship=self.relationship,
+            value=self.value,
+            notes=self.notes,
+        )
+
+
+class UpdateContactRequest(ContactFields):
+    person_id: str
+    contact_id: str
+    updated_by: str
+
+    def to_input(self) -> service.UpdateContactInput:
+        return service.UpdateContactInput(
+            person_id=self.person_id,
+            updated_by=self.updated_by,
+            name=self.name,
+            type=self.type,
+            is_emergency=self.is_emergency,
+            relationship=self.relationship,
+            value=self.value,
+            notes=self.notes,
+            contact_id=self.contact_id,
+        )
+
+
 class DeleteContactRequest(BaseModel):
     person_id: str
     contact_id: str

@@ -115,6 +115,9 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
             sql=self.resolve_sql(self.load), params={"id": id.id}
         )
 
+        if not row:
+            return None
+
         person = RowMapper.from_row_to_person(row)
         person.contacts = self.find_all_contacts_by_person(id)
         person.projects = self.find_all_project_ids_by_person_id(id)

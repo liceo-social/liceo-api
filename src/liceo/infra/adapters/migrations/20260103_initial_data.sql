@@ -98,6 +98,9 @@ INSERT INTO liceo_permissions (id, name, description) VALUES ('hWuU6mFGoARwrXqDy
 INSERT INTO liceo_permissions (id, name, description) VALUES ('RbSBSjYGonyzSZsutsdK8d', 'PEOPLE_UPDATE_BASIC_DETAILS', 'allows to update person basic details');
 INSERT INTO liceo_permissions (id, name, description) VALUES ('FxHh98UhkgCH7PGppQMuEE', 'PEOPLE_LOAD_BASIC_DETAILS', 'allows to update person basic details');
 INSERT INTO liceo_permissions (id, name, description) VALUES ('QLuTmSyjLkGShH4Br2Csu7', 'PEOPLE_CONTACTS', 'allows to get a person contacts');
+INSERT INTO liceo_permissions (id, name, description) VALUES ('5w4jSaVux5PHB6KCADfEcn', 'PEOPLE_CONTACTS_ADD', 'allows to add a contact to a person');
+INSERT INTO liceo_permissions (id, name, description) VALUES ('oU6UzHMW7vQmH5XD4XwDAV', 'PEOPLE_CONTACTS_UPDATE', 'allows to update a person contact');
+INSERT INTO liceo_permissions (id, name, description) VALUES ('7kjX5vbdA9LV8z3Vwfp5fd', 'PEOPLE_CONTACTS_DELETE', 'allows to delete a contact from a person');
 
 
 -- PROJECTS
@@ -204,6 +207,12 @@ INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeG
 INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeGLfmboVS7PkXC', 'FxHh98UhkgCH7PGppQMuEE');
 -- ADMIN/PEOPLE_CONTACTS
 INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeGLfmboVS7PkXC', 'QLuTmSyjLkGShH4Br2Csu7');
+-- ADMIN/PEOPLE_CONTACTS_ADD
+INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeGLfmboVS7PkXC', '5w4jSaVux5PHB6KCADfEcn');
+-- ADMIN/PEOPLE_CONTACTS_UPDATE
+INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeGLfmboVS7PkXC', 'oU6UzHMW7vQmH5XD4XwDAV');
+-- ADMIN/PEOPLE_CONTACTS_DELETE
+INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeGLfmboVS7PkXC', '7kjX5vbdA9LV8z3Vwfp5fd');
 
 -- ADMIN/PROJECTS_CREATE
 INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeGLfmboVS7PkXC', 'mgewHChKbk5rAbbc5fAnQU');

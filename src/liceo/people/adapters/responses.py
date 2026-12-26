@@ -182,3 +182,27 @@ class GetContactsResponse(BaseResponse):
     @staticmethod
     def from_vo(contacts: list[vo.Contact]) -> list[ContactItemResponse]:
         return [ContactItemResponse.from_vo(item) for item in contacts]
+
+
+class CreateContactResponse(BaseModel):
+    id: str
+
+    @staticmethod
+    def from_vo(id: vo.ContactId):
+        return CreateContactResponse(id=id.id)
+
+
+class UpdateContactResponse(BaseModel):
+    id: str
+
+    @staticmethod
+    def from_vo(id: vo.ContactId):
+        return UpdateContactResponse(id=id.id)
+
+
+class DeleteContactResponse(BaseModel):
+    id: str
+
+    @staticmethod
+    def from_vo(id: vo.ContactId):
+        return DeleteContactResponse(id=id.id)

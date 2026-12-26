@@ -137,3 +137,47 @@ def create_delete_contact_request(id: str = Path(), contact_id: str = Path()):
 DeleteContactRequestDependency = Annotated[
     requests.DeleteContactRequest, Depends(create_delete_contact_request)
 ]
+
+
+def create_create_contact_request(
+    user: UserInfo, contact: requests.ContactFields = Body(), id: str = Path()
+):
+    return requests.AddContactRequest(
+        person_id=id,
+        added_by=user.id,
+        name=contact.name,
+        type=contact.type,
+        relationship=contact.relationship,
+        is_emergency=contact.is_emergency,
+        value=contact.value,
+        notes=contact.notes,
+    )
+
+
+AddContactRequestDependency = Annotated[
+    requests.AddContactRequest, Depends(create_create_contact_request)
+]
+
+
+def create_update_contact_request(
+    user: UserInfo,
+    contact: requests.ContactFields = Body(),
+    id: str = Path(),
+    contact_id: str = Path(),
+):
+    return requests.UpdateContactRequest(
+        person_id=id,
+        contact_id=contact_id,
+        updated_by=user.id,
+        name=contact.name,
+        type=contact.type,
+        relationship=contact.relationship,
+        is_emergency=contact.is_emergency,
+        value=contact.value,
+        notes=contact.notes,
+    )
+
+
+UpdateContactRequestDependency = Annotated[
+    requests.UpdateContactRequest, Depends(create_update_contact_request)
+]
