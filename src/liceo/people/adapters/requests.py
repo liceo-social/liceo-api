@@ -239,3 +239,26 @@ class DeleteContactRequest(BaseModel):
         return service.DeleteContactInput(
             person_id=self.person_id, contact_id=self.contact_id
         )
+
+
+class ShowContactRequest(BaseModel):
+    id: str
+    contact_id: str
+
+    def to_input(self):
+        return service.GetContactInput(
+            person_id=vo.PersonId(self.id), contact_id=vo.ContactId(self.contact_id)
+        )
+
+
+class ChangeEmergencyContactRequest(BaseModel):
+    id: str
+    contact_id: str
+    changed_by: str
+
+    def to_input(self) -> service.ChangeEmergencyContactInput:
+        return service.ChangeEmergencyContactInput(
+            person_id=vo.PersonId(self.id),
+            contact_id=vo.ContactId(self.contact_id),
+            changed_by=vo.UserId(self.changed_by),
+        )

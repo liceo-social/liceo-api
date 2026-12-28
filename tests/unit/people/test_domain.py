@@ -261,3 +261,58 @@ def test_delete_contact_fails_because_trying_to_delete_emergency_contact():
                 contact_id=person.emergency_contact.id, deleted_by=UserId(id="user-id")
             )
         )
+
+
+def test_change_emergency_contact_successfully():
+    person = Person.create(
+        Person.CreatePersonCommand(
+            id=PersonId("person-id"),
+            name="John",
+            surname="Perez Doe",
+            alias="reckless",
+            birthdate=datetime.fromisocalendar(1980, 1, 1),
+            sex=Sex.MALE,
+            genre=Genre.HETERO,
+            main_id=fixtures.create_main_id(),
+            emergency_contact=fixtures.create_emergency_contact(),
+            responsible=UserId(id="responsible-id"),
+            is_responsible_from_projects=True,
+            created_by=UserId(id="user-id"),
+            projects=[ProjectId(id="project_id")],
+            enrolled_at=datetime.now(),
+        )
+    )
+
+    # getting ids to use later in asserts
+    initial_emergency_contact = person.emergency_contact
+    latest_contact_id = ContactId("contact-id-2")
+
+    person.add_contact(
+        Person.AddContactCommand(
+            id=latest_contact_id,
+            name="another-contact",
+            type=ContactType.SOCIAL,
+            relationship=ContactRelationship.FRIEND,
+            value="@friend",
+            notes="notes",
+            is_emergency=False,
+            added_by=UserId("admin"),
+        )
+    )
+
+    # although we've added a new contact, emergency contact remains the same
+    assert person.emergency_contact.id == initial_emergency_contact.id
+
+    # changing emergency contact
+    person = person.change_emergency_contact(Person.ChangeEmergencyContactCommand(
+        changed_by=UserId("admin"),
+        new_emergency_contact=latest_contact_id
+    ))
+
+    # new events have been added
+    assert person._version == 4
+
+    # and emergency contact has changed
+    assert person.emergency_contact.id == latest_contact_id
+    assert person.emergency_contact.is_emergency
+    assert initial_emergency_contact.is_emergency == False

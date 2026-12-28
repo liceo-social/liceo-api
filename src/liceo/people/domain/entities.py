@@ -194,6 +194,24 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
             updated.notes = self.notes
             updated.is_emergency = self.is_emergency
 
+
+    @dataclass
+    class ChangeEmergencyContactCommand:
+        changed_by: vo.UserId
+        new_emergency_contact: vo.ContactId
+
+    @dataclass(kw_only=True)
+    class EmergencyContactChanged(AggregateEvent):
+        event_type: str = "CONTACT_EMERGENCY_CHANGED"
+        changed_by: vo.UserId
+        previous_emergency_contact: vo.ContactId
+        new_emergency_contact: vo.ContactId
+
+        def handle(self, aggregate: "Person"):
+            aggregate.mark_updated_by(self.changed_by)
+            aggregate._find_contact_by_id(self.previous_emergency_contact).is_emergency = False
+            aggregate._find_contact_by_id(self.new_emergency_contact).is_emergency = True
+
     enrollment: vo.Enrollment
     basic_details: vo.BasicDetails
     photo: vo.PhotoId
@@ -351,6 +369,20 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
                 updated_by=cmd.updated_by,
             )
         )
+
+    def change_emergency_contact(self, cmd: ChangeEmergencyContactCommand):
+        current_emergency_contact_id = self.emergency_contact.id
+        contact_to_update = self._find_contact_by_id(cmd.new_emergency_contact)
+
+        if not contact_to_update:
+            raise errors.ContactNotFound()
+        
+        return self.append(Person.EmergencyContactChanged(
+            changed_by=cmd.changed_by,
+            event_by=cmd.changed_by,
+            previous_emergency_contact=current_emergency_contact_id,
+            new_emergency_contact=contact_to_update.id
+        ))
 
     @property
     def active(self) -> bool:

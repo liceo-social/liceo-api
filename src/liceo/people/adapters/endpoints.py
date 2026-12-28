@@ -19,7 +19,7 @@ router = specs.create_router()
     dependencies=[has_permission(permissions.PEOPLE_CREATE)],
     openapi_extra={**open_api_permissions([permissions.PEOPLE_CREATE])},
 )
-def create(
+def add_person(
     request: di.CreatePersonRequestDependency, service: di.PersonServiceDependency
 ) -> responses.CreatePersonResponse | None:
     return responses.CreatePersonResponse.from_person(
@@ -61,7 +61,7 @@ def download_photo(
     dependencies=[has_permission(permissions.PEOPLE_LOAD_BASIC_DETAILS)],
     openapi_extra={**open_api_permissions([permissions.PEOPLE_LOAD_BASIC_DETAILS])},
 )
-def load(
+def show_person(
     request: di.LoadBasicDetailsRequestDependency, service: di.PersonServiceDependency
 ) -> responses.LoadPersonResponse | None:
     return responses.LoadPersonResponse.from_person(
@@ -75,7 +75,7 @@ def load(
     dependencies=[has_permission(permissions.PEOPLE_UPDATE_BASIC_DETAILS)],
     openapi_extra={**open_api_permissions([permissions.PEOPLE_UPDATE_BASIC_DETAILS])},
 )
-def update_basic_details(
+def update_person_basic_details(
     request: di.UpdateBasicDetailsRequestDependency, service: di.PersonServiceDependency
 ) -> responses.UpdateBasicDetailsResponse | None:
     return responses.UpdateBasicDetailsResponse.from_entity(
@@ -103,7 +103,7 @@ def list_people(
     dependencies=[has_permission(permissions.PEOPLE_CONTACTS)],
     openapi_extra={**open_api_permissions([permissions.PEOPLE_CONTACTS])},
 )
-def get_contacts(
+def list_contacts(
     request: di.GetContactsRequestDependency, service: di.PersonServiceDependency
 ) -> list[responses.ContactItemResponse]:
     return responses.GetContactsResponse.from_vo(
@@ -125,6 +125,20 @@ def add_contact(
     )
 
 
+@router.get(
+    path="/{id}/contacts/{contact_id}",
+    summary="Gets a specific person contact",
+    dependencies=[has_permission(permissions.PEOPLE_CONTACTS_SHOW)],
+    openapi_extra={**open_api_permissions([permissions.PEOPLE_CONTACTS_SHOW])},
+)
+def show_contact(
+    request: di.ShowContactRequestDependency, service: di.PersonServiceDependency
+) -> responses.ContactItemResponse:
+    return responses.ContactItemResponse.from_vo(
+        service.get_person_contact(request.to_input())
+    )
+
+
 @router.put(
     path="/{id}/contacts/{contact_id}",
     summary="Updates a specific person's contact",
@@ -134,8 +148,25 @@ def add_contact(
 def update_contact(
     request: di.UpdateContactRequestDependency, service: di.PersonServiceDependency
 ) -> responses.UpdateContactResponse:
-    return responses.ContactItemResponse.from_vo(
+    return responses.UpdateContactResponse.from_vo(
         service.update_person_contact(request.to_input())
+    )
+
+
+@router.put(
+    path="/{id}/contacts/{contact_id}/is_emergency",
+    summary="Marks a specific person's contact as emergency contact (swaps the previous with the new one)",
+    dependencies=[has_permission(permissions.PEOPLE_CONTACTS_CHANGE_EMERGENCY)],
+    openapi_extra={
+        **open_api_permissions([permissions.PEOPLE_CONTACTS_CHANGE_EMERGENCY])
+    },
+)
+def update_contact_as_emergency(
+    request: di.ChangeEmergencyContactRequestDependency,
+    service: di.PersonServiceDependency,
+) -> responses.ChangeEmergencyContactResponse:
+    return responses.ChangeEmergencyContactResponse.from_vo(
+        service.change_person_emergency_contact(request.to_input())
     )
 
 

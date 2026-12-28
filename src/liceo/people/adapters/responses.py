@@ -158,6 +158,7 @@ class LoadPersonResponse(BaseResponse):
 
 class ContactItemResponse(BaseResponse):
     id: str
+    person_id: str
     name: str | None
     type: str
     relationship: str
@@ -169,6 +170,7 @@ class ContactItemResponse(BaseResponse):
     def from_vo(contact: vo.Contact) -> "ContactItemResponse":
         return ContactItemResponse(
             id=contact.id.id,
+            person_id=contact.person_id.id,
             name=contact.name,
             relationship=contact.relationship.value,
             type=contact.type.value,
@@ -206,3 +208,11 @@ class DeleteContactResponse(BaseModel):
     @staticmethod
     def from_vo(id: vo.ContactId):
         return DeleteContactResponse(id=id.id)
+
+
+class ChangeEmergencyContactResponse(BaseModel):
+    id: str
+
+    @staticmethod
+    def from_vo(id: vo.ContactId):
+        return ChangeEmergencyContactResponse(id=id.id)

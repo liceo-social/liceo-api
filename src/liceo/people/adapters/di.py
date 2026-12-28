@@ -181,3 +181,28 @@ def create_update_contact_request(
 UpdateContactRequestDependency = Annotated[
     requests.UpdateContactRequest, Depends(create_update_contact_request)
 ]
+
+
+def create_show_contact_request(
+    id: str = Path(), contact_id: str = Path()
+) -> requests.ShowContactRequest:
+    return requests.ShowContactRequest(id=id, contact_id=contact_id)
+
+
+ShowContactRequestDependency = Annotated[
+    requests.ShowContactRequest, Depends(create_show_contact_request)
+]
+
+
+def create_change_emergency_contact_request(
+    user: UserInfo, id: str = Path(), contact_id: str = Path()
+):
+    return requests.ChangeEmergencyContactRequest(
+        id=id, contact_id=contact_id, changed_by=user.id
+    )
+
+
+ChangeEmergencyContactRequestDependency = Annotated[
+    requests.ChangeEmergencyContactRequest,
+    Depends(create_change_emergency_contact_request),
+]

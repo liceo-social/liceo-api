@@ -107,6 +107,18 @@ class DeleteContactInput:
     deleted_by: vo.UserId
 
 
+@dataclass
+class GetContactInput:
+    person_id: vo.PersonId
+    contact_id: vo.ContactId
+
+@dataclass
+class ChangeEmergencyContactInput:
+    person_id: vo.PersonId
+    contact_id: vo.ContactId
+    changed_by: vo.UserId
+
+
 class PersonService(ABC):
     @abstractmethod
     def load_person(self, id: vo.PersonId) -> entities.Person | None:
@@ -138,6 +150,11 @@ class PersonService(ABC):
     def get_person_contacts(self, id: vo.PersonId) -> list[vo.Contact]:
         pass
 
+
+    @abstractmethod
+    def get_person_contact(self, input: GetContactInput)-> vo.Contact:
+        pass
+
     @abstractmethod
     def delete_person_contact(self, input: DeleteContactInput) -> vo.Contact:
         pass
@@ -148,4 +165,8 @@ class PersonService(ABC):
 
     @abstractmethod
     def update_person_contact(self, input: UpdateContactInput) -> vo.ContactId:
+        pass
+
+    @abstractmethod
+    def change_person_emergency_contact(self, input: ChangeEmergencyContactInput)-> vo.ContactId:
         pass
