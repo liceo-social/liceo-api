@@ -61,7 +61,10 @@ class RowMapper:
         return vo.FileMetadata(id=row["id"], path=row["path"], filetype=row["filetype"])
 
     @staticmethod
-    def from_row_to_contact(row: dict) -> vo.Contact:
+    def from_row_to_contact(row: dict | None) -> vo.Contact | None:
+        if not row:
+            return
+
         return vo.Contact(
             id=vo.ContactId(id=row["id"]),
             person_id=vo.PersonId(id=row["person_id"]),
@@ -114,6 +117,9 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
         row = self._get_connection().one(
             sql=self.resolve_sql(self.load), params={"id": id.id}
         )
+
+        if not row:
+            return None
 
         person = RowMapper.from_row_to_person(row)
         person.contacts = self.find_all_contacts_by_person(id)
@@ -318,9 +324,25 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
         )
         return enrollment
 
-    @sql(RowMapper.from_row_list_to_contacts)
     def find_all_contacts_by_person(self, person_id: vo.PersonId) -> list[vo.Contact]:
-        return []
+        rows = self._get_connection().all(
+            sql=self.resolve_sql(self.find_all_contacts_by_person),
+            params={"person_id": person_id.id},
+            optimize_params=False,
+        )
+
+        return RowMapper.from_row_list_to_contacts(rows)
+
+    def find_contact_by_person_and_id(
+        self, person_id: str, contact_id: str
+    ) -> vo.Contact | None:
+        row = self._get_connection().one(
+            sql=self.resolve_sql(self.find_contact_by_person_and_id),
+            params={"person_id": person_id, "id": contact_id},
+            optimize_params=False,
+        )
+
+        return RowMapper.from_row_to_contact(row)
 
     def delete_person_contact(
         self, person_id: vo.PersonId, contact_id: vo.ContactId
@@ -331,14 +353,16 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
         )
 
         return contact_id
-
     def update_person_metadata(self, person: entities.Person) -> entities.Person:
+
         self._get_connection().execute(
             sql=self.resolve_sql(self.update_person_metadata),
             params={
+                "id": person.id.id,
                 "last_updated_by": person.last_updated_by.id,
                 "last_updated_at": person.last_updated_at,
                 "version": person._version,
             },
+            optimize_params=False
         )
         return person

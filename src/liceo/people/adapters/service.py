@@ -170,7 +170,17 @@ class DatabasePersonService(service.PersonService, AbstractService):
         return File(data=self.storage.read(photo.path), content_type=photo.filetype)
 
     def get_person_contacts(self, id: PersonId) -> list[Contact]:
-        return self.repository.find_all_contacts_by_person(id.id)
+        return self.repository.find_all_contacts_by_person(id)
+
+    def get_person_contact(self, input: service.GetContactInput) -> Contact:
+        contact = self.repository.find_contact_by_person_and_id(
+            input.person_id.id, input.contact_id.id
+        )
+
+        if not contact:
+            raise ContactNotFound()
+
+        return contact
 
     @transactional()
     def delete_person_contact(self, input: service.DeleteContactInput) -> Contact:
@@ -224,8 +234,9 @@ class DatabasePersonService(service.PersonService, AbstractService):
             )
         )
 
-        # add contact to database
-        self.repository.save_person_contact(person.contacts[-1])
+        # persist person's contacts changes
+        for contact in person.contacts:
+            self.repository.save_person_contact(contact)
 
         # update person metadata
         self.repository.update_person_metadata(person)
@@ -252,15 +263,16 @@ class DatabasePersonService(service.PersonService, AbstractService):
                 relationship=ContactRelationship(input.relationship),
                 is_emergency=input.is_emergency,
                 notes=input.notes,
-                updated_by=input.updated_by,
+                updated_by=UserId(input.updated_by),
             )
         )
 
         # getting contact to be able to persist to database
         contact_to_update = person._find_contact_by_id(ContactId(input.contact_id))
 
-        # update in database
-        self.repository.save_person_contact(contact_to_update)
+        # persist person's contacts changes
+        for contact in person.contacts:
+            self.repository.save_person_contact(contact)
 
         # update person metadata
         self.repository.update_person_metadata(person)
@@ -270,3 +282,41 @@ class DatabasePersonService(service.PersonService, AbstractService):
 
         # return added contact id
         return contact_to_update.id
+
+    @transactional()
+    def change_person_emergency_contact(
+        self, input: service.ChangeEmergencyContactInput
+    ) -> ContactId:
+        person = self.repository.load(input.person_id)
+
+        if not person:
+            raise PersonNotFound()
+
+        # getting ref of previous to persist update later on
+        previous = person.emergency_contact
+
+        # if previous and expected are equals nothing to do
+        if previous.id == input.contact_id:
+            return input.contact_id
+
+        # ensure business restrictions
+        person.change_emergency_contact(
+            Person.ChangeEmergencyContactCommand(
+                changed_by=input.changed_by, new_emergency_contact=input.contact_id
+            )
+        )
+
+        # update person metadata
+        self.repository.update_person_metadata(person)
+
+        # add events
+        self.event_store.append(person)
+
+        # update previous
+        self.repository.save_person_contact(previous)
+
+        # update new emergency contact
+        self.repository.save_person_contact(person.emergency_contact)
+
+        # if everything went ok we return the new emergency contact id
+        return input.contact_id
