@@ -234,8 +234,9 @@ class DatabasePersonService(service.PersonService, AbstractService):
             )
         )
 
-        # add contact to database
-        self.repository.save_person_contact(person.contacts[-1])
+        # persist person's contacts changes
+        for contact in person.contacts:
+            self.repository.save_person_contact(contact)
 
         # update person metadata
         self.repository.update_person_metadata(person)
@@ -269,8 +270,9 @@ class DatabasePersonService(service.PersonService, AbstractService):
         # getting contact to be able to persist to database
         contact_to_update = person._find_contact_by_id(ContactId(input.contact_id))
 
-        # update in database
-        self.repository.save_person_contact(contact_to_update)
+        # persist person's contacts changes
+        for contact in person.contacts:
+            self.repository.save_person_contact(contact)
 
         # update person metadata
         self.repository.update_person_metadata(person)

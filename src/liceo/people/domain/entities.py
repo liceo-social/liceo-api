@@ -194,7 +194,6 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
             updated.notes = self.notes
             updated.is_emergency = self.is_emergency
 
-
     @dataclass
     class ChangeEmergencyContactCommand:
         changed_by: vo.UserId
@@ -209,8 +208,13 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
 
         def handle(self, aggregate: "Person"):
             aggregate.mark_updated_by(self.changed_by)
-            aggregate._find_contact_by_id(self.previous_emergency_contact).is_emergency = False
-            aggregate._find_contact_by_id(self.new_emergency_contact).is_emergency = True
+            if self.previous_emergency_contact:
+                aggregate._find_contact_by_id(
+                    self.previous_emergency_contact
+                ).is_emergency = False
+            aggregate._find_contact_by_id(self.new_emergency_contact).is_emergency = (
+                True
+            )
 
     enrollment: vo.Enrollment
     basic_details: vo.BasicDetails
@@ -306,17 +310,7 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
         if cmd.relationship != vo.ContactRelationship.OWN and not cmd.name:
             raise ValidationError("name")
 
-        if cmd.is_emergency:
-            for contact in self.contacts:
-                contact.is_emergency = False
-
-            self.append(
-                Person.EmergencyContactChanged(
-                    changed_by=cmd.added_by, new_emergency_contact_id=cmd.id
-                )
-            )
-
-        return self.append(
+        person = self.append(
             Person.ContactAdded(
                 id=cmd.id,
                 name=cmd.name,
@@ -329,6 +323,22 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
                 added_by=cmd.added_by,
             )
         )
+
+        if cmd.is_emergency:
+            previous_emergency_contact = self.emergency_contact
+            for contact in self.contacts:
+                contact.is_emergency = False
+
+            person = self.append(
+                Person.EmergencyContactChanged(
+                    changed_by=cmd.added_by,
+                    new_emergency_contact=cmd.id,
+                    previous_emergency_contact=previous_emergency_contact.id,
+                    event_by=cmd.added_by,
+                )
+            )
+
+        return person
 
     def delete_contact(self, cmd: DeleteContactCommand):
         contact_to_delete = self._find_contact_by_id(cmd.contact_id)
@@ -356,7 +366,7 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
         if not contact_to_update:
             raise errors.ContactNotFound()
 
-        return self.append(
+        person = self.append(
             Person.ContactUpdated(
                 contact_id=cmd.contact_id,
                 name=cmd.name,
@@ -370,19 +380,37 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
             )
         )
 
+        if cmd.is_emergency:
+            previous_emergency_contact = self.emergency_contact
+            for contact in self.contacts:
+                contact.is_emergency = False
+
+            person = self.append(
+                Person.EmergencyContactChanged(
+                    changed_by=cmd.updated_by,
+                    new_emergency_contact=cmd.contact_id,
+                    previous_emergency_contact=previous_emergency_contact.id,
+                    event_by=cmd.updated_by,
+                )
+            )
+
+        return person
+
     def change_emergency_contact(self, cmd: ChangeEmergencyContactCommand):
         current_emergency_contact_id = self.emergency_contact.id
         contact_to_update = self._find_contact_by_id(cmd.new_emergency_contact)
 
         if not contact_to_update:
             raise errors.ContactNotFound()
-        
-        return self.append(Person.EmergencyContactChanged(
-            changed_by=cmd.changed_by,
-            event_by=cmd.changed_by,
-            previous_emergency_contact=current_emergency_contact_id,
-            new_emergency_contact=contact_to_update.id
-        ))
+
+        return self.append(
+            Person.EmergencyContactChanged(
+                changed_by=cmd.changed_by,
+                event_by=cmd.changed_by,
+                previous_emergency_contact=current_emergency_contact_id,
+                new_emergency_contact=contact_to_update.id,
+            )
+        )
 
     @property
     def active(self) -> bool:

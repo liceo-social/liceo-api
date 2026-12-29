@@ -77,6 +77,39 @@ def test_add_person_contact(
     assert reloaded.emergency_contact.id == saved.emergency_contact.id
 
 
+def test_add_new_person_contact_as_emergency(
+    project_fixture: ProjectFixture, person_service: PersonService, admin_user_id: str
+):
+    saved = person_service.save_person(get_person_input(project_fixture))
+    contacts = person_service.get_person_contacts(saved.id)
+
+    assert len(contacts) == 1
+
+    previous_emergency_contact_id = saved.emergency_contact.id
+    next_emergency_contact_id = person_service.add_person_contact(
+        AddContactInput(
+            person_id=saved.id.id,
+            added_by=admin_user_id,
+            name="Another Contact",
+            type=vo.ContactType.SOCIAL,
+            relationship=vo.ContactRelationship.FRIEND,
+            value="@social",
+            is_emergency=True,
+            notes="",
+        )
+    )
+
+    reloaded = person_service.load_person(saved.id)
+
+    assert reloaded._find_contact_by_id(next_emergency_contact_id).is_emergency
+    assert reloaded.emergency_contact.id == next_emergency_contact_id
+    assert (
+        reloaded._find_contact_by_id(previous_emergency_contact_id).is_emergency
+        == False
+    )
+    assert reloaded._version == 4
+
+
 def test_delete_person_contact(
     project_fixture: ProjectFixture, person_service: PersonService, admin_user_id: str
 ):
@@ -167,7 +200,7 @@ def test_update_person_contact(
         UpdateContactInput(
             person_id=saved.id.id,
             contact_id=saved.emergency_contact.id.id,
-            updated_by=vo.UserId(admin_user_id),
+            updated_by=admin_user_id,
             name=saved.emergency_contact.name,
             type=saved.emergency_contact.type,
             is_emergency=saved.emergency_contact.is_emergency,
@@ -181,6 +214,59 @@ def test_update_person_contact(
 
     assert reloaded.emergency_contact.value == "another_value"
     assert reloaded.emergency_contact.notes == "other notes"
+
+
+def test_update_an_existent_contact_as_emergency(
+    project_fixture: ProjectFixture, person_service: PersonService, admin_user_id: str
+):
+    saved = person_service.save_person(get_person_input(project_fixture))
+
+    # initial emergency contact
+    initial_emergency_contact_id = saved.emergency_contact.id
+
+    # adding contact
+    added_contact_id = person_service.add_person_contact(
+        AddContactInput(
+            person_id=saved.id.id,
+            added_by=admin_user_id,
+            name="Another Contact",
+            type=vo.ContactType.SOCIAL,
+            relationship=vo.ContactRelationship.FRIEND,
+            value="@social",
+            is_emergency=False,
+            notes="",
+        )
+    )
+
+    # checking contact has been added
+    reloaded = person_service.load_person(saved.id)
+    assert len(reloaded.contacts) == 2
+
+    # updating contact as emergency
+    non_emergency_contact = reloaded._find_contact_by_id(added_contact_id)
+    person_service.update_person_contact(
+        UpdateContactInput(
+            person_id=saved.id.id,
+            contact_id=non_emergency_contact.id.id,
+            updated_by=admin_user_id,
+            name=non_emergency_contact.name,
+            type=non_emergency_contact.type,
+            is_emergency=True,  # <--- NOW IS EMERGENCY
+            relationship=non_emergency_contact.relationship,
+            value="another_value",
+            notes="other notes",
+        )
+    )
+
+    # checking we still have same number of contacts
+    reloaded = person_service.load_person(saved.id)
+    assert len(reloaded.contacts) == 2
+
+    # checking emergency contact has changed
+    assert reloaded.emergency_contact.id == added_contact_id
+    assert (
+        reloaded._find_contact_by_id(initial_emergency_contact_id).is_emergency == False
+    )
 
 
 def test_change_emergency_contact_successfully(
