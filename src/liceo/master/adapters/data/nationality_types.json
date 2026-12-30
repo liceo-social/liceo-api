@@ -1,0 +1,18 @@
+[
+    {
+        "value": "BIRTH",
+        "label": "Birth"
+    },
+    {
+        "value": "PARENTHOOD",
+        "label": "Parenthood"
+    },
+    {
+        "value": "RESIDENCY",
+        "label": "Residency"
+    },
+    {
+        "value": "OTHER",
+        "label": "Other"
+    }
+]

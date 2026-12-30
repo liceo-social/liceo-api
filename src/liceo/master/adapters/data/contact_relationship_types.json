@@ -1,0 +1,21 @@
+[{
+        "value": "OWN",
+        "label": "Own"
+    },
+    {
+        "value": "FAMILY",
+        "label": "Family"
+    },
+    {
+        "value": "FRIEND",
+        "label": "Friends"
+    },
+    {
+        "value": "COUPLE",
+        "label": "Couple"
+    },
+    {
+        "value": "OTHER",
+        "label": "Other"
+    }
+]

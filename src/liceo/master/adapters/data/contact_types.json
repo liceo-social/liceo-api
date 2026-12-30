@@ -1,0 +1,27 @@
+[
+    {
+        "value": "PHONE",
+        "label": "Telefono",
+        "icon": "phone"
+    },
+    {
+        "value": "MOBILE",
+        "label": "Movil",
+        "icon": "phone"
+    },
+    {
+        "value": "EMAIL",
+        "label": "Email",
+        "icon": "at"
+    },
+    {
+        "value": "SOCIAL",
+        "label": "Social",
+        "icon": "instagram"
+    },
+    {
+        "value": "OTHER",
+        "label": "Otro",
+        "icon": "question-mark"
+    }
+]

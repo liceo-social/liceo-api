@@ -17,6 +17,7 @@ from liceo.security.authentication.adapters import endpoints as auth_api
 from liceo.storage.adapters import endpoints as storage_api
 from liceo.people.adapters import endpoints as people_api
 from liceo.projects.adapters import endpoints as projects_api
+from liceo.master.adapters import endpoints as master_api
 
 OPENAPI = {
     "title": "LICEO API",
@@ -33,6 +34,7 @@ UI to access the Liceo platform.
         storage_api.specs.metadata(),
         people_api.specs.metadata(),
         projects_api.specs.metadata(),
+        master_api.specs.metadata()
     ],
 }
 
@@ -49,6 +51,7 @@ def init_v1_endpoints():
     v1.include_router(storage_api.router)
     v1.include_router(people_api.router)
     v1.include_router(projects_api.router)
+    v1.include_router(master_api.router)
     return v1
 
 

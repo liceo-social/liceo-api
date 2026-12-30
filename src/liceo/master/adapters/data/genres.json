@@ -1,0 +1,11 @@
+[
+    { "label": "Hetero", "value": "HETERO" },
+    { "label": "Lesbiana", "value": "LESBIAN" },
+    { "label": "No Binario", "value": "NO_BINARY" },
+    { "label": "Gay", "value": "GAY" },
+    { "label": "Trans", "value": "TRANS" },
+    { "label": "Bisexual", "value": "BISEXUAL" },
+    { "label": "Intersexual", "value": "INTERSEXUAL" },
+    { "label": "Indefinido", "value": "UNDEFINED" },
+    { "label": "Plus", "value": "PLUS" }
+]

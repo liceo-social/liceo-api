@@ -115,6 +115,9 @@ INSERT INTO liceo_permissions (id, name, description) VALUES ('B7PK6uemcSQC55EpA
 INSERT INTO liceo_permissions (id, name, description) VALUES ('gJkuitqMPw9wEnjgsNpLWA', 'PROJECTS_REMOVE_COORDINATOR', 'allows to remove coordinators from projects');
 
 
+-- MASTER DATA
+INSERT INTO liceo_permissions (id, name, description) VALUES ('9EBZsdngdyPwqSJdNgPSrY', 'MASTER_DATA_READ', 'allows to read master data');
+
 -- #######################
 -- ###      ROLES      ###
 -- #######################
@@ -235,6 +238,10 @@ INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeG
 INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeGLfmboVS7PkXC', 'B7PK6uemcSQC55EpAxE6rm');
 -- ADMIN/PROJECT_REMOVE_COORDINATOR
 INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeGLfmboVS7PkXC', 'gJkuitqMPw9wEnjgsNpLWA');
+
+-- ADMIN/MASTER_DATA_READ
+INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeGLfmboVS7PkXC', '9EBZsdngdyPwqSJdNgPSrY');
+
 
 -- #######################
 -- ###   ROLES_USERS   ###

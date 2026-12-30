@@ -1,0 +1,4 @@
+[
+    { "label": "Hombre", "value": "MALE", "icon": "gender-male" },
+    { "label": "Mujer", "value": "FEMALE", "icon": "gender-female" }
+]
