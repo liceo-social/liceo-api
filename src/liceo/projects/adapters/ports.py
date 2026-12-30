@@ -12,8 +12,7 @@ from liceo.contracts.projects import (
 from liceo.labs.sherlock.application.service import EventStoreService
 
 from ..application.repository import ProjectRepository
-from ..domain.entities import Project
-from ..domain.vo import MemberType, ProjectCycleMember, ProjectCycleMemberId, UserId
+from ..domain import vo, commands
 
 
 @dataclass
@@ -35,11 +34,13 @@ class AddMemberToProjectsPortImpl(AddMemberToProjectsPort):
         for project_id in input.project_ids:
             project = self.projects.find_project_by_id(id=project_id)
             project = project.add_members(
-                Project.AddMultipleMembersCommand(
+                commands.AddMultipleMembersCommand(
                     cycle_id=project.active_cycle_id_str,
                     ids=[
-                        ProjectCycleMemberId(
-                            input.person_id, project.active_cycle.id, MemberType.PERSON
+                        vo.ProjectCycleMemberId(
+                            input.person_id,
+                            project.active_cycle.id,
+                            vo.MemberType.PERSON,
                         )
                     ],
                     created_by=input.added_by,
@@ -48,18 +49,20 @@ class AddMemberToProjectsPortImpl(AddMemberToProjectsPort):
             project = self.projects.mark_updated(project)
             self.event_store.append(project)
             members = [
-                ProjectCycleMember(
-                    id=ProjectCycleMemberId(
-                        input.person_id, project.active_cycle.id, type=MemberType.PERSON
+                vo.ProjectCycleMember(
+                    id=vo.ProjectCycleMemberId(
+                        input.person_id,
+                        project.active_cycle.id,
+                        type=vo.MemberType.PERSON,
                     ),
-                    added_by=UserId(input.added_by),
+                    added_by=vo.UserId(input.added_by),
                 )
             ]
             members_result.append(
                 AddedMemberId(
                     input.person_id,
                     project.active_cycle.id.id,
-                    type=MemberType.PERSON.value,
+                    type=vo.MemberType.PERSON.value,
                 )
             )
             self.projects.add_members_to_cycle(members)

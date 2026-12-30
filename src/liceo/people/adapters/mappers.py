@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from ..application import dtos, service
-from ..domain import entities, vo
+from ..domain import entities, vo, commands
 
 
 class Create:
@@ -25,7 +25,7 @@ class Create:
         input: service.CreatePersonInput,
         is_responsible_from_projects: bool,
     ):
-        return entities.Person.CreatePersonCommand(
+        return commands.CreatePersonCommand(
             id=id,
             name=input.name,
             surname=input.surname,
@@ -96,16 +96,16 @@ class Edit:
     @staticmethod
     def photo_file_to_change_photo_cmd(
         photo_file: vo.PersonFile,
-    ) -> entities.Person.ChangePhotoCommand:
-        return entities.Person.ChangePhotoCommand(
+    ) -> commands.ChangePhotoCommand:
+        return commands.ChangePhotoCommand(
             photo=vo.PhotoId(id=photo_file.id), changed_by=photo_file.created_by
         )
 
     @staticmethod
     def from_update_input_to_cmd(
         input: service.UpdateBasicDetailsInput,
-    ) -> entities.Person.UpdateBasicDetailsCommand:
-        return entities.Person.UpdateBasicDetailsCommand(
+    ) -> commands.UpdateBasicDetailsCommand:
+        return commands.UpdateBasicDetailsCommand(
             name=input.name,
             surname=input.surname,
             alias=input.alias,

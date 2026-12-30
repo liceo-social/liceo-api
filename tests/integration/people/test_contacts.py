@@ -11,7 +11,7 @@ from liceo.people.application.service import (
     PersonService,
     UpdateContactInput,
 )
-from liceo.people.domain import errors, vo
+from liceo.people.domain import errors, vo, commands
 
 from .conftest import ProjectFixture
 

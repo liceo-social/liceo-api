@@ -210,7 +210,7 @@ class PersonService(ABC):
         pass
 
     @abstractmethod
-    def list_nationalities(self, person_id: vo.PersonId)-> list[vo.Nationality]:
+    def list_nationalities(self, person_id: vo.PersonId) -> list[vo.Nationality]:
         pass
 
     @abstractmethod

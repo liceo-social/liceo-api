@@ -12,6 +12,7 @@ def test_service_implementations_should_extend_abstract_service():
             use_regex=True,
         )
         .exclude("liceo.mail")
+        .exclude("liceo.master")
         .match(SERVICE_IMPLEMENTATIONS)
         .should_import("liceo.labs.db.core")
         .check("liceo")

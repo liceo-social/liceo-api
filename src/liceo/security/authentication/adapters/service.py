@@ -3,10 +3,10 @@ from liceo.security.common.application.service import SecurityService
 from liceo.security.authentication.domain.errors import AuthenticationException
 from liceo.labs.sherlock.application.service import EventStoreService
 from liceo.labs.db.core import managed_service, AbstractService, transactional
-from ..domain.entities import User
 from ..application.repository import AuthenticationRepository
 from ..application.service import AbstractAuthenticationService
 from ..application.dtos import CredentialsDTO
+from ..domain import commands
 
 
 @dataclass
@@ -24,7 +24,7 @@ class AuthenticationService(AbstractAuthenticationService, AbstractService):
             raise AuthenticationException()
 
         authenticated = user.authenticate(
-            User.AuthenticationCommand(
+            commands.AuthenticationCommand(
                 user_id=user.id.id,
                 username=dto.username,
                 password=dto.password,

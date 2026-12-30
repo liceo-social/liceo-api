@@ -1,7 +1,7 @@
 from datetime import datetime
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from typing import Generic, List, Self, TypeVar
+from typing import Generic, List, Self, TypeVar, Dict, Callable
 
 T = TypeVar("T")
 U = TypeVar("U")
@@ -22,9 +22,9 @@ class AggregateEvent(Generic[T, U], ABC):
     event_by: U
     version: int = 0
 
-    @abstractmethod
-    def handle(self, aggregate: T) -> None:
-        pass
+    # @abstractmethod
+    # def handle(self, aggregate: T) -> None:
+    #     pass
 
     def unsecure_dict(self):
         unsecured = {}
@@ -65,7 +65,12 @@ class Aggregate(Generic[ID, U]):
 
         event.aggregate_id = self.id.id
         event.aggregate_type = self.aggregate_type
-        event.handle(self)
+        handler = self.get_handlers()[event.event_type]
+        
+        if not handler:
+            raise Exception(f"No handler found for event type {event.event_type}")
+        
+        handler(event)        
         event.version = self._version + 1
         self._version += 1
         self._events.append(event)
@@ -73,6 +78,11 @@ class Aggregate(Generic[ID, U]):
 
     def check_version_matches(self, expected_version: int) -> bool:
         return self._version == expected_version
+
+
+    @abstractmethod
+    def get_handlers(self) -> Dict[str, Callable[[AggregateEvent], None]]:
+        pass
 
     @property
     @abstractmethod

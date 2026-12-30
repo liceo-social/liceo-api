@@ -4,7 +4,7 @@ from enum import Enum
 
 from liceo.infra.domain.vo import Paged, Pagination
 
-from ..domain import entities, vo
+from ..domain import entities, vo, commands
 
 
 @dataclass
@@ -114,7 +114,7 @@ class RemoveMembersFromProjectInput:
 
     def to_remove_members_command(self):
         cycle_id = vo.ProjectCycleId(self.cycle_id)
-        return entities.Project.RemoveMembersCommand(
+        return commands.RemoveMembersCommand(
             removed_by=vo.UserId(self.removed_by),
             cycle_id=cycle_id,
             ids=[

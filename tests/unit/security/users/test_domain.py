@@ -1,6 +1,4 @@
-from liceo.security.users.domain import errors
-from liceo.security.users.domain.entities import User
-from liceo.security.users.domain.vo import UserId
+from liceo.security.users.domain import entities, commands, errors, vo
 
 WRONG_VERSION = 999
 
@@ -9,9 +7,9 @@ def ALLOWED_PERMISSION_FN(permissions, user_id):
     return True
 
 
-def create_user(user_id: UserId = UserId(id="1")):
-    return User.create(
-        User.CreateUserCommand(
+def create_user(user_id: vo.UserId = vo.UserId(id="1")):
+    return entities.User.create(
+        commands.CreateUserCommand(
             next_id=lambda: "user-id",
             created_by=user_id,
             name="Johnny",
@@ -25,9 +23,9 @@ def create_user(user_id: UserId = UserId(id="1")):
 
 
 def test_change_details():
-    user_id = UserId("user-id")
+    user_id = vo.UserId("user-id")
     user = create_user(user_id=user_id)
-    change_name_cmd = User.UpdateDetailsCommand(
+    change_name_cmd = commands.UpdateDetailsCommand(
         expected_version=user._version,
         name="Johnny",
         surname="Doe",
@@ -45,7 +43,7 @@ def test_change_details():
 
 def test_try_to_change_name_concurrently():
     user = create_user()
-    change_name_cmd = User.UpdateDetailsCommand(
+    change_name_cmd = commands.UpdateDetailsCommand(
         expected_version=WRONG_VERSION,
         name="Johnny",
         surname="Doe",
@@ -53,7 +51,7 @@ def test_try_to_change_name_concurrently():
         role="ROLE_USER",
         photo=None,
         changed_by_admin=False,
-        changed_by=UserId(id="another-user-id"),
+        changed_by=vo.UserId(id="another-user-id"),
     )
 
     try:
@@ -68,7 +66,7 @@ def test_try_to_change_name_concurrently():
 
 def test_try_to_change_name_by_another_user():
     user = create_user()
-    change_name_cmd = User.UpdateDetailsCommand(
+    change_name_cmd = commands.UpdateDetailsCommand(
         expected_version=user._version,
         name="Johnny",
         surname="Doe",
@@ -76,7 +74,7 @@ def test_try_to_change_name_by_another_user():
         role="ROLE_USER",
         photo=None,
         changed_by_admin=False,
-        changed_by=UserId(id="another-user-id"),
+        changed_by=vo.UserId(id="another-user-id"),
     )
 
     try:
@@ -90,12 +88,12 @@ def test_try_to_change_name_by_another_user():
 
 
 def test_change_password():
-    user_id = UserId(id="user-id")
+    user_id = vo.UserId(id="user-id")
     old_password = "old-password"
     new_password = "new_password"
 
     user = create_user(user_id=user_id)
-    cmd = User.ChangePasswordCommand(
+    cmd = commands.ChangePasswordCommand(
         expected_version=user._version,
         old_password=old_password,
         old_password_check_handler=lambda pwd: True,
@@ -112,10 +110,10 @@ def test_change_password():
 
 
 def test_try_to_change_password_with_wrong_repeated_password():
-    user_id = UserId(id="user-id")
+    user_id = vo.UserId(id="user-id")
     user = create_user(user_id=user_id)
     try:
-        cmd = User.ChangePasswordCommand(
+        cmd = commands.ChangePasswordCommand(
             expected_version=user._version,
             old_password=None,
             old_password_check_handler=lambda pwd: pwd == user.password,
@@ -134,18 +132,18 @@ def test_try_to_change_password_with_wrong_repeated_password():
 
 
 def test_try_to_change_password_by_another_user():
-    user_id = UserId(id="user-id")
+    user_id = vo.UserId(id="user-id")
 
     user = create_user(user_id=user_id)
     try:
-        cmd = User.ChangePasswordCommand(
+        cmd = commands.ChangePasswordCommand(
             expected_version=user._version,
             old_password=None,
             old_password_check_handler=lambda pwd: pwd == user.password,
             new_password="new-password",
             new_password_repeated="new-password",
             new_password_hashing_handler=lambda pwd: "hashed",
-            changed_by=UserId("another-user-id"),
+            changed_by=vo.UserId("another-user-id"),
         )
         user.change_password(cmd)
         assert False
@@ -157,11 +155,11 @@ def test_try_to_change_password_by_another_user():
 
 
 def test_try_to_change_password_by_wrong_old_password():
-    user_id = UserId(id="user-id")
+    user_id = vo.UserId(id="user-id")
 
     user = create_user(user_id=user_id)
     try:
-        cmd = User.ChangePasswordCommand(
+        cmd = commands.ChangePasswordCommand(
             expected_version=user._version,
             old_password=None,
             old_password_check_handler=lambda pwd: False,
@@ -180,11 +178,11 @@ def test_try_to_change_password_by_wrong_old_password():
 
 
 def test_try_to_change_password_concurrently():
-    user_id = UserId(id="user-id")
+    user_id = vo.UserId(id="user-id")
 
     user = create_user(user_id=user_id)
     try:
-        cmd = User.ChangePasswordCommand(
+        cmd = commands.ChangePasswordCommand(
             expected_version=WRONG_VERSION,
             old_password=None,
             old_password_check_handler=lambda pwd: False,

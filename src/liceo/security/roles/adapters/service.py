@@ -3,7 +3,7 @@ from liceo.infra.domain.vo import Paged, Pagination
 from liceo.labs.sherlock.application.service import EventStoreService
 from liceo.labs.db.core import AbstractService, managed_service, transactional
 
-from ..domain import entities, vo
+from ..domain import entities, vo, commands
 from ..application import service, repository, dtos
 from . import mappers
 
@@ -32,7 +32,7 @@ class DatabaseRolesService(service.RolesService, AbstractService):
     @transactional()
     def create_role(self, dto: dtos.CreateRoleDTO) -> dtos.RoleDTO:
         created = entities.Role.create(
-            entities.Role.CreateRoleCommand(
+            commands.CreateRoleCommand(
                 next_id=self.roles.generate_id,
                 is_admin=dto.is_admin,
                 name=dto.name,
@@ -56,7 +56,7 @@ class DatabaseRolesService(service.RolesService, AbstractService):
             return
 
         updated = loaded.modify_details(
-            entities.Role.ChangeRoleDetailsCommand(
+            commands.ChangeRoleDetailsCommand(
                 name=dto.name,
                 description=dto.description,
                 expected_version=dto.version,
@@ -78,7 +78,7 @@ class DatabaseRolesService(service.RolesService, AbstractService):
             return
 
         updated = loaded.modify_permissions(
-            entities.Role.ModifyPermissionsCommand(
+            commands.ModifyPermissionsCommand(
                 expected_version=dto.version,
                 permissions=set([vo.PermissionId(id=p) for p in dto.permissions]),
                 is_admin=dto.is_admin,
@@ -97,7 +97,7 @@ class DatabaseRolesService(service.RolesService, AbstractService):
             return
 
         to_delete = loaded.delete(
-            entities.Role.DeleteRoleCommand(
+            commands.DeleteRoleCommand(
                 expected_version=dto.version,
                 is_admin=dto.is_admin,
                 deleted_by=vo.UserId(id=dto.deleted_by),

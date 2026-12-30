@@ -1,5 +1,6 @@
 from liceo.master.adapters.service import LocalMasterService
 
+
 def test_list_countries_successfully():
     service = LocalMasterService()
     countries = service.list_countries()

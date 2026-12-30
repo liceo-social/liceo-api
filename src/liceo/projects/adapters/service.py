@@ -12,7 +12,7 @@ from liceo.labs.sherlock.application.service import EventStoreService
 from liceo.security.users.application.service import AbstractUsersService
 
 from ..application import dtos, repository, service
-from ..domain import entities, errors, vo
+from ..domain import entities, errors, vo, commands
 
 
 @dataclass
@@ -30,7 +30,7 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
     @transactional()
     def create_project(self, input: service.CreateProjectInput) -> entities.Project:
         # create entity
-        command = entities.Project.CreateProjectCommand(
+        command = commands.CreateProjectCommand(
             id=self.projects.generate_id(),
             initial_cycle_id=self.projects.generate_cycle_id(),
             name=input.name,
@@ -71,7 +71,7 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
 
         # adding project cycle to entity
         project = project.add_project_cycle(
-            entities.Project.AddProjectCycleCommand(
+            commands.AddProjectCycleCommand(
                 id=vo.ProjectCycleId(self.projects.generate_id().id),
                 name=input.name,
                 is_active=input.is_active,
@@ -98,7 +98,7 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         self._check_coordinator_is_in_project(input.added_by, input.project_id)
         # domain entity updated
         project = project.add_coordinators(
-            entities.Project.AddMultipleCoordinatorsCommand(
+            commands.AddMultipleCoordinatorsCommand(
                 user_ids=input.user_ids,
                 project_id=input.project_id,
                 is_owner=input.is_owner,
@@ -136,7 +136,7 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         self._check_project_exists(project)
         # adding members to project
         project = project.add_members(
-            entities.Project.AddMultipleMembersCommand(
+            commands.AddMultipleMembersCommand(
                 cycle_id=input.cycle_id,
                 ids=input.get_member_ids(),
                 created_by=input.created_by,
@@ -204,7 +204,7 @@ class DatabaseAwareProjectService(service.ProjectService, AbstractService):
         self._check_project_exists(project)
         # remove coordinators from entity
         project = project.remove_coordinators(
-            entities.Project.RemoveCoordinatorsCommand(
+            commands.RemoveCoordinatorsCommand(
                 removed_by=vo.UserId(input.removed_by),
                 coordinator_ids=input.coordinator_ids,
             )

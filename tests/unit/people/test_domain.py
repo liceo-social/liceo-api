@@ -3,40 +3,26 @@ from datetime import datetime
 import pytest
 
 from liceo.infra.domain.error import ValidationError
-from liceo.people.domain import errors
-from liceo.people.domain.entities import Person
-from liceo.people.domain.vo import (
-    ContactId,
-    ContactRelationship,
-    ContactType,
-    Genre,
-    PersonId,
-    ProjectId,
-    Sex,
-    UserId,
-    NationalityId,
-    Nationality,
-)
-
+from liceo.people.domain import entities, vo, commands, errors
 from . import fixtures
 
 
 def test_create_a_new_person_successfully():
-    person = Person.create(
-        Person.CreatePersonCommand(
-            id=PersonId("person-id"),
+    person = entities.Person.create(
+        commands.CreatePersonCommand(
+            id=vo.PersonId("person-id"),
             name="John",
             surname="Perez Doe",
             alias="reckless",
             birthdate=datetime.fromisocalendar(1980, 1, 1),
-            sex=Sex.MALE,
-            genre=Genre.HETERO,
+            sex=vo.Sex.MALE,
+            genre=vo.Genre.HETERO,
             main_id=fixtures.create_main_id(),
             emergency_contact=fixtures.create_emergency_contact(),
-            responsible=UserId(id="responsible-id"),
+            responsible=vo.UserId(id="responsible-id"),
             is_responsible_from_projects=True,
-            created_by=UserId(id="user-id"),
-            projects=[ProjectId(id="project_id")],
+            created_by=vo.UserId(id="user-id"),
+            projects=[vo.ProjectId(id="project_id")],
             enrolled_at=datetime.now(),
         )
     )
@@ -51,20 +37,20 @@ def test_create_a_new_person_successfully():
 
 def test_create_fails_because_missing_projects():
     with pytest.raises(ValidationError):
-        Person.create(
-            Person.CreatePersonCommand(
-                id=PersonId("person-id"),
+        entities.Person.create(
+            commands.CreatePersonCommand(
+                id=vo.PersonId("person-id"),
                 name="John",
                 surname="Perez Doe",
                 alias="reckless",
                 birthdate=datetime.fromisocalendar(1980, 1, 1),
-                sex=Sex.MALE,
-                genre=Genre.HETERO,
+                sex=vo.Sex.MALE,
+                genre=vo.Genre.HETERO,
                 main_id=fixtures.create_main_id(),
                 emergency_contact=fixtures.create_emergency_contact(),
-                responsible=UserId(id="responsible-id"),
+                responsible=vo.UserId(id="responsible-id"),
                 is_responsible_from_projects=True,
-                created_by=UserId(id="user-id"),
+                created_by=vo.UserId(id="user-id"),
                 projects=[],
                 enrolled_at=datetime.now(),
             )
@@ -73,21 +59,21 @@ def test_create_fails_because_missing_projects():
 
 def test_create_fails_because_missing_responsible():
     with pytest.raises(ValidationError):
-        Person.create(
-            Person.CreatePersonCommand(
-                id=PersonId("person-id"),
+        entities.Person.create(
+            commands.CreatePersonCommand(
+                id=vo.PersonId("person-id"),
                 name="John",
                 surname="Perez Doe",
                 alias="reckless",
                 birthdate=datetime.fromisocalendar(1980, 1, 1),
-                sex=Sex.MALE,
-                genre=Genre.HETERO,
+                sex=vo.Sex.MALE,
+                genre=vo.Genre.HETERO,
                 main_id=fixtures.create_main_id(),
                 emergency_contact=fixtures.create_emergency_contact(),
                 responsible=None,
                 is_responsible_from_projects=False,
-                created_by=UserId(id="user-id"),
-                projects=[ProjectId(id="project")],
+                created_by=vo.UserId(id="user-id"),
+                projects=[vo.ProjectId(id="project")],
                 enrolled_at=datetime.now(),
             )
         )
@@ -95,21 +81,21 @@ def test_create_fails_because_missing_responsible():
 
 def test_create_fails_because_responsible_is_not_from_projects():
     with pytest.raises(ValidationError):
-        Person.create(
-            Person.CreatePersonCommand(
-                id=PersonId("person-id"),
+        entities.Person.create(
+            commands.CreatePersonCommand(
+                id=vo.PersonId("person-id"),
                 name="John",
                 surname="Perez Doe",
                 alias="reckless",
                 birthdate=datetime.fromisocalendar(1980, 1, 1),
-                sex=Sex.MALE,
-                genre=Genre.HETERO,
+                sex=vo.Sex.MALE,
+                genre=vo.Genre.HETERO,
                 main_id=fixtures.create_main_id(),
                 emergency_contact=fixtures.create_emergency_contact(),
-                responsible=UserId(id="responsible"),
+                responsible=vo.UserId(id="responsible"),
                 is_responsible_from_projects=False,
-                created_by=UserId(id="user-id"),
-                projects=[ProjectId(id="project")],
+                created_by=vo.UserId(id="user-id"),
+                projects=[vo.ProjectId(id="project")],
                 enrolled_at=datetime.now(),
             )
         )
@@ -117,36 +103,36 @@ def test_create_fails_because_responsible_is_not_from_projects():
 
 def test_create_fails_because_missing_enrollment_date():
     with pytest.raises(TypeError):
-        Person.create(
-            Person.CreatePersonCommand(
-                id=PersonId("person-id"),
+        entities.Person.create(
+            commands.CreatePersonCommand(
+                id=vo.PersonId("person-id"),
                 name="John",
                 surname="Perez Doe",
                 alias="reckless",
                 birthdate=datetime.fromisocalendar(1980, 1, 1),
-                sex=Sex.MALE,
-                genre=Genre.HETERO,
+                sex=vo.Sex.MALE,
+                genre=vo.Genre.HETERO,
                 main_id=fixtures.create_main_id(),
                 emergency_contact=fixtures.create_emergency_contact(),
-                responsible=UserId(id="responsible-id"),
+                responsible=vo.UserId(id="responsible-id"),
                 is_responsible_from_projects=True,
-                created_by=UserId(id="user-id"),
-                projects=[ProjectId(id="project_id")],
+                created_by=vo.UserId(id="user-id"),
+                projects=[vo.ProjectId(id="project_id")],
             )
         )
 
 
 def test_update_basic_details_succeeds():
     person = fixtures.create_a_person().update_basic_details(
-        Person.UpdateBasicDetailsCommand(
+        commands.UpdateBasicDetailsCommand(
             name="Name",
             surname="Surname",
             alias="alias",
             birthdate=datetime.now(),
-            sex=Sex.FEMALE,
-            genre=Genre.HETERO,
-            responsible=UserId("id2"),
-            updated_by=UserId("updater"),
+            sex=vo.Sex.FEMALE,
+            genre=vo.Genre.HETERO,
+            responsible=vo.UserId("id2"),
+            updated_by=vo.UserId("updater"),
         )
     )
 
@@ -156,21 +142,21 @@ def test_update_basic_details_succeeds():
 
 
 def test_add_emergency_contact_successfully():
-    person = Person.create(
-        Person.CreatePersonCommand(
-            id=PersonId("person-id"),
+    person = entities.Person.create(
+        commands.CreatePersonCommand(
+            id=vo.PersonId("person-id"),
             name="John",
             surname="Perez Doe",
             alias="reckless",
             birthdate=datetime.fromisocalendar(1980, 1, 1),
-            sex=Sex.MALE,
-            genre=Genre.HETERO,
+            sex=vo.Sex.MALE,
+            genre=vo.Genre.HETERO,
             main_id=fixtures.create_main_id(),
             emergency_contact=fixtures.create_emergency_contact(),
-            responsible=UserId(id="responsible-id"),
+            responsible=vo.UserId(id="responsible-id"),
             is_responsible_from_projects=True,
-            created_by=UserId(id="user-id"),
-            projects=[ProjectId(id="project_id")],
+            created_by=vo.UserId(id="user-id"),
+            projects=[vo.ProjectId(id="project_id")],
             enrolled_at=datetime.now(),
         )
     )
@@ -178,15 +164,15 @@ def test_add_emergency_contact_successfully():
     initial_emergency_contact_id = person.emergency_contact.id.id
 
     person.add_contact(
-        Person.AddContactCommand(
-            id=ContactId("contact-id-2"),
+        commands.AddContactCommand(
+            id=vo.ContactId("contact-id-2"),
             name="another-contact",
-            type=ContactType.SOCIAL,
-            relationship=ContactRelationship.FRIEND,
+            type=vo.ContactType.SOCIAL,
+            relationship=vo.ContactRelationship.FRIEND,
             value="@friend",
             notes="notes",
             is_emergency=True,
-            added_by=UserId("admin"),
+            added_by=vo.UserId("admin"),
         )
     )
 
@@ -197,21 +183,21 @@ def test_add_emergency_contact_successfully():
 
 
 def test_delete_contact_successfully():
-    person = Person.create(
-        Person.CreatePersonCommand(
-            id=PersonId("person-id"),
+    person = entities.Person.create(
+        commands.CreatePersonCommand(
+            id=vo.PersonId("person-id"),
             name="John",
             surname="Perez Doe",
             alias="reckless",
             birthdate=datetime.fromisocalendar(1980, 1, 1),
-            sex=Sex.MALE,
-            genre=Genre.HETERO,
+            sex=vo.Sex.MALE,
+            genre=vo.Genre.HETERO,
             main_id=fixtures.create_main_id(),
             emergency_contact=fixtures.create_emergency_contact(),
-            responsible=UserId(id="responsible-id"),
+            responsible=vo.UserId(id="responsible-id"),
             is_responsible_from_projects=True,
-            created_by=UserId(id="user-id"),
-            projects=[ProjectId(id="project_id")],
+            created_by=vo.UserId(id="user-id"),
+            projects=[vo.ProjectId(id="project_id")],
             enrolled_at=datetime.now(),
         )
     )
@@ -219,15 +205,15 @@ def test_delete_contact_successfully():
     initial_emergency_contact_id = person.emergency_contact.id.id
 
     person.add_contact(
-        Person.AddContactCommand(
-            id=ContactId("contact-id-2"),
+        commands.AddContactCommand(
+            id=vo.ContactId("contact-id-2"),
             name="another-contact",
-            type=ContactType.SOCIAL,
-            relationship=ContactRelationship.FRIEND,
+            type=vo.ContactType.SOCIAL,
+            relationship=vo.ContactRelationship.FRIEND,
             value="@friend",
             notes="notes",
             is_emergency=False,
-            added_by=UserId("admin"),
+            added_by=vo.UserId("admin"),
         )
     )
 
@@ -238,107 +224,109 @@ def test_delete_contact_successfully():
 
 def test_delete_contact_fails_because_only_one_contact():
     with pytest.raises(errors.ThereMustBeAtLeastOneContact):
-        person = Person.create(
-            Person.CreatePersonCommand(
-                id=PersonId("person-id"),
+        person = entities.Person.create(
+            commands.CreatePersonCommand(
+                id=vo.PersonId("person-id"),
                 name="John",
                 surname="Perez Doe",
                 alias="reckless",
                 birthdate=datetime.fromisocalendar(1980, 1, 1),
-                sex=Sex.MALE,
-                genre=Genre.HETERO,
+                sex=vo.Sex.MALE,
+                genre=vo.Genre.HETERO,
                 main_id=fixtures.create_main_id(),
                 emergency_contact=fixtures.create_emergency_contact(),
-                responsible=UserId(id="responsible-id"),
+                responsible=vo.UserId(id="responsible-id"),
                 is_responsible_from_projects=True,
-                created_by=UserId(id="user-id"),
-                projects=[ProjectId(id="project_id")],
+                created_by=vo.UserId(id="user-id"),
+                projects=[vo.ProjectId(id="project_id")],
                 enrolled_at=datetime.now(),
             )
         )
 
         person.delete_contact(
-            Person.DeleteContactCommand(
-                contact_id=person.emergency_contact.id, deleted_by=UserId(id="user-id")
+            commands.DeleteContactCommand(
+                contact_id=person.emergency_contact.id,
+                deleted_by=vo.UserId(id="user-id"),
             )
         )
 
 
 def test_delete_contact_fails_because_trying_to_delete_emergency_contact():
     with pytest.raises(errors.CantDeleteEmergencyContact):
-        person = Person.create(
-            Person.CreatePersonCommand(
-                id=PersonId("person-id"),
+        person = entities.Person.create(
+            commands.CreatePersonCommand(
+                id=vo.PersonId("person-id"),
                 name="John",
                 surname="Perez Doe",
                 alias="reckless",
                 birthdate=datetime.fromisocalendar(1980, 1, 1),
-                sex=Sex.MALE,
-                genre=Genre.HETERO,
+                sex=vo.Sex.MALE,
+                genre=vo.Genre.HETERO,
                 main_id=fixtures.create_main_id(),
                 emergency_contact=fixtures.create_emergency_contact(),
-                responsible=UserId(id="responsible-id"),
+                responsible=vo.UserId(id="responsible-id"),
                 is_responsible_from_projects=True,
-                created_by=UserId(id="user-id"),
-                projects=[ProjectId(id="project_id")],
+                created_by=vo.UserId(id="user-id"),
+                projects=[vo.ProjectId(id="project_id")],
                 enrolled_at=datetime.now(),
             )
         )
 
         person.add_contact(
-            Person.AddContactCommand(
-                id=ContactId("contact-id-2"),
+            commands.AddContactCommand(
+                id=vo.ContactId("contact-id-2"),
                 name="another-contact",
-                type=ContactType.SOCIAL,
-                relationship=ContactRelationship.FRIEND,
+                type=vo.ContactType.SOCIAL,
+                relationship=vo.ContactRelationship.FRIEND,
                 value="@friend",
                 notes="notes",
                 is_emergency=False,
-                added_by=UserId("admin"),
+                added_by=vo.UserId("admin"),
             )
         )
 
         person.delete_contact(
-            Person.DeleteContactCommand(
-                contact_id=person.emergency_contact.id, deleted_by=UserId(id="user-id")
+            commands.DeleteContactCommand(
+                contact_id=person.emergency_contact.id,
+                deleted_by=vo.UserId(id="user-id"),
             )
         )
 
 
 def test_change_emergency_contact_successfully():
-    person = Person.create(
-        Person.CreatePersonCommand(
-            id=PersonId("person-id"),
+    person = entities.Person.create(
+        commands.CreatePersonCommand(
+            id=vo.PersonId("person-id"),
             name="John",
             surname="Perez Doe",
             alias="reckless",
             birthdate=datetime.fromisocalendar(1980, 1, 1),
-            sex=Sex.MALE,
-            genre=Genre.HETERO,
+            sex=vo.Sex.MALE,
+            genre=vo.Genre.HETERO,
             main_id=fixtures.create_main_id(),
             emergency_contact=fixtures.create_emergency_contact(),
-            responsible=UserId(id="responsible-id"),
+            responsible=vo.UserId(id="responsible-id"),
             is_responsible_from_projects=True,
-            created_by=UserId(id="user-id"),
-            projects=[ProjectId(id="project_id")],
+            created_by=vo.UserId(id="user-id"),
+            projects=[vo.ProjectId(id="project_id")],
             enrolled_at=datetime.now(),
         )
     )
 
     # getting ids to use later in asserts
     initial_emergency_contact = person.emergency_contact
-    latest_contact_id = ContactId("contact-id-2")
+    latest_contact_id = vo.ContactId("contact-id-2")
 
     person.add_contact(
-        Person.AddContactCommand(
+        commands.AddContactCommand(
             id=latest_contact_id,
             name="another-contact",
-            type=ContactType.SOCIAL,
-            relationship=ContactRelationship.FRIEND,
+            type=vo.ContactType.SOCIAL,
+            relationship=vo.ContactRelationship.FRIEND,
             value="@friend",
             notes="notes",
             is_emergency=False,
-            added_by=UserId("admin"),
+            added_by=vo.UserId("admin"),
         )
     )
 
@@ -347,8 +335,8 @@ def test_change_emergency_contact_successfully():
 
     # changing emergency contact
     person = person.change_emergency_contact(
-        Person.ChangeEmergencyContactCommand(
-            changed_by=UserId("admin"), new_emergency_contact=latest_contact_id
+        commands.ChangeEmergencyContactCommand(
+            changed_by=vo.UserId("admin"), new_emergency_contact=latest_contact_id
         )
     )
 
@@ -362,29 +350,29 @@ def test_change_emergency_contact_successfully():
 
 
 def test_add_nationality_successfully():
-    person = Person.create(
-        Person.CreatePersonCommand(
-            id=PersonId("person-id"),
+    person = entities.Person.create(
+        commands.CreatePersonCommand(
+            id=vo.PersonId("person-id"),
             name="John",
             surname="Perez Doe",
             alias="reckless",
             birthdate=datetime.fromisocalendar(1980, 1, 1),
-            sex=Sex.MALE,
-            genre=Genre.HETERO,
+            sex=vo.Sex.MALE,
+            genre=vo.Genre.HETERO,
             main_id=fixtures.create_main_id(),
             emergency_contact=fixtures.create_emergency_contact(),
-            responsible=UserId(id="responsible-id"),
+            responsible=vo.UserId(id="responsible-id"),
             is_responsible_from_projects=True,
-            created_by=UserId(id="user-id"),
-            projects=[ProjectId(id="project_id")],
+            created_by=vo.UserId(id="user-id"),
+            projects=[vo.ProjectId(id="project_id")],
             enrolled_at=datetime.now(),
         )
     )
 
     person.add_nationality(
-        Person.AddNationalityCommand(
-            added_by=UserId("user"),
-            id=NationalityId("nationality-id"),
+        commands.AddNationalityCommand(
+            added_by=vo.UserId("user"),
+            id=vo.NationalityId("nationality-id"),
             country_code="es",
             country_name="spain",
             type="BIRTH",
@@ -399,29 +387,29 @@ def test_add_nationality_successfully():
 
 
 def test_update_nationality_successfully():
-    person = Person.create(
-        Person.CreatePersonCommand(
-            id=PersonId("person-id"),
+    person = entities.Person.create(
+        commands.CreatePersonCommand(
+            id=vo.PersonId("person-id"),
             name="John",
             surname="Perez Doe",
             alias="reckless",
             birthdate=datetime.fromisocalendar(1980, 1, 1),
-            sex=Sex.MALE,
-            genre=Genre.HETERO,
+            sex=vo.Sex.MALE,
+            genre=vo.Genre.HETERO,
             main_id=fixtures.create_main_id(),
             emergency_contact=fixtures.create_emergency_contact(),
-            responsible=UserId(id="responsible-id"),
+            responsible=vo.UserId(id="responsible-id"),
             is_responsible_from_projects=True,
-            created_by=UserId(id="user-id"),
-            projects=[ProjectId(id="project_id")],
+            created_by=vo.UserId(id="user-id"),
+            projects=[vo.ProjectId(id="project_id")],
             enrolled_at=datetime.now(),
         )
     )
 
     person.add_nationality(
-        Person.AddNationalityCommand(
-            added_by=UserId("user"),
-            id=NationalityId("nationality-id"),
+        commands.AddNationalityCommand(
+            added_by=vo.UserId("user"),
+            id=vo.NationalityId("nationality-id"),
             country_code="es",
             country_name="spain",
             type="BIRTH",
@@ -432,9 +420,9 @@ def test_update_nationality_successfully():
     )
 
     person.update_nationality(
-        Person.UpdateNationalityCommand(
-            updated_by=UserId("user"),
-            id=NationalityId("nationality-id"),
+        commands.UpdateNationalityCommand(
+            updated_by=vo.UserId("user"),
+            id=vo.NationalityId("nationality-id"),
             country_code="es",
             country_name="spain",
             type="BIRTH",

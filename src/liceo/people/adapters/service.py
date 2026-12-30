@@ -15,20 +15,7 @@ from ..adapters import mappers
 from ..application import service
 from ..application.dtos import AddPersonFileDTO, FilterPeopleDTO, PersonDTO
 from ..application.repository import PersonRepository
-from ..domain.entities import Person
-from ..domain.errors import ContactNotFound, PersonNotFound
-from ..domain.vo import (
-    Contact,
-    ContactId,
-    ContactRelationship,
-    ContactType,
-    Enrollment,
-    File,
-    PersonId,
-    UserId,
-    NationalityId,
-    Nationality,
-)
+from ..domain import commands, entities, vo, errors
 
 
 @dataclass
@@ -40,12 +27,12 @@ class DatabasePersonService(service.PersonService, AbstractService):
     is_coordinator_in_projects_port: IsCoordinatorInProjectsPort
     event_store: EventStoreService
 
-    def load_person(self, id: PersonId) -> Person | None:
+    def load_person(self, id: vo.PersonId) -> entities.Person | None:
         return self.repository.load(id)
 
     def get_create_command(
         self, input: service.CreatePersonInput
-    ) -> Person.CreatePersonCommand:
+    ) -> commands.CreatePersonCommand:
         is_responsible_from_projects = (
             self.is_coordinator_in_projects_port.is_coordinator_in_projects(
                 IsCoordinatorInProjectsInput(
@@ -62,10 +49,10 @@ class DatabasePersonService(service.PersonService, AbstractService):
         )
 
     @transactional()
-    def save_person(self, input: service.CreatePersonInput) -> Person | None:
+    def save_person(self, input: service.CreatePersonInput) -> entities.Person | None:
         # save basic details to db
         saved = self.repository.save_person(
-            Person.create(self.get_create_command(input))
+            entities.Person.create(self.get_create_command(input))
         )
         # save emergency contact
         self.repository.save_person_contact(saved.contacts[-1])
@@ -85,8 +72,8 @@ class DatabasePersonService(service.PersonService, AbstractService):
         # create enrollment
         self.repository.save_person_enrollment(
             person=saved,
-            enrollment=Enrollment(
-                enrolled_by=UserId(input.created_by),
+            enrollment=vo.Enrollment(
+                enrolled_by=vo.UserId(input.created_by),
                 enrolled_at=input.enrolled_at,
                 disenrolled_at=None,
                 disenrolled_by=None,
@@ -118,7 +105,7 @@ class DatabasePersonService(service.PersonService, AbstractService):
         )
 
     def get_person_file_dto(
-        self, person: Person, photo: service.ChangePersonPhotoInput
+        self, person: entities.Person, photo: service.ChangePersonPhotoInput
     ) -> AddPersonFileDTO:
         path = f"person/{person.id.id}/images/{photo.filename}"
         self.storage.write(path, photo.content)
@@ -127,12 +114,14 @@ class DatabasePersonService(service.PersonService, AbstractService):
         )
 
     @transactional()
-    def change_person_photo(self, input: service.ChangePersonPhotoInput) -> Person:
+    def change_person_photo(
+        self, input: service.ChangePersonPhotoInput
+    ) -> entities.Person:
         # loading person we want to change the photo
-        person = self.repository.load(PersonId(id=input.person_id))
+        person = self.repository.load(vo.PersonId(id=input.person_id))
         # nothing to do if there is no person
         if not person:
-            raise PersonNotFound()
+            raise errors.PersonNotFound()
         # save foreign table (storage)
         photo_file = self.repository.add_person_file(
             self.get_person_file_dto(person, input)
@@ -152,8 +141,8 @@ class DatabasePersonService(service.PersonService, AbstractService):
     @transactional()
     def update_basic_details(
         self, input: service.UpdateBasicDetailsInput
-    ) -> Person | None:
-        person = self.repository.load(PersonId(id=input.person_id))
+    ) -> entities.Person | None:
+        person = self.repository.load(vo.PersonId(id=input.person_id))
 
         if not person:
             return
@@ -163,38 +152,38 @@ class DatabasePersonService(service.PersonService, AbstractService):
         self.event_store.append(person)
         return person
 
-    def download_photo(self, input: service.PhotoDownloadInput) -> File | None:
+    def download_photo(self, input: service.PhotoDownloadInput) -> vo.File | None:
         photo = self.repository.find_person_photo(input.person_id)
 
         if not photo:
             return
 
-        return File(data=self.storage.read(photo.path), content_type=photo.filetype)
+        return vo.File(data=self.storage.read(photo.path), content_type=photo.filetype)
 
-    def get_person_contacts(self, id: PersonId) -> list[Contact]:
+    def get_person_contacts(self, id: vo.PersonId) -> list[vo.Contact]:
         return self.repository.find_all_contacts_by_person(id)
 
-    def get_person_contact(self, input: service.GetContactInput) -> Contact:
+    def get_person_contact(self, input: service.GetContactInput) -> vo.Contact:
         contact = self.repository.find_contact_by_person_and_id(
             input.person_id.id, input.contact_id.id
         )
 
         if not contact:
-            raise ContactNotFound()
+            raise errors.ContactNotFound()
 
         return contact
 
     @transactional()
-    def delete_person_contact(self, input: service.DeleteContactInput) -> Contact:
+    def delete_person_contact(self, input: service.DeleteContactInput) -> vo.Contact:
         person = self.load_person(input.person_id)
 
         # check person exists
         if not person:
-            raise PersonNotFound()
+            raise errors.PersonNotFound()
 
         # deleting contact from person
         person = person.delete_contact(
-            Person.DeleteContactCommand(
+            commands.DeleteContactCommand(
                 contact_id=input.contact_id, deleted_by=input.deleted_by
             )
         )
@@ -214,23 +203,23 @@ class DatabasePersonService(service.PersonService, AbstractService):
         return input.contact_id
 
     @transactional()
-    def add_person_contact(self, input: service.AddContactInput) -> ContactId:
-        person = self.repository.load(PersonId(input.person_id))
+    def add_person_contact(self, input: service.AddContactInput) -> vo.ContactId:
+        person = self.repository.load(vo.PersonId(input.person_id))
 
         if not person:
-            raise PersonNotFound()
+            raise errors.PersonNotFound()
 
         # generate new contact id
         contact_id = self.repository.generate_contact_id()
 
         person = person.add_contact(
-            Person.AddContactCommand(
-                added_by=UserId(input.added_by),
+            commands.AddContactCommand(
+                added_by=vo.UserId(input.added_by),
                 id=contact_id,
                 name=input.name,
-                type=ContactType(input.type),
+                type=vo.ContactType(input.type),
                 value=input.value,
-                relationship=ContactRelationship(input.relationship),
+                relationship=vo.ContactRelationship(input.relationship),
                 notes=input.notes,
                 is_emergency=input.is_emergency,
             )
@@ -250,27 +239,27 @@ class DatabasePersonService(service.PersonService, AbstractService):
         return contact_id
 
     @transactional()
-    def update_person_contact(self, input: service.UpdateContactInput) -> ContactId:
-        person = self.repository.load(PersonId(input.person_id))
+    def update_person_contact(self, input: service.UpdateContactInput) -> vo.ContactId:
+        person = self.repository.load(vo.PersonId(input.person_id))
 
         if not person:
-            raise PersonNotFound()
+            raise errors.PersonNotFound()
 
         person.update_contact(
-            Person.UpdateContactCommand(
-                contact_id=ContactId(input.contact_id),
+            commands.UpdateContactCommand(
+                contact_id=vo.ContactId(input.contact_id),
                 name=input.name,
                 value=input.value,
-                type=ContactType(input.type),
-                relationship=ContactRelationship(input.relationship),
+                type=vo.ContactType(input.type),
+                relationship=vo.ContactRelationship(input.relationship),
                 is_emergency=input.is_emergency,
                 notes=input.notes,
-                updated_by=UserId(input.updated_by),
+                updated_by=vo.UserId(input.updated_by),
             )
         )
 
         # getting contact to be able to persist to database
-        contact_to_update = person._find_contact_by_id(ContactId(input.contact_id))
+        contact_to_update = person._find_contact_by_id(vo.ContactId(input.contact_id))
 
         # persist person's contacts changes
         for contact in person.contacts:
@@ -288,11 +277,11 @@ class DatabasePersonService(service.PersonService, AbstractService):
     @transactional()
     def change_person_emergency_contact(
         self, input: service.ChangeEmergencyContactInput
-    ) -> ContactId:
+    ) -> vo.ContactId:
         person = self.repository.load(input.person_id)
 
         if not person:
-            raise PersonNotFound()
+            raise errors.PersonNotFound()
 
         # getting ref of previous to persist update later on
         previous = person.emergency_contact
@@ -303,7 +292,7 @@ class DatabasePersonService(service.PersonService, AbstractService):
 
         # ensure business restrictions
         person.change_emergency_contact(
-            Person.ChangeEmergencyContactCommand(
+            commands.ChangeEmergencyContactCommand(
                 changed_by=input.changed_by, new_emergency_contact=input.contact_id
             )
         )
@@ -323,24 +312,24 @@ class DatabasePersonService(service.PersonService, AbstractService):
         # if everything went ok we return the new emergency contact id
         return input.contact_id
 
-    def list_nationalities(self, person_id: PersonId) -> list[Nationality]:
+    def list_nationalities(self, person_id: vo.PersonId) -> list[vo.Nationality]:
         return []
 
     @transactional()
-    def add_nationality(self, input: service.AddNationalityInput) -> NationalityId:
+    def add_nationality(self, input: service.AddNationalityInput) -> vo.NationalityId:
         pass
 
-    def get_nationality(self, input: service.GetNationalityInput) -> Nationality:
+    def get_nationality(self, input: service.GetNationalityInput) -> vo.Nationality:
         pass
 
     @transactional()
     def update_nationality(
         self, input: service.UpdateNationalityInput
-    ) -> NationalityId:
+    ) -> vo.NationalityId:
         pass
 
     @transactional()
     def delete_nationality(
         self, input: service.DeleteNationalityInput
-    ) -> NationalityId:
+    ) -> vo.NationalityId:
         pass

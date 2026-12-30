@@ -2,7 +2,7 @@ from datetime import datetime
 
 import pytest
 
-from liceo.people.domain import entities, errors, vo
+from liceo.people.domain import entities, errors, vo, commands
 
 
 def create_main_id():
@@ -28,7 +28,7 @@ def create_emergency_contact():
 
 def create_a_person():
     return entities.Person.create(
-        entities.Person.CreatePersonCommand(
+        commands.CreatePersonCommand(
             id=vo.PersonId("person-id"),
             name="John",
             surname="Perez Doe",

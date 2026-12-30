@@ -1,183 +1,25 @@
 import datetime
 from dataclasses import dataclass, field
-from typing import override
+from typing import override, Dict, Callable
 
 from liceo.infra.domain.entities import AuditableAggregate
 from liceo.infra.domain.error import ValidationError
 from liceo.labs.sherlock.domain.entities import AggregateEvent
 
-from ..domain import errors, vo
-
-INITIAL_CYCLE_NAME = "initial"
+from ..domain import errors, vo, commands, constants, events
 
 
 @dataclass(kw_only=True)
 class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
-    @dataclass
-    class CreateProjectCommand:
-        id: vo.ProjectId
-        initial_cycle_id: vo.ProjectCycleId
-        name: str
-        description: str
-        created_by: str
-
-    @dataclass(kw_only=True)
-    class ProjectCreated(AggregateEvent):
-        event_type: str = "PROJECT_CREATED"
-        id: str
-        name: str
-        description: str
-        created_by: str
-
-        def handle(self, aggregate: "Project"):
-            aggregate.mark_created_by(vo.UserId(self.created_by))
-            aggregate.id = vo.ProjectId(self.id)
-            aggregate.name = self.name
-            aggregate.members_count = 0
-            aggregate.description = self.description
-
-    @dataclass
-    class AddMultipleCoordinatorsCommand:
-        user_ids: list[str]
-        project_id: str
-        is_owner: bool
-        added_by: str
-
-    @dataclass(kw_only=True)
-    class ProjectCoordinatorAdded(AggregateEvent):
-        event_type: str = "MULTIPLE_COORDINATORS_ADDED"
-        user_ids: list[str]
-        project_id: str
-        is_owner: bool
-        added_by: str
-
-        def handle(self, aggregate: "Project"):
-            aggregate.mark_updated_by(vo.UserId(self.added_by))
-            for user_id in self.user_ids:
-                aggregate.coordinators.append(
-                    vo.ProjectCoordinator(
-                        project_id=aggregate.id,
-                        user_id=vo.UserId(user_id),
-                        created_by=vo.UserId(self.added_by),
-                        is_owner=self.is_owner,
-                    )
-                )
-
-    @dataclass
-    class AddMultipleMembersCommand:
-        ids: list[vo.ProjectCycleMemberId]
-        cycle_id: str
-        created_by: str
-
-    @dataclass(kw_only=True)
-    class MultipleMembersAdded(AggregateEvent):
-        event_type: str = "MULTIPLE_MEMBERS_ADDED"
-        ids: list[vo.ProjectCycleMemberId]
-        project_id: str
-        cycle_id: str
-        created_by: str
-
-        def handle(self, aggregate: "Project"):
-            aggregate.mark_updated_by(vo.UserId(self.created_by))
-            for cycle in aggregate.cycles:
-                if cycle.id.id == self.cycle_id:
-                    for id in self.ids:
-                        cycle.members.append(
-                            vo.ProjectCycleMember(
-                                id=vo.ProjectCycleMemberId(id.id, cycle.id, id.type),
-                                added_by=vo.UserId(self.created_by),
-                            )
-                        )
-
-    @dataclass
-    class RemoveMembersCommand:
-        removed_by: vo.UserId
-        cycle_id: vo.ProjectCycleId
-        ids: list[vo.ProjectCycleMemberId]
-
-    @dataclass(kw_only=True)
-    class MembersRemoved(AggregateEvent):
-        event_type: str = "MULTIPLE_MEMBERS_REMOVED"
-        ids: list[vo.ProjectCycleMemberId]
-        cycle_id: str
-        project_id: str
-        removed_by: str
-
-        def handle(self, aggregate: "Project"):
-            aggregate.mark_updated_by(vo.UserId(self.removed_by))
-            for cycle in aggregate.cycles:
-                if cycle.id.id == self.cycle_id:
-                    for member in cycle.members:
-                        if member.id.id in self.ids:
-                            cycle.members.remove(member)
-
-    @dataclass
-    class RemoveCoordinatorsCommand:
-        removed_by: vo.UserId
-        coordinator_ids: list[str]
-
-    @dataclass(kw_only=True)
-    class CoordinatorsRemoved(AggregateEvent):
-        event_type: str = "MULTIPLE_COORDINATORS_REMOVED"
-        project_id: str
-        coordinator_ids: list[str]
-        removed_by: str
-
-        def handle(self, aggregate: "Project"):
-            aggregate.mark_updated_by(vo.UserId(self.removed_by))
-            for coordinator in aggregate.coordinators:
-                if coordinator.user_id.id in self.coordinator_ids:
-                    aggregate.coordinators.remove(coordinator)
-
-    @dataclass
-    class AddProjectCycleCommand:
-        id: vo.ProjectCycleId
-        created_by: vo.UserId
-        name: str | None = None
-        is_active: bool = False
-        active_from: datetime.datetime | None = None
-        active_until: datetime.datetime | None = None
-
-    @dataclass(kw_only=True)
-    class ProjectCycleAdded(AggregateEvent):
-        event_type: str = "PROJECT_CYCLE_ADDED"
-        id: str
-        project_id: str
-        active_since: datetime
-        active_until: datetime
-        created_by: str
-        name: str | None = None
-        is_active: bool = False
-
-        def handle(self, aggregate: "Project"):
-            aggregate.mark_updated_by(vo.UserId(self.created_by))
-            # if it's marked as active, deactivate a previous active cycle
-            if self.is_active:
-                for cycle in aggregate.cycles:
-                    if cycle.is_active:
-                        cycle.is_active = False
-            # then append
-            aggregate.cycles.append(
-                vo.ProjectCycle(
-                    id=vo.ProjectCycleId(self.id),
-                    name=self.name,
-                    is_active=self.is_active,
-                    active_since=self.active_since,
-                    active_until=self.active_until,
-                    project_id=vo.ProjectId(self.project_id),
-                    created_by=vo.UserId(self.created_by),
-                )
-            )
-
     name: str | None = field(default=None)
     cycles: list[vo.ProjectCycle] = field(default_factory=list)
     description: str | None = field(default=None)
     coordinators: list[vo.ProjectCoordinator] = field(default_factory=list)
 
     @staticmethod
-    def create(cmd: CreateProjectCommand) -> "Project":
+    def create(cmd: commands.CreateProjectCommand) -> "Project":
         project = Project(cmd.id).append(
-            Project.ProjectCreated(
+            events.ProjectCreated(
                 id=cmd.id.id,
                 name=cmd.name,
                 description=cmd.description,
@@ -187,9 +29,9 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
         )
 
         project = project.add_project_cycle(
-            Project.AddProjectCycleCommand(
+            commands.AddProjectCycleCommand(
                 id=cmd.initial_cycle_id,
-                name=INITIAL_CYCLE_NAME,
+                name=constants.INITIAL_CYCLE_NAME,
                 is_active=True,
                 active_from=datetime.datetime.now(),
                 created_by=vo.UserId(cmd.created_by),
@@ -197,7 +39,7 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
         )
 
         return project.add_coordinators(
-            Project.AddMultipleCoordinatorsCommand(
+            commands.AddMultipleCoordinatorsCommand(
                 user_ids=[cmd.created_by],
                 project_id=project.id.id,
                 added_by=cmd.created_by,
@@ -205,9 +47,48 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
             )
         )
 
-    def add_coordinators(self, cmd: AddMultipleCoordinatorsCommand):
+    def _apply_project_created(self, event: events.ProjectCreated):
+        self.mark_created_by(vo.UserId(event.created_by))
+        self.id = vo.ProjectId(event.id)
+        self.name = event.name
+        self.members_count = 0
+        self.description = event.description
+
+    def _apply_project_cycle_added(self, event: events.ProjectCycleAdded):
+        self.mark_updated_by(vo.UserId(event.created_by))
+        # if it's marked as active, deactivate a previous active cycle
+        if event.is_active:
+            for cycle in self.cycles:
+                if cycle.is_active:
+                    cycle.is_active = False
+        # then append
+        self.cycles.append(
+            vo.ProjectCycle(
+                id=vo.ProjectCycleId(event.id),
+                name=event.name,
+                is_active=event.is_active,
+                active_since=event.active_since,
+                active_until=event.active_until,
+                project_id=vo.ProjectId(event.project_id),
+                created_by=vo.UserId(event.created_by),
+            )
+        )
+
+    def _apply_project_coordinator_added(self, event: events.ProjectCoordinatorAdded):
+        self.mark_updated_by(vo.UserId(event.added_by))
+        for user_id in event.user_ids:
+            self.coordinators.append(
+                vo.ProjectCoordinator(
+                    project_id=self.id,
+                    user_id=vo.UserId(user_id),
+                    created_by=vo.UserId(event.added_by),
+                    is_owner=event.is_owner,
+                )
+            )
+
+    def add_coordinators(self, cmd: commands.AddMultipleCoordinatorsCommand):
         return self.append(
-            Project.ProjectCoordinatorAdded(
+            events.ProjectCoordinatorAdded(
                 user_ids=cmd.user_ids,
                 project_id=cmd.project_id,
                 is_owner=cmd.is_owner,
@@ -216,9 +97,9 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
             )
         )
 
-    def add_project_cycle(self, cmd: AddProjectCycleCommand):
+    def add_project_cycle(self, cmd: commands.AddProjectCycleCommand):
         return self.append(
-            Project.ProjectCycleAdded(
+            events.ProjectCycleAdded(
                 id=cmd.id.id,
                 name=cmd.name,
                 is_active=cmd.is_active,
@@ -230,7 +111,7 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
             )
         )
 
-    def add_members(self, cmd: AddMultipleMembersCommand):
+    def add_members(self, cmd: commands.AddMultipleMembersCommand):
         if not cmd.cycle_id:
             raise errors.CycleNotFoundError()
 
@@ -241,7 +122,7 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
             raise errors.UserIsNotACoordinator()
 
         return self.append(
-            Project.MultipleMembersAdded(
+            events.MultipleMembersAdded(
                 ids=cmd.ids,
                 project_id=self.id.id,
                 cycle_id=cmd.cycle_id,
@@ -250,7 +131,19 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
             )
         )
 
-    def remove_members(self, cmd: RemoveMembersCommand):
+    def _apply_multiple_members_added(self, event: events.MultipleMembersAdded):
+        self.mark_updated_by(vo.UserId(event.created_by))
+        for cycle in self.cycles:
+            if cycle.id.id == event.cycle_id:
+                for id in event.ids:
+                    cycle.members.append(
+                        vo.ProjectCycleMember(
+                            id=vo.ProjectCycleMemberId(id.id, cycle.id, id.type),
+                            added_by=vo.UserId(event.created_by),
+                        )
+                    )
+
+    def remove_members(self, cmd: commands.RemoveMembersCommand):
         if not cmd.removed_by:
             raise ValidationError(field="removed_by")
 
@@ -258,7 +151,7 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
             raise errors.UserIsNotACoordinator()
 
         return self.append(
-            self.MembersRemoved(
+            events.MembersRemoved(
                 ids=[id.id for id in cmd.ids],
                 project_id=self.id.id,
                 cycle_id=cmd.cycle_id.id,
@@ -267,7 +160,15 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
             )
         )
 
-    def remove_coordinators(self, cmd: RemoveCoordinatorsCommand):
+    def _apply_members_removed(self, event: events.MembersRemoved):
+        self.mark_updated_by(vo.UserId(event.removed_by))
+        for cycle in self.cycles:
+            if cycle.id.id == event.cycle_id:
+                for member in cycle.members:
+                    if member.id.id in event.ids:
+                        cycle.members.remove(member)
+
+    def remove_coordinators(self, cmd: commands.RemoveCoordinatorsCommand):
         if not cmd.removed_by:
             raise ValidationError(field="removed_by")
 
@@ -278,13 +179,19 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
             raise errors.CantRemoveTheOnlyRemainingCoordinator()
 
         return self.append(
-            self.CoordinatorsRemoved(
+            events.CoordinatorsRemoved(
                 coordinator_ids=cmd.coordinator_ids,
                 removed_by=cmd.removed_by.id,
                 project_id=self.id.id,
                 event_by=cmd.removed_by,
             )
         )
+
+    def _apply_coordinators_removed(self, event: events.CoordinatorsRemoved):
+        self.mark_updated_by(vo.UserId(event.removed_by))
+        for coordinator in self.coordinators:
+            if coordinator.user_id.id in event.coordinator_ids:
+                self.coordinators.remove(coordinator)
 
     def has_cycle(self, id: vo.ProjectCycleId) -> bool:
         return id in [cycle.id for cycle in self.cycles]
@@ -293,6 +200,17 @@ class Project(AuditableAggregate[vo.ProjectId, vo.UserId]):
         return id in [
             vo.ProjectCoordinatorId(co.user_id.id) for co in self.coordinators
         ]
+
+    @override
+    def get_handlers(self) -> Dict[str, Callable[[AggregateEvent], None]]:
+        return {
+            constants.PROJECT_CREATED: self._apply_project_created,
+            constants.PROJECT_CYCLE_ADDED: self._apply_project_cycle_added,
+            constants.MULTIPLE_COORDINATORS_ADDED: self._apply_project_coordinator_added,
+            constants.MULTIPLE_MEMBERS_ADDED: self._apply_multiple_members_added,
+            constants.MULTIPLE_MEMBERS_REMOVED: self._apply_members_removed,
+            constants.MULTIPLE_COORDINATORS_REMOVED: self._apply_coordinators_removed,
+        }
 
     @property
     def active_cycle_id_str(self) -> str | None:

@@ -14,7 +14,7 @@ from liceo.mail.application.service import MailScheduler, TemplateRenderer
 from liceo.security.common.application.service import SecurityService
 
 from ..application import dtos, repository, service
-from ..domain import entities, vo
+from ..domain import entities, vo, commands
 from . import mappers
 
 
@@ -110,7 +110,7 @@ class UsersService(service.AbstractUsersService, AbstractService):
 
     @transactional()
     def create_user(self, input: dtos.CreateUserDTO) -> entities.User:
-        command = entities.User.CreateUserCommand(
+        command = commands.CreateUserCommand(
             next_id=self.users.generate_id,
             created_by_admin=input.created_by.is_admin,
             name=input.name,
@@ -134,7 +134,7 @@ class UsersService(service.AbstractUsersService, AbstractService):
             return None
 
         updated = loaded.update_details(
-            entities.User.UpdateDetailsCommand(
+            commands.UpdateDetailsCommand(
                 expected_version=input.version,
                 name=input.name,
                 surname=input.surname,
@@ -170,7 +170,7 @@ class UsersService(service.AbstractUsersService, AbstractService):
 
         # updating password
         updated = loaded.change_password(
-            entities.User.ChangePasswordCommand(
+            commands.ChangePasswordCommand(
                 expected_version=input.version,
                 old_password=input.old_password,
                 old_password_check_handler=lambda old_plain: self._check_old_passwd(
@@ -200,7 +200,7 @@ class UsersService(service.AbstractUsersService, AbstractService):
 
         # updating user
         updated = loaded.update_security(
-            entities.User.UpdateSecurityCommand(
+            commands.UpdateSecurityCommand(
                 expected_version=input.version,
                 password_expired=input.password_expired,
                 account_active=input.account_active,
@@ -235,7 +235,7 @@ class UsersService(service.AbstractUsersService, AbstractService):
         token, token_hash = self.security.generate_reset_token()
         # register event in user
         updated = user.reset_password_request(
-            entities.User.ResetPasswordRequestCommand(
+            commands.ResetPasswordRequestCommand(
                 hashed_token=token_hash,
                 created_at=datetime.now(),
                 expires_at=datetime.now() + timedelta(minutes=20),
@@ -267,7 +267,7 @@ class UsersService(service.AbstractUsersService, AbstractService):
             return
 
         updated = user.reset_password(
-            entities.User.ResetPasswordCommand(
+            commands.ResetPasswordCommand(
                 hashed_token=input.token,
                 password=input.password,
                 password_repeated=input.password_repeated,
