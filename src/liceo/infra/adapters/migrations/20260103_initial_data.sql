@@ -103,6 +103,12 @@ INSERT INTO liceo_permissions (id, name, description) VALUES ('oU6UzHMW7vQmH5XD4
 INSERT INTO liceo_permissions (id, name, description) VALUES ('7kjX5vbdA9LV8z3Vwfp5fd', 'PEOPLE_CONTACTS_DELETE', 'allows to delete a contact from a person');
 INSERT INTO liceo_permissions (id, name, description) VALUES ('Tmk8D9qtYZRzecjpdokRvx', 'PEOPLE_CONTACTS_SHOW', 'allows to show a contact from a person');
 INSERT INTO liceo_permissions (id, name, description) VALUES ('kzGmaq2ZLZ7REk7EPqDEht', 'PEOPLE_CONTACTS_CHANGE_EMERGENCY', 'allows to change a person emergency contact');
+INSERT INTO liceo_permissions (id, name, description) VALUES ('fsgshRv5gQpPy5EyqMz47J', 'PEOPLE_NATIONALITIES', 'allows to get a person nationalities');
+INSERT INTO liceo_permissions (id, name, description) VALUES ('Jv9Y4RuCxv9MDx9XQp4EWo', 'PEOPLE_NATIONALITIES_ADD', 'allows to add a person nationality');
+INSERT INTO liceo_permissions (id, name, description) VALUES ('UhKsoKomYaF84hq6EyBwWo', 'PEOPLE_NATIONALITIES_UPDATE', 'allows to update a person nationality');
+INSERT INTO liceo_permissions (id, name, description) VALUES ('9TkPc7AKVyc27bKUnni3Wm', 'PEOPLE_NATIONALITIES_DELETE', 'allows to delete a nationality from a person');
+INSERT INTO liceo_permissions (id, name, description) VALUES ('TGFnW4G8Z2aRwb962TGGKu', 'PEOPLE_NATIONALITIES_SHOW', 'allows to show a nationality from a person');
+
 
 
 -- PROJECTS
@@ -222,7 +228,16 @@ INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeG
 INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeGLfmboVS7PkXC', 'Tmk8D9qtYZRzecjpdokRvx');
 -- ADMIN/PEOPLE_CONTACTS_CHANGE_EMERGENCY
 INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeGLfmboVS7PkXC', 'kzGmaq2ZLZ7REk7EPqDEht');
-
+-- ADMIN/PEOPLE_NATIONALITIES
+INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeGLfmboVS7PkXC', 'fsgshRv5gQpPy5EyqMz47J');
+-- ADMIN/PEOPLE_NATIONALITIES_ADD
+INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeGLfmboVS7PkXC', 'Jv9Y4RuCxv9MDx9XQp4EWo');
+-- ADMIN/PEOPLE_NATIONALITIES_UPDATE
+INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeGLfmboVS7PkXC', 'UhKsoKomYaF84hq6EyBwWo');
+-- ADMIN/PEOPLE_NATIONALITIES_DELETE
+INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeGLfmboVS7PkXC', '9TkPc7AKVyc27bKUnni3Wm');
+-- ADMIN/PEOPLE_NATIONALITIES_SHOW
+INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeGLfmboVS7PkXC', 'TGFnW4G8Z2aRwb962TGGKu');
 
 -- ADMIN/PROJECTS_CREATE
 INSERT INTO liceo_roles_permissions (role_id, permission_id) VALUES ('rDCJKyPVeGLfmboVS7PkXC', 'mgewHChKbk5rAbbc5fAnQU');

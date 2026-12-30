@@ -182,3 +182,73 @@ def delete_contact(
     return responses.ContactItemResponse.from_vo(
         service.delete_person_contact(request.to_input())
     )
+
+
+@router.get(
+    path="/{id}/nationalities",
+    summary="Shows all person's nationality entries",
+    dependencies=[has_permission(permissions.PEOPLE_NATIONALITIES)],
+    openapi_extra={**open_api_permissions([permissions.PEOPLE_NATIONALITIES])},
+)
+def list_nationalities(
+    request: di.GetNationalitiesRequestDependency, service: di.PersonServiceDependency
+) -> list[responses.NationalityResponse]:
+    return responses.GetNationalitiesResponse.from_vo(
+        service.list_nationalities(request.to_vo())
+    )
+
+
+@router.post(
+    path="/{id}/nationalities",
+    summary="Adds a new person's nationality",
+    dependencies=[has_permission(permissions.PEOPLE_NATIONALITIES_ADD)],
+    openapi_extra={**open_api_permissions([permissions.PEOPLE_NATIONALITIES_ADD])},
+)
+def add_nationality(
+    request: di.AddNationalityRequestDependency, service: di.PersonServiceDependency
+) -> responses.NationalityIdResponse:
+    return responses.NationalityIdResponse.from_vo(
+        service.add_nationality(request.to_input())
+    )
+
+
+@router.get(
+    path="/{id}/nationalities/{nationality_id}",
+    summary="Shows a person's nationality entry",
+    dependencies=[has_permission(permissions.PEOPLE_NATIONALITIES_SHOW)],
+    openapi_extra={**open_api_permissions([permissions.PEOPLE_NATIONALITIES_SHOW])},
+)
+def show_nationality(
+    request: di.GetNationalityRequestDependency, service: di.PersonServiceDependency
+) -> responses.NationalityResponse:
+    return responses.NationalityResponse.from_vo(
+        service.get_nationality(request.to_input())
+    )
+
+
+@router.put(
+    path="/{id}/nationalities/{nationality_id}",
+    summary="Updates a person's nationality entry",
+    dependencies=[has_permission(permissions.PEOPLE_NATIONALITIES_UPDATE)],
+    openapi_extra={**open_api_permissions([permissions.PEOPLE_NATIONALITIES_UPDATE])},
+)
+def update_nationality(
+    request: di.UpdateNationalityRequestDependency, service: di.PersonServiceDependency
+) -> responses.NationalityIdResponse:
+    return responses.NationalityIdResponse.from_vo(
+        service.update_nationality(request.to_input())
+    )
+
+
+@router.delete(
+    path="/{id}/nationalities/{nationality_id}",
+    summary="Updates a person's nationality entry",
+    dependencies=[has_permission(permissions.PEOPLE_NATIONALITIES_DELETE)],
+    openapi_extra={**open_api_permissions([permissions.PEOPLE_NATIONALITIES_DELETE])},
+)
+def delete_nationality(
+    request: di.DeleteNationalityRequestDependency, service: di.PersonServiceDependency
+) -> responses.NationalityIdResponse:
+    return responses.NationalityIdResponse.from_vo(
+        service.delete_nationality(request.to_input())
+    )

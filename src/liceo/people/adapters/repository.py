@@ -353,6 +353,7 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
         )
 
         return contact_id
+
     def update_person_metadata(self, person: entities.Person) -> entities.Person:
 
         self._get_connection().execute(
@@ -363,6 +364,6 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
                 "last_updated_at": person.last_updated_at,
                 "version": person._version,
             },
-            optimize_params=False
+            optimize_params=False,
         )
         return person

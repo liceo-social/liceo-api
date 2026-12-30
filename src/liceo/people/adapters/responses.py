@@ -216,3 +216,27 @@ class ChangeEmergencyContactResponse(BaseModel):
     @staticmethod
     def from_vo(id: vo.ContactId):
         return ChangeEmergencyContactResponse(id=id.id)
+
+
+class NationalityIdResponse(BaseModel):
+    id: str
+
+    @staticmethod
+    def from_vo(id: vo.NationalityId):
+        return NationalityIdResponse(id=id.id)
+
+
+class NationalityResponse(BaseModel):
+    id: str
+
+    @staticmethod
+    def from_vo(id: vo.Nationality):
+        return NationalityResponse(id=id.id)
+
+
+class GetNationalitiesResponse(BaseModel):
+    @staticmethod
+    def from_vo(nationalities: list[vo.Nationality]) -> list[NationalityResponse]:
+        return [
+            NationalityResponse.from_vo(nationality) for nationality in nationalities
+        ]

@@ -79,7 +79,9 @@ class PersonRepository(ABC):
         pass
 
     @abstractmethod
-    def find_contact_by_person_and_id(self, person_id: str, contact_id: str) -> vo.Contact | None:
+    def find_contact_by_person_and_id(
+        self, person_id: str, contact_id: str
+    ) -> vo.Contact | None:
         pass
 
     @abstractmethod

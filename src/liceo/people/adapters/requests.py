@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Optional
+from typing import Optional, Self
 
 from pydantic import BaseModel, Field
 
@@ -261,4 +261,89 @@ class ChangeEmergencyContactRequest(BaseModel):
             person_id=vo.PersonId(self.id),
             contact_id=vo.ContactId(self.contact_id),
             changed_by=vo.UserId(self.changed_by),
+        )
+
+
+class GetNationalitiesRequest(BaseModel):
+    person_id: str
+
+    def to_vo(self) -> vo.PersonId:
+        return vo.PersonId(self.person_id)
+
+
+class NationalityFields(BaseModel):
+    country_code: str
+    country_name: str
+    type: str
+    use_birth_date: bool
+    start_at: datetime
+    ends_at: datetime
+    notes: str | None
+
+    def from_nationality(self, other: Self) -> Self:
+        self.country_code = other.country_code
+        self.country_name = other.country_name
+        self.start_at = other.start_at
+        self.ends_at = other.ends_at
+        self.use_birth_date = other.use_birth_date
+        self.notes = other.notes
+
+        return self
+
+
+class AddNationalityRequest(NationalityFields):
+    added_by: str
+    person_id: str
+
+    def to_input(self) -> service.AddNationalityInput:
+        return service.AddNationalityInput(
+            person_id=vo.PersonId(self.person_id),
+            added_by=vo.UserId(self.added_by),
+            starts_at=self.starts_at,
+            ends_at=self.ends_at,
+            type=self.type,
+            use_birth_date=self.use_birth_date,
+            notes=self.notes,
+        )
+
+
+class UpdateNationalityRequest(NationalityFields):
+    updated_by: str
+    person_id: str
+    nationality_id: str
+
+    def to_input(self) -> service.UpdateNationalityInput:
+        return service.UpdateNationalityInput(
+            updated_by=vo.UserId(self.updated_by),
+            person_id=vo.PersonId(self.person_id),
+            nationality_id=vo.NationalityId(self.nationality_id),
+            starts_at=self.starts_at,
+            ends_at=self.ends_at,
+            type=self.type,
+            use_birth_date=self.use_birth_date,
+            notes=self.notes,
+        )
+
+
+class GetNationalityRequest(BaseModel):
+    person_id: str
+    nationality_id: str
+
+    def to_input(self) -> service.GetNationalityInput:
+        return service.GetNationalityInput(
+            person_id=vo.PersonId(self.person_id),
+            nationality_id=vo.NationalityId(self.nationality_id),
+        )
+
+
+class DeleteNationalityRequest(BaseModel):
+    deleted_by: str
+    person_id: str
+    nationality_id: str
+
+    def to_input(self) -> service.DeleteNationalityInput:
+        return service.DeleteNationalityInput(
+            person_id=vo.PersonId(self.person_id),
+            nationality_id=vo.NationalityId(self.nationality_id),
+            deleted_by=vo.UserId(self.deleted_by),
         )

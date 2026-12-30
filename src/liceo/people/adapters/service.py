@@ -26,6 +26,8 @@ from ..domain.vo import (
     File,
     PersonId,
     UserId,
+    NationalityId,
+    Nationality,
 )
 
 
@@ -320,3 +322,25 @@ class DatabasePersonService(service.PersonService, AbstractService):
 
         # if everything went ok we return the new emergency contact id
         return input.contact_id
+
+    def list_nationalities(self, person_id: PersonId) -> list[Nationality]:
+        return []
+
+    @transactional()
+    def add_nationality(self, input: service.AddNationalityInput) -> NationalityId:
+        pass
+
+    def get_nationality(self, input: service.GetNationalityInput) -> Nationality:
+        pass
+
+    @transactional()
+    def update_nationality(
+        self, input: service.UpdateNationalityInput
+    ) -> NationalityId:
+        pass
+
+    @transactional()
+    def delete_nationality(
+        self, input: service.DeleteNationalityInput
+    ) -> NationalityId:
+        pass

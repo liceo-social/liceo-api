@@ -112,11 +112,48 @@ class GetContactInput:
     person_id: vo.PersonId
     contact_id: vo.ContactId
 
+
 @dataclass
 class ChangeEmergencyContactInput:
     person_id: vo.PersonId
     contact_id: vo.ContactId
     changed_by: vo.UserId
+
+
+class BaseNationalityFields:
+    starts_at: datetime
+    ends_at: datetime
+    country_name: str
+    country_code: str
+    type: str
+    notes: str | None
+    use_birth_date: bool | None
+
+
+@dataclass
+class AddNationalityInput(BaseNationalityFields):
+    person_id: vo.PersonId
+    added_by: vo.UserId
+
+
+@dataclass
+class UpdateNationalityInput(BaseNationalityFields):
+    person_id: vo.PersonId
+    nationality_id: vo.NationalityId
+    updated_by: vo.UserId
+
+
+@dataclass
+class GetNationalityInput:
+    person_id: vo.PersonId
+    nationality_id: vo.NationalityId
+
+
+@dataclass
+class DeleteNationalityInput:
+    person_id: vo.PersonId
+    deleted_by: vo.UserId
+    nationality_id: vo.NationalityId
 
 
 class PersonService(ABC):
@@ -150,9 +187,8 @@ class PersonService(ABC):
     def get_person_contacts(self, id: vo.PersonId) -> list[vo.Contact]:
         pass
 
-
     @abstractmethod
-    def get_person_contact(self, input: GetContactInput)-> vo.Contact:
+    def get_person_contact(self, input: GetContactInput) -> vo.Contact:
         pass
 
     @abstractmethod
@@ -168,5 +204,27 @@ class PersonService(ABC):
         pass
 
     @abstractmethod
-    def change_person_emergency_contact(self, input: ChangeEmergencyContactInput)-> vo.ContactId:
+    def change_person_emergency_contact(
+        self, input: ChangeEmergencyContactInput
+    ) -> vo.ContactId:
+        pass
+
+    @abstractmethod
+    def list_nationalities(self, person_id: vo.PersonId)-> list[vo.Nationality]:
+        pass
+
+    @abstractmethod
+    def add_nationality(self, input: AddNationalityInput) -> vo.NationalityId:
+        pass
+
+    @abstractmethod
+    def get_nationality(self, input: GetNationalityInput) -> vo.Nationality:
+        pass
+
+    @abstractmethod
+    def update_nationality(self, input: UpdateNationalityInput) -> vo.NationalityId:
+        pass
+
+    @abstractmethod
+    def delete_nationality(self, input: DeleteNationalityInput) -> vo.NationalityId:
         pass
