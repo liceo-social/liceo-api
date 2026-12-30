@@ -6,7 +6,6 @@ from liceo.infra.domain.error import ValidationError
 from liceo.people.domain import errors
 from liceo.people.domain.entities import Person
 from liceo.people.domain.vo import (
-    Contact,
     ContactId,
     ContactRelationship,
     ContactType,
@@ -15,6 +14,8 @@ from liceo.people.domain.vo import (
     ProjectId,
     Sex,
     UserId,
+    NationalityId,
+    Nationality,
 )
 
 from . import fixtures
@@ -358,3 +359,90 @@ def test_change_emergency_contact_successfully():
     assert person.emergency_contact.id == latest_contact_id
     assert person.emergency_contact.is_emergency
     assert initial_emergency_contact.is_emergency == False
+
+
+def test_add_nationality_successfully():
+    person = Person.create(
+        Person.CreatePersonCommand(
+            id=PersonId("person-id"),
+            name="John",
+            surname="Perez Doe",
+            alias="reckless",
+            birthdate=datetime.fromisocalendar(1980, 1, 1),
+            sex=Sex.MALE,
+            genre=Genre.HETERO,
+            main_id=fixtures.create_main_id(),
+            emergency_contact=fixtures.create_emergency_contact(),
+            responsible=UserId(id="responsible-id"),
+            is_responsible_from_projects=True,
+            created_by=UserId(id="user-id"),
+            projects=[ProjectId(id="project_id")],
+            enrolled_at=datetime.now(),
+        )
+    )
+
+    person.add_nationality(
+        Person.AddNationalityCommand(
+            added_by=UserId("user"),
+            id=NationalityId("nationality-id"),
+            country_code="es",
+            country_name="spain",
+            type="BIRTH",
+            use_birth_date=True,
+            start_at=None,
+            ends_at=datetime.now(),
+        )
+    )
+
+    assert len(person.nationalities) == 1
+    assert len(person._events) == 3
+
+
+def test_update_nationality_successfully():
+    person = Person.create(
+        Person.CreatePersonCommand(
+            id=PersonId("person-id"),
+            name="John",
+            surname="Perez Doe",
+            alias="reckless",
+            birthdate=datetime.fromisocalendar(1980, 1, 1),
+            sex=Sex.MALE,
+            genre=Genre.HETERO,
+            main_id=fixtures.create_main_id(),
+            emergency_contact=fixtures.create_emergency_contact(),
+            responsible=UserId(id="responsible-id"),
+            is_responsible_from_projects=True,
+            created_by=UserId(id="user-id"),
+            projects=[ProjectId(id="project_id")],
+            enrolled_at=datetime.now(),
+        )
+    )
+
+    person.add_nationality(
+        Person.AddNationalityCommand(
+            added_by=UserId("user"),
+            id=NationalityId("nationality-id"),
+            country_code="es",
+            country_name="spain",
+            type="BIRTH",
+            use_birth_date=True,
+            start_at=None,
+            ends_at=datetime.now(),
+        )
+    )
+
+    person.update_nationality(
+        Person.UpdateNationalityCommand(
+            updated_by=UserId("user"),
+            id=NationalityId("nationality-id"),
+            country_code="es",
+            country_name="spain",
+            type="BIRTH",
+            use_birth_date=True,
+            start_at=None,
+            ends_at=datetime.now(),
+        )
+    )
+
+    assert len(person.nationalities) == 1
+    assert len(person._events) == 4

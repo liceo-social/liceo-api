@@ -216,18 +216,87 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
                 True
             )
 
+    @dataclass
+    class AddNationalityCommand:
+        added_by: vo.UserId
+        id: vo.NationalityId
+        country_code: str
+        country_name: str
+        type: str
+        use_birth_date: bool | None
+        start_at: datetime | None
+        ends_at: datetime
+
+    @dataclass(kw_only=True)
+    class NationalityAdded(AggregateEvent):
+        event_type: str = "NATIONALITY_ADDED"
+        added_by: vo.UserId
+        id: vo.NationalityId
+        country_code: str
+        country_name: str
+        type: str
+        start_at: datetime
+        ends_at: datetime
+
+        def handle(self, aggregate: "Person"):
+            aggregate.mark_updated_by(self.added_by)
+            aggregate.nationalities.append(
+                vo.Nationality(
+                    id=self.id,
+                    person_id=aggregate.id,
+                    country_code=self.country_code,
+                    country_name=self.country_name,
+                    type=self.type,
+                    start_at=self.start_at,
+                    ends_at=self.ends_at,
+                )
+            )
+
+    @dataclass
+    class UpdateNationalityCommand:
+        updated_by: vo.UserId
+        id: vo.NationalityId
+        country_code: str
+        country_name: str
+        type: str
+        use_birth_date: bool | None
+        start_at: datetime | None
+        ends_at: datetime
+
+    @dataclass(kw_only=True)
+    class NationalityUpdated(AggregateEvent):
+        event_type: str = "NATIONALITY_UPDATED"
+        updated_by: vo.UserId
+        id: vo.NationalityId
+        country_code: str
+        country_name: str
+        type: str
+        start_at: datetime
+        ends_at: datetime
+
+        def handle(self, aggregate: "Person"):
+            aggregate.mark_updated_by(self.updated_by)
+            nationality = aggregate._find_nationality_by_id(self.id)
+            nationality.country_code = self.country_code
+            nationality.country_name = self.country_name
+            nationality.type = self.type
+            nationality.start_at = self.start_at
+            nationality.ends_at = self.ends_at
+
     enrollment: vo.Enrollment
     basic_details: vo.BasicDetails
     photo: vo.PhotoId
     main_id: vo.Identification | None = field(default=None)
     contacts: list[vo.Contact] = field(default_factory=list)
     projects: list[vo.ProjectId] = field(default_factory=list)
+    nationalities: list[vo.Nationality] = field(default_factory=list)
 
     def __init__(self, id: vo.PersonId, version: int = 0):
         super().__init__(id)
         self._version = version
         self.projects = []
         self.contacts = []
+        self.nationalities = []
         self.main_id = None
 
     @staticmethod
@@ -409,6 +478,47 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
                 event_by=cmd.changed_by,
                 previous_emergency_contact=current_emergency_contact_id,
                 new_emergency_contact=contact_to_update.id,
+            )
+        )
+
+    def _find_nationality_by_id(self, id: vo.NationalityId) -> vo.Nationality | None:
+        for nationality in self.nationalities:
+            if nationality.id == id:
+                return nationality
+
+    def add_nationality(self, cmd: AddNationalityCommand):
+        starts_at = self.basic_details.birthdate if cmd.use_birth_date else cmd.start_at
+
+        if not starts_at:
+            raise
+
+        return self.append(
+            self.NationalityAdded(
+                start_at=starts_at,
+                ends_at=cmd.ends_at,
+                added_by=cmd.added_by,
+                country_name=cmd.country_name,
+                country_code=cmd.country_code,
+                type=cmd.type,
+                event_by=cmd.added_by,
+            )
+        )
+
+    def update_nationality(self, cmd: UpdateNationalityCommand):
+        starts_at = self.basic_details.birthdate if cmd.use_birth_date else cmd.start_at
+
+        if not starts_at:
+            raise
+
+        return self.append(
+            self.NationalityUpdated(
+                start_at=starts_at,
+                ends_at=cmd.ends_at,
+                country_name=cmd.country_name,
+                country_code=cmd.country_code,
+                type=cmd.type,
+                updated_by=cmd.updated_by,
+                event_by=cmd.updated_by,
             )
         )
 

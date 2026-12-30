@@ -181,3 +181,19 @@ class Enrollment:
     disenrolled_approved_by: UserId | None
     disenrolled_code: str | None
     disenrolled_notes: str | None
+
+
+@dataclass
+class NationalityId:
+    id: str
+
+
+@dataclass
+class Nationality:
+    id: NationalityId
+    person_id: PersonId
+    country_code: str
+    country_name: str
+    type: str
+    start_at: datetime
+    ends_at: datetime
