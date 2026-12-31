@@ -93,3 +93,9 @@ class UpdateNationalityCommand:
 
     def resolve_starts_date(self, default_date: datetime | None):
         return default_date if self.use_birth_date else self.start_at
+
+
+@dataclass
+class DeleteNationalityCommand:
+    nationality_id: vo.NationalityId
+    deleted_by: vo.UserId

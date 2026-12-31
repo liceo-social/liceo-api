@@ -100,3 +100,10 @@ class NationalityUpdated(AggregateEvent):
     type: str
     start_at: datetime
     ends_at: datetime
+
+
+@dataclass(kw_only=True)
+class NationalityDeleted(AggregateEvent):
+    event_type: str = constants.NATIONALITY_DELETED
+    nationality_id: vo.NationalityId
+    deleted_by: vo.UserId

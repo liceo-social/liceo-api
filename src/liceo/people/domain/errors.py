@@ -33,3 +33,8 @@ class NationalityRequiresStartDate(I18Error):
             code="person.nationality.error.nationality_requires_start_date",
             message="nationality requires start date",
         )
+
+
+class NationalityNotFound(NotFoundError):
+    def __init__(self):
+        super().__init__(entity_name="Nationality")

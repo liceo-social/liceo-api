@@ -152,7 +152,7 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
 
     def _apply_contact_deleted(self, event: events.ContactDeleted):
         self.mark_updated_by(event.deleted_by)
-        self.contacts.remove(self.contacts.get(event.contact_id))
+        self.contacts.remove_by_id(event.contact_id)
 
     def update_contact(self, cmd: commands.UpdateContactCommand):
         contact_to_update = self.contacts.get(cmd.contact_id)
@@ -246,6 +246,24 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
         nationality.start_at = event.start_at
         nationality.ends_at = event.ends_at
 
+    def delete_nationality(self, cmd: commands.DeleteNationalityCommand):
+        nationality = self.nationalities.get(cmd.nationality_id)
+
+        if not nationality:
+            raise errors.NationalityNotFound()
+
+        self.append(
+            events.NationalityDeleted(
+                deleted_by=cmd.deleted_by,
+                nationality_id=cmd.nationality_id,
+                event_by=cmd.deleted_by,
+            )
+        )
+
+    def _apply_nationality_deleted(self, event: events.NationalityDeleted):
+        self.mark_updated_by(event.deleted_by)
+        self.nationalities.remove_by_id(event.nationality_id)
+
     @override
     def get_handlers(self) -> Dict[str, Callable[[AggregateEvent], None]]:
         return {
@@ -259,6 +277,7 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
             constants.CONTACT_EMERGENCY_CHANGED: self._apply_emergency_contact_changed,
             constants.NATIONALITY_UPDATED: self._apply_nationality_updated,
             constants.NATIONALITY_ADDED: self._apply_nationality_added,
+            constants.NATIONALITY_DELETED: self._apply_nationality_deleted,
         }
 
     @property
