@@ -313,11 +313,37 @@ class DatabasePersonService(service.PersonService, AbstractService):
         return input.contact_id
 
     def list_nationalities(self, person_id: vo.PersonId) -> list[vo.Nationality]:
-        return []
+        return self.repository.find_all_nationalities_by_person(person_id)
 
     @transactional()
     def add_nationality(self, input: service.AddNationalityInput) -> vo.NationalityId:
-        pass
+        person = self.repository.load(input.person_id)
+
+        if not person:
+            raise errors.PersonNotFound()
+
+        # nationality_id
+        nationality_id = self.repository.generate_nationality_id()
+
+        # domain addition
+        person.add_nationality(commands.AddNationalityCommand(
+            added_by=input.added_by,
+            id=nationality_id,
+            country_code=input.country_code,
+            country_name=input.country_name,
+            use_birth_date=input.use_birth_date,
+            start_at=input.starts_at,
+            ends_at=input.ends_at
+        ))
+
+        # persist new nationality
+        self.repository.save_nationality(person.nationalities.get(nationality_id), input.added_by)
+
+        # update person metadata
+        self.repository.update_person_metadata(person)
+
+        # events
+        return nationality_id
 
     def get_nationality(self, input: service.GetNationalityInput) -> vo.Nationality:
         pass

@@ -134,6 +134,12 @@ class BaseNationalityFields:
 class AddNationalityInput(BaseNationalityFields):
     person_id: vo.PersonId
     added_by: vo.UserId
+    country_code: str
+    country_name: str
+    type: str
+    use_birth_date: bool | None
+    start_at: datetime
+    ends_at: datetime | None
 
 
 @dataclass

@@ -93,3 +93,15 @@ class PersonRepository(ABC):
     @abstractmethod
     def update_person_metadata(self, person: entities.Person) -> entities.Person:
         pass
+
+    @abstractmethod
+    def generate_nationality_id(self) -> vo.NationalityId:
+        pass
+
+    @abstractmethod
+    def find_all_nationalities_by_person(self, person_id: vo.PersonId)-> list[vo.Nationality]:
+        pass
+
+    @abstractmethod
+    def save_nationality(self, nationality: vo.Nationality, produced_by: vo.UserId)->vo.NationalityId:
+        pass

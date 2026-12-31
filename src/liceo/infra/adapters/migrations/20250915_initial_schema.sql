@@ -234,6 +234,24 @@ CREATE TABLE IF NOT EXISTS liceo_people_enrollments (
 );
 
 
+CREATE TABLE IF NOT EXISTS liceo_people_nationalities (
+    id TEXT PRIMARY KEY,
+    person_id TEXT NOT NULL,
+    country_code VARCHAR(3) NOT NULL,
+    country_name TEXT,
+    type TEXT,
+    starts_at DATE NOT NULL,
+    ends_at DATE NOT NULL,
+    created_by TEXT NOT NULL,
+    created_at TIMESTAMP NOT NULL,
+    last_updated_at TIMESTAMP,
+    last_updated_by TEXT NOT,
+    UNIQUE(person_id, nationality_code, start_date)
+    CONSTRAINT fk_nationalities_person FOREIGN KEY (person_id) REFERENCES liceo_people(id),
+    CONSTRAINT fk_nationalities_created_by FOREIGN KEY (created_by) REFERENCES liceo_users(id),
+    CONSTRAINT fk_nationalities_last_updated_by FOREIGN KEY (last_updated_by) REFERENCES liceo_users(id)
+);
+
 -- ########################
 -- ###     PROJECTS     ###
 -- ########################

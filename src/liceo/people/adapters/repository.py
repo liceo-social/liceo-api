@@ -106,6 +106,17 @@ class RowMapper:
             disenrolled_notes=row.get("disenrolled_notes", None),
         )
 
+    @staticmethod
+    def from_row_to_nationality(row: dict | None)-> vo.Nationality | None:
+        if not row:
+            return
+
+        return vo.Nationality()
+
+    @staticmethod
+    def from_row_list_to_nationalities(rows: list[dict])-> list[vo.Nationality]:
+        return [RowMapper.from_row_to_nationality(row) for row in rows]
+
 
 class SQLPersonRepository(repository.PersonRepository, SQLRepository):
     @sql(RowMapper.from_row_list_to_project_ids)
@@ -370,3 +381,40 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
             optimize_params=False,
         )
         return person
+
+    def generate_nationality_id(self) -> vo.NationalityId:
+        return vo.NationalityId(id=uuid())
+
+
+    def find_all_nationalities_by_person(self, person_id: vo.PersonId)-> list[vo.Nationality]:
+        rows= self._get_connection().all(
+            sql=self.resolve_sql(self.find_all_nationalities_by_person),
+            params={
+                "person_id": person_id.id
+            },
+            optimize_params=False
+        )
+
+        return RowMapper.from_row_list_to_nationalities(rows)
+
+
+    def save_nationality(self, nationality: vo.Nationality, produced_by: vo.UserId)->vo.NationalityId:
+        self._get_connection().execute(
+            sql=self.resolve_sql(self.save_nationality),
+            params={
+                "id": nationality.id.id,
+                "person_id": nationality.person_id.id,
+                "country_code": nationality.country_code,
+                "country_name": nationality.country_name,
+                "type": nationality.type,
+                "starts_at": nationality.start_at,
+                "ends_at": nationality.ends_at,
+                "created_by": produced_by.id,
+                "created_at": datetime.now(),
+                "last_updated_by": produced_by.id,
+                "last_updated_at": datetime.now()
+            },
+            optimize_params=False
+        )
+
+        return nationality.id
