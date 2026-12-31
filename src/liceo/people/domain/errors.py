@@ -25,3 +25,11 @@ class CantDeleteEmergencyContact(I18Error):
             code="person.error.contacts.cant_delete_emergency",
             message="can't delete emergency contact",
         )
+
+
+class NationalityRequiresStartDate(I18Error):
+    def __init__(self):
+        super().__init__(
+            code="person.nationality.error.nationality_requires_start_date",
+            message="nationality requires start date",
+        )

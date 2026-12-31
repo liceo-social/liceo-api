@@ -55,7 +55,7 @@ class DatabasePersonService(service.PersonService, AbstractService):
             entities.Person.create(self.get_create_command(input))
         )
         # save emergency contact
-        self.repository.save_person_contact(saved.contacts[-1])
+        self.repository.save_person_contact(saved.emergency_contact)
 
         # save person emergency contact
         self.repository.save_person_identification(
@@ -259,7 +259,7 @@ class DatabasePersonService(service.PersonService, AbstractService):
         )
 
         # getting contact to be able to persist to database
-        contact_to_update = person._find_contact_by_id(vo.ContactId(input.contact_id))
+        contact_to_update = person.contacts.get(vo.ContactId(input.contact_id))
 
         # persist person's contacts changes
         for contact in person.contacts:

@@ -5,6 +5,7 @@ from shortuuid import uuid
 
 from liceo.infra.domain.vo import Paged
 from liceo.labs.db.sql import SQLRepository, sql
+from liceo.labs.sherlock.domain.collections import TrackedCollection
 
 from ..application import dtos, repository
 from ..domain import entities, vo
@@ -81,8 +82,10 @@ class RowMapper:
     @staticmethod
     def from_row_list_to_contacts(
         rows: list[dict],
-    ) -> list[vo.Contact]:
-        return [RowMapper.from_row_to_contact(item) for item in rows]
+    ) -> TrackedCollection[vo.Contact, vo.ContactId]:
+        return TrackedCollection(
+            items=[RowMapper.from_row_to_contact(item) for item in rows]
+        )
 
     @staticmethod
     def from_row_list_to_project_ids(rows: list[dict]) -> list[vo.ProjectId]:

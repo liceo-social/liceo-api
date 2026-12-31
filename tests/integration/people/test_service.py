@@ -72,7 +72,7 @@ def test_save_person_successfully(
     assert reloaded.emergency_contact.name == saved_person.emergency_contact.name
     # contacts
     assert len(reloaded.contacts) == 1
-    assert reloaded.contacts[0].id == reloaded.emergency_contact.id
+    assert reloaded.contacts.first.id == reloaded.emergency_contact.id
     # enrollment
     assert reloaded.enrollment.enrolled_at
     assert reloaded.enrollment.enrolled_by == saved_person.created_by

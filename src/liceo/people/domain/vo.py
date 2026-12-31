@@ -37,7 +37,7 @@ class ContactRelationship(Enum):
     OTHER = "OTHER"
 
 
-@dataclass
+@dataclass(frozen=True)
 class ContactId:
     id: str
 
@@ -183,7 +183,7 @@ class Enrollment:
     disenrolled_notes: str | None
 
 
-@dataclass
+@dataclass(frozen=True)
 class NationalityId:
     id: str
 

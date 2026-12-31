@@ -1,6 +1,6 @@
 from datetime import datetime
-from dataclasses import dataclass, field
 from typing import Dict, Callable, override
+from liceo.labs.sherlock.domain.collections import TrackedCollection
 from liceo.labs.sherlock.domain.entities import AggregateEvent
 from liceo.infra.domain.entities import AuditableAggregate
 from liceo.infra.domain.error import ValidationError
@@ -8,22 +8,21 @@ from liceo.infra.domain.error import ValidationError
 from ..domain import checks, commands, errors, mappers, vo, constants, events
 
 
-@dataclass(init=False)
 class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
     enrollment: vo.Enrollment
     basic_details: vo.BasicDetails
     photo: vo.PhotoId
-    main_id: vo.Identification | None = field(default=None)
-    contacts: list[vo.Contact] = field(default_factory=list)
-    projects: list[vo.ProjectId] = field(default_factory=list)
-    nationalities: list[vo.Nationality] = field(default_factory=list)
+    main_id: vo.Identification | None
+    projects: list[vo.ProjectId]
+    contacts: TrackedCollection[vo.Contact, vo.ContactId]
+    nationalities: TrackedCollection[vo.Nationality, vo.NationalityId]
 
     def __init__(self, id: vo.PersonId, version: int = 0):
         super().__init__(id)
         self._version = version
         self.projects = []
-        self.contacts = []
-        self.nationalities = []
+        self.contacts = TrackedCollection()
+        self.nationalities = TrackedCollection()
         self.main_id = None
 
     @staticmethod
@@ -102,18 +101,11 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
             responsible=vo.Responsible(id=event.responsible),
         )
 
-    def _find_contact_by_id(self, id: vo.ContactId) -> vo.Contact | None:
-        for contact in self.contacts:
-            if contact.id == id:
-                return contact
-
-        return None
-
     def add_contact(self, cmd: commands.AddContactCommand):
         if cmd.relationship != vo.ContactRelationship.OWN and not cmd.name:
             raise ValidationError("name")
 
-        person = self.append(mappers.to_contact_added_event(cmd))
+        self.append(mappers.to_contact_added_event(cmd))
 
         if cmd.is_emergency:
             previous_id = self.emergency_contact.id
@@ -126,7 +118,7 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
                 )
             )
 
-        return person
+        return self
 
     def _apply_contact_added(self, event: events.ContactAdded):
         self.contacts.append(
@@ -145,7 +137,7 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
         )
 
     def delete_contact(self, cmd: commands.DeleteContactCommand):
-        contact_to_delete = self._find_contact_by_id(cmd.contact_id)
+        contact_to_delete = self.contacts.get(cmd.contact_id)
 
         if not contact_to_delete:
             raise errors.ContactNotFound()
@@ -160,35 +152,32 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
 
     def _apply_contact_deleted(self, event: events.ContactDeleted):
         self.mark_updated_by(event.deleted_by)
-        contact_to_delete = self._find_contact_by_id(event.contact_id)
-
-        if contact_to_delete:
-            self.contacts.remove(contact_to_delete)
+        self.contacts.remove(self.contacts.get(event.contact_id))
 
     def update_contact(self, cmd: commands.UpdateContactCommand):
-        contact_to_update = self._find_contact_by_id(cmd.contact_id)
+        contact_to_update = self.contacts.get(cmd.contact_id)
 
         if not contact_to_update:
             raise errors.ContactNotFound()
 
-        person = self.append(mappers.to_contact_updated_event(cmd))
+        self.append(mappers.to_contact_updated_event(cmd))
 
         if cmd.is_emergency:
             previous_id = self.emergency_contact.id
             for contact in self.contacts:
                 contact.is_emergency = False
 
-            person = self.append(
+            return self.append(
                 mappers.to_emergency_contact_changed_when_updating_contact(
                     previous_id, cmd
                 )
             )
 
-        return person
+        return self
 
     def _apply_contact_updated(self, event: events.ContactUpdated):
         self.mark_updated_by(event.updated_by)
-        updated = self._find_contact_by_id(event.contact_id)
+        updated = self.contacts.get(event.contact_id)
         updated.name = event.name
         updated.value = event.value
         updated.type = event.type
@@ -198,7 +187,7 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
 
     def change_emergency_contact(self, cmd: commands.ChangeEmergencyContactCommand):
         current_emergency_contact_id = self.emergency_contact.id
-        contact_to_update = self._find_contact_by_id(cmd.new_emergency_contact)
+        contact_to_update = self.contacts.get(cmd.new_emergency_contact)
 
         if not contact_to_update:
             raise errors.ContactNotFound()
@@ -214,20 +203,13 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
     def _apply_emergency_contact_changed(self, event: events.EmergencyContactChanged):
         self.mark_updated_by(event.changed_by)
         if event.previous_emergency_contact:
-            self._find_contact_by_id(event.previous_emergency_contact).is_emergency = (
-                False
-            )
+            self.contacts.get(event.previous_emergency_contact).is_emergency = False
 
-        self._find_contact_by_id(event.new_emergency_contact).is_emergency = True
-
-    def _find_nationality_by_id(self, id: vo.NationalityId) -> vo.Nationality | None:
-        for nationality in self.nationalities:
-            if nationality.id == id:
-                return nationality
+        self.contacts.get(event.new_emergency_contact).is_emergency = True
 
     def add_nationality(self, cmd: commands.AddNationalityCommand):
         if not cmd.resolve_starts_date(self.basic_details.birthdate):
-            raise
+            raise errors.NationalityRequiresStartDate()
 
         return self.append(
             mappers.to_nationality_added_event(cmd, self.basic_details.birthdate)
@@ -237,7 +219,7 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
         self.mark_updated_by(event.added_by)
         self.nationalities.append(
             vo.Nationality(
-                id=self.id,
+                id=event.id,
                 person_id=self.id,
                 country_code=event.country_code,
                 country_name=event.country_name,
@@ -249,7 +231,7 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
 
     def update_nationality(self, cmd: commands.UpdateNationalityCommand):
         if not cmd.resolve_starts_date(self.basic_details.birthdate):
-            raise
+            raise errors.NationalityRequiresStartDate()
 
         return self.append(
             mappers.to_nationality_updated_event(cmd, self.basic_details.birthdate)
@@ -257,7 +239,7 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
 
     def _apply_nationality_updated(self, event: events.NationalityUpdated):
         self.mark_updated_by(event.updated_by)
-        nationality = self._find_nationality_by_id(self.id)
+        nationality = self.nationalities.get(event.id)
         nationality.country_code = event.country_code
         nationality.country_name = event.country_name
         nationality.type = event.type
@@ -290,5 +272,6 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
                 return contact
 
     @property
+    @override
     def aggregate_type(self) -> str:
         return "PERSON"

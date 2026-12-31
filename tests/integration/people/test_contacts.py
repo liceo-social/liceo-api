@@ -101,12 +101,9 @@ def test_add_new_person_contact_as_emergency(
 
     reloaded = person_service.load_person(saved.id)
 
-    assert reloaded._find_contact_by_id(next_emergency_contact_id).is_emergency
+    assert reloaded.contacts.get(next_emergency_contact_id).is_emergency
     assert reloaded.emergency_contact.id == next_emergency_contact_id
-    assert (
-        reloaded._find_contact_by_id(previous_emergency_contact_id).is_emergency
-        == False
-    )
+    assert reloaded.contacts.get(previous_emergency_contact_id).is_emergency == False
     assert reloaded._version == 4
 
 
@@ -243,7 +240,7 @@ def test_update_an_existent_contact_as_emergency(
     assert len(reloaded.contacts) == 2
 
     # updating contact as emergency
-    non_emergency_contact = reloaded._find_contact_by_id(added_contact_id)
+    non_emergency_contact = reloaded.contacts.get(added_contact_id)
     person_service.update_person_contact(
         UpdateContactInput(
             person_id=saved.id.id,
@@ -264,9 +261,7 @@ def test_update_an_existent_contact_as_emergency(
 
     # checking emergency contact has changed
     assert reloaded.emergency_contact.id == added_contact_id
-    assert (
-        reloaded._find_contact_by_id(initial_emergency_contact_id).is_emergency == False
-    )
+    assert reloaded.contacts.get(initial_emergency_contact_id).is_emergency == False
 
 
 def test_change_emergency_contact_successfully(
@@ -311,7 +306,7 @@ def test_change_emergency_contact_successfully(
     assert reloaded.emergency_contact.id == saved_contact_id
 
     # and previous contact is not emergency contact anymore
-    assert reloaded._find_contact_by_id(initial_contact.id).is_emergency == False
+    assert reloaded.contacts.get(initial_contact.id).is_emergency == False
 
 
 def test_show_person_contact(
