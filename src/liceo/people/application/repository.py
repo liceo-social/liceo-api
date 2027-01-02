@@ -99,9 +99,25 @@ class PersonRepository(ABC):
         pass
 
     @abstractmethod
-    def find_all_nationalities_by_person(self, person_id: vo.PersonId)-> list[vo.Nationality]:
+    def find_nationality_by_person_and_id(
+        self, person_id: vo.PersonId, nationality_id: vo.NationalityId
+    ) -> vo.Nationality | None:
         pass
 
     @abstractmethod
-    def save_nationality(self, nationality: vo.Nationality, produced_by: vo.UserId)->vo.NationalityId:
+    def find_all_nationalities_by_person(
+        self, person_id: vo.PersonId
+    ) -> list[vo.Nationality]:
+        pass
+
+    @abstractmethod
+    def save_nationality(
+        self, nationality: vo.Nationality, produced_by: vo.UserId
+    ) -> vo.NationalityId:
+        pass
+
+    @abstractmethod
+    def delete_person_nationality(
+        self, nationality: vo.Nationality
+    ) -> vo.NationalityId:
         pass

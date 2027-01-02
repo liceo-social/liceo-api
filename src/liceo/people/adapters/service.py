@@ -312,7 +312,7 @@ class DatabasePersonService(service.PersonService, AbstractService):
         # if everything went ok we return the new emergency contact id
         return input.contact_id
 
-    def list_nationalities(self, person_id: vo.PersonId) -> list[vo.Nationality]:
+    def get_person_nationalities(self, person_id: vo.PersonId) -> list[vo.Nationality]:
         return self.repository.find_all_nationalities_by_person(person_id)
 
     @transactional()
@@ -326,18 +326,23 @@ class DatabasePersonService(service.PersonService, AbstractService):
         nationality_id = self.repository.generate_nationality_id()
 
         # domain addition
-        person.add_nationality(commands.AddNationalityCommand(
-            added_by=input.added_by,
-            id=nationality_id,
-            country_code=input.country_code,
-            country_name=input.country_name,
-            use_birth_date=input.use_birth_date,
-            start_at=input.starts_at,
-            ends_at=input.ends_at
-        ))
+        person.add_nationality(
+            commands.AddNationalityCommand(
+                id=nationality_id,
+                added_by=input.added_by,
+                country_code=input.country_code,
+                country_name=input.country_name,
+                type=input.type,
+                use_birth_date=input.use_birth_date,
+                start_at=input.start_at,
+                ends_at=input.ends_at,
+            )
+        )
 
         # persist new nationality
-        self.repository.save_nationality(person.nationalities.get(nationality_id), input.added_by)
+        self.repository.save_nationality(
+            person.nationalities.get(nationality_id), input.added_by
+        )
 
         # update person metadata
         self.repository.update_person_metadata(person)
@@ -346,16 +351,73 @@ class DatabasePersonService(service.PersonService, AbstractService):
         return nationality_id
 
     def get_nationality(self, input: service.GetNationalityInput) -> vo.Nationality:
-        pass
+        return self.repository.find_nationality_by_person_and_id(
+            input.person_id, input.nationality_id
+        )
 
     @transactional()
     def update_nationality(
         self, input: service.UpdateNationalityInput
     ) -> vo.NationalityId:
-        pass
+        person = self.repository.load(input.person_id)
+
+        if not person:
+            raise errors.PersonNotFound()
+
+        # domain addition
+        person.update_nationality(
+            commands.UpdateNationalityCommand(
+                id=input.nationality_id,
+                updated_by=input.updated_by,
+                country_code=input.country_code,
+                country_name=input.country_name,
+                type=input.type,
+                use_birth_date=input.use_birth_date,
+                start_at=input.start_at,
+                ends_at=input.ends_at,
+            )
+        )
+
+        # persist new nationality
+        self.repository.save_nationality(
+            person.nationalities.get(input.nationality_id), input.updated_by
+        )
+
+        # update person metadata
+        self.repository.update_person_metadata(person)
+
+        # events
+        return input.nationality_id
 
     @transactional()
     def delete_nationality(
         self, input: service.DeleteNationalityInput
     ) -> vo.NationalityId:
-        pass
+        person = self.load_person(input.person_id)
+
+        # check person exists
+        if not person:
+            raise errors.PersonNotFound()
+
+        nationality = person.nationalities.get(input.nationality_id)
+
+        if not nationality:
+            raise errors.NationalityNotFound()
+
+        person = person.delete_nationality(
+            commands.DeleteNationalityCommand(
+                deleted_by=input.deleted_by,
+                nationality_id=input.nationality_id,
+            )
+        )
+
+        self.repository.delete_person_nationality(nationality)
+
+        # updating person metadata
+        self.repository.update_person_metadata(person)
+
+        # updating events
+        self.event_store.append(person)
+
+        # return deleted id
+        return input.nationality_id

@@ -147,6 +147,12 @@ class UpdateNationalityInput(BaseNationalityFields):
     person_id: vo.PersonId
     nationality_id: vo.NationalityId
     updated_by: vo.UserId
+    country_code: str
+    country_name: str
+    type: str
+    use_birth_date: bool | None
+    start_at: datetime
+    ends_at: datetime | None
 
 
 @dataclass
@@ -216,7 +222,7 @@ class PersonService(ABC):
         pass
 
     @abstractmethod
-    def list_nationalities(self, person_id: vo.PersonId) -> list[vo.Nationality]:
+    def get_person_nationalities(self, person_id: vo.PersonId) -> list[vo.Nationality]:
         pass
 
     @abstractmethod

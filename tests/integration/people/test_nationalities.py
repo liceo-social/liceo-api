@@ -33,11 +33,11 @@ def get_person_input(project: ProjectFixture) -> CreatePersonInput:
     )
 
 
-def test_get_person_contacts(
+def test_add_nationality_successfully(
     project_fixture: ProjectFixture, person_service: PersonService, admin_user_id: str
 ):
     saved = person_service.save_person(get_person_input(project_fixture))
-    saved = person_service.add_nationality(
+    nationality_id = person_service.add_nationality(
         service.AddNationalityInput(
             person_id=saved.id,
             added_by=vo.UserId(admin_user_id),
@@ -45,16 +45,98 @@ def test_get_person_contacts(
             country_name="spain",
             type="BIRTH",
             use_birth_date=True,
+            start_at=None,
             ends_at=None,
         )
     )
 
-    reloaded = person_service.load_person(saved.id)
+    assert nationality_id
+    nationalities = person_service.get_person_nationalities(saved.id)
 
-    assert len(saved.nationalities) == 1
-    assert reloaded.nationalities.first.created_by.id == admin_user_id
-    assert reloaded.nationalities.first.country_code == "es"
-    assert reloaded.nationalities.first.country_name == "spain"
-    assert reloaded.nationalities.first.person_id == saved.id
-    assert reloaded.nationalities.first.start_at == saved.basic_details.birthdate
-    assert reloaded.nationalities.first.type == "BIRTH"
+    assert len(nationalities) == 1
+    assert nationalities.first.country_code == "es"
+    assert nationalities.first.country_name == "spain"
+    assert nationalities.first.person_id == saved.id
+    assert nationalities.first.start_at == saved.basic_details.birthdate.date()
+    assert nationalities.first.type == "BIRTH"
+
+
+def test_update_nationality_successfully(
+    project_fixture: ProjectFixture, person_service: PersonService, admin_user_id: str
+):
+    person = person_service.save_person(get_person_input(project_fixture))
+    nationality_id = person_service.add_nationality(
+        service.AddNationalityInput(
+            person_id=person.id,
+            added_by=vo.UserId(admin_user_id),
+            country_code="es",
+            country_name="spain",
+            type="BIRTH",
+            use_birth_date=True,
+            start_at=None,
+            ends_at=None,
+        )
+    )
+
+    reloaded = person_service.load_person(person.id)
+    nationality_to_update = reloaded.nationalities.first
+
+    assert nationality_to_update.id == nationality_id
+
+    person_service.update_nationality(
+        service.UpdateNationalityInput(
+            person_id=reloaded.id,
+            nationality_id=nationality_to_update.id,
+            updated_by=vo.UserId(admin_user_id),
+            country_code="us",
+            country_name="united states",
+            type="PARENTHOOD",
+            use_birth_date=False,
+            start_at=datetime.now(),
+            ends_at=datetime.now(),
+        )
+    )
+
+    nationality_updated = person_service.get_nationality(
+        service.GetNationalityInput(
+            person_id=reloaded.id, nationality_id=nationality_to_update.id
+        )
+    )
+
+    assert nationality_updated.country_code == "us"
+    assert nationality_updated.country_name == "united states"
+    assert nationality_updated.type == "PARENTHOOD"
+    assert nationality_updated.start_at
+    assert nationality_updated.ends_at
+
+
+def test_delete_nationality_successfully(
+    project_fixture: ProjectFixture, person_service: PersonService, admin_user_id: str
+):
+    person = person_service.save_person(get_person_input(project_fixture))
+    nationality_id = person_service.add_nationality(
+        service.AddNationalityInput(
+            person_id=person.id,
+            added_by=vo.UserId(admin_user_id),
+            country_code="es",
+            country_name="spain",
+            type="BIRTH",
+            use_birth_date=True,
+            start_at=None,
+            ends_at=None,
+        )
+    )
+
+    reloaded = person_service.load_person(person.id)
+    assert len(reloaded.nationalities) == 1
+
+    person_service.delete_nationality(
+        service.DeleteNationalityInput(
+            person_id=reloaded.id,
+            deleted_by=vo.UserId(admin_user_id),
+            nationality_id=nationality_id,
+        )
+    )
+
+    reloaded = person_service.load_person(reloaded.id)
+    assert len(reloaded.nationalities) == 0

@@ -252,7 +252,7 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
         if not nationality:
             raise errors.NationalityNotFound()
 
-        self.append(
+        return self.append(
             events.NationalityDeleted(
                 deleted_by=cmd.deleted_by,
                 nationality_id=cmd.nationality_id,

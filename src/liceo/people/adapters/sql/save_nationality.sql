@@ -1,4 +1,4 @@
-INSERT INTO nationality
+INSERT INTO liceo_people_nationalities
 (
     id,
     person_id,
@@ -14,7 +14,7 @@ INSERT INTO nationality
 )
 VALUES
 (
-    :id
+    :id,
     :person_id,
     :country_code,
     :country_name,

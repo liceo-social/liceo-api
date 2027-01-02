@@ -1,5 +1,6 @@
 from datetime import datetime
 
+from typing import override
 from dateutil.relativedelta import relativedelta
 from shortuuid import uuid
 
@@ -107,15 +108,27 @@ class RowMapper:
         )
 
     @staticmethod
-    def from_row_to_nationality(row: dict | None)-> vo.Nationality | None:
+    def from_row_to_nationality(row: dict | None) -> vo.Nationality | None:
         if not row:
             return
 
-        return vo.Nationality()
+        return vo.Nationality(
+            id=vo.NationalityId(row["id"]),
+            person_id=vo.PersonId(row["person_id"]),
+            country_code=row["country_code"],
+            country_name=row["country_name"],
+            type=row["type"],
+            start_at=row["starts_at"],
+            ends_at=row["ends_at"],
+        )
 
     @staticmethod
-    def from_row_list_to_nationalities(rows: list[dict])-> list[vo.Nationality]:
-        return [RowMapper.from_row_to_nationality(row) for row in rows]
+    def from_row_list_to_nationalities(
+        rows: list[dict],
+    ) -> TrackedCollection[vo.Nationality, vo.NationalityId]:
+        return TrackedCollection(
+            items=[RowMapper.from_row_to_nationality(row) for row in rows]
+        )
 
 
 class SQLPersonRepository(repository.PersonRepository, SQLRepository):
@@ -139,6 +152,7 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
         person.contacts = self.find_all_contacts_by_person(id)
         person.projects = self.find_all_project_ids_by_person_id(id)
         person.enrollment = self.find_current_enrollment_by_person_id(id)
+        person.nationalities = self.find_all_nationalities_by_person(id)
 
         return person
 
@@ -382,24 +396,39 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
         )
         return person
 
+    @override
     def generate_nationality_id(self) -> vo.NationalityId:
         return vo.NationalityId(id=uuid())
 
+    @override
+    def find_nationality_by_person_and_id(
+        self, person_id: vo.PersonId, nationality_id: vo.NationalityId
+    ) -> vo.Nationality | None:
+        row = self._get_connection().one(
+            sql=self.resolve_sql(self.find_nationality_by_person_and_id),
+            params={"person_id": person_id.id, "id": nationality_id.id},
+            optimize_params=False,
+        )
 
-    def find_all_nationalities_by_person(self, person_id: vo.PersonId)-> list[vo.Nationality]:
-        rows= self._get_connection().all(
+        return RowMapper.from_row_to_nationality(row)
+
+    @override
+    def find_all_nationalities_by_person(
+        self, person_id: vo.PersonId
+    ) -> list[vo.Nationality]:
+        rows = self._get_connection().all(
             sql=self.resolve_sql(self.find_all_nationalities_by_person),
-            params={
-                "person_id": person_id.id
-            },
-            optimize_params=False
+            params={"person_id": person_id.id},
+            optimize_params=False,
         )
 
         return RowMapper.from_row_list_to_nationalities(rows)
 
-
-    def save_nationality(self, nationality: vo.Nationality, produced_by: vo.UserId)->vo.NationalityId:
-        self._get_connection().execute(
+    @override
+    def save_nationality(
+        self, nationality: vo.Nationality, produced_by: vo.UserId
+    ) -> vo.NationalityId:
+        self._get_connection().insert(
             sql=self.resolve_sql(self.save_nationality),
             params={
                 "id": nationality.id.id,
@@ -412,9 +441,21 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
                 "created_by": produced_by.id,
                 "created_at": datetime.now(),
                 "last_updated_by": produced_by.id,
-                "last_updated_at": datetime.now()
+                "last_updated_at": datetime.now(),
             },
-            optimize_params=False
+            optimize_params=False,
+        )
+
+        return nationality.id
+
+    @override
+    def delete_person_nationality(
+        self, nationality: vo.Nationality
+    ) -> vo.NationalityId:
+        self._get_connection().execute(
+            sql=self.resolve_sql(self.delete_person_nationality),
+            params={"person_id": nationality.person_id.id, "id": nationality.id.id},
+            optimize_params=False,
         )
 
         return nationality.id

@@ -194,7 +194,7 @@ def list_nationalities(
     request: di.GetNationalitiesRequestDependency, service: di.PersonServiceDependency
 ) -> list[responses.NationalityResponse]:
     return responses.GetNationalitiesResponse.from_vo(
-        service.list_nationalities(request.to_vo())
+        service.get_person_nationalities(request.to_vo())
     )
 
 

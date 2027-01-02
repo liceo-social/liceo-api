@@ -131,6 +131,7 @@ def to_nationality_added_event(
     cmd: commands.AddNationalityCommand, default_starts_date: datetime | None
 ) -> events.NationalityAdded:
     return events.NationalityAdded(
+        id=cmd.id,
         start_at=cmd.resolve_starts_date(default_starts_date),
         ends_at=cmd.ends_at,
         added_by=cmd.added_by,
@@ -145,6 +146,7 @@ def to_nationality_updated_event(
     cmd: commands.UpdateNationalityCommand, default_starts_date: datetime | None
 ) -> events.NationalityUpdated:
     return events.NationalityUpdated(
+        id=cmd.id,
         start_at=cmd.resolve_starts_date(default_starts_date),
         ends_at=cmd.ends_at,
         country_name=cmd.country_name,

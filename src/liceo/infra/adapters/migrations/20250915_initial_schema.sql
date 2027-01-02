@@ -156,7 +156,7 @@ CREATE TABLE IF NOT EXISTS liceo_people (
     photo TEXT,
     alias TEXT,
     active BOOLEAN DEFAULT TRUE,
-    birthdate TIMESTAMP,
+    birthdate DATE,
     sex TEXT,
     genre TEXT,
     responsible_id TEXT,
@@ -241,12 +241,11 @@ CREATE TABLE IF NOT EXISTS liceo_people_nationalities (
     country_name TEXT,
     type TEXT,
     starts_at DATE NOT NULL,
-    ends_at DATE NOT NULL,
+    ends_at DATE,
     created_by TEXT NOT NULL,
     created_at TIMESTAMP NOT NULL,
     last_updated_at TIMESTAMP,
-    last_updated_by TEXT NOT,
-    UNIQUE(person_id, nationality_code, start_date)
+    last_updated_by TEXT,
     CONSTRAINT fk_nationalities_person FOREIGN KEY (person_id) REFERENCES liceo_people(id),
     CONSTRAINT fk_nationalities_created_by FOREIGN KEY (created_by) REFERENCES liceo_users(id),
     CONSTRAINT fk_nationalities_last_updated_by FOREIGN KEY (last_updated_by) REFERENCES liceo_users(id)
