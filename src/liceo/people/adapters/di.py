@@ -210,11 +210,11 @@ ChangeEmergencyContactRequestDependency = Annotated[
 
 def create_add_nationality_request_dependency(
     user: UserInfo,
-    person_id: str = Path(),
+    id: str = Path(),
     nationality: requests.NationalityFields = Body(),
 ):
     return requests.AddNationalityRequest(
-        person_id=person_id, added_by=user.id
+        person_id=id, added_by=user.id
     ).from_nationality(nationality)
 
 
@@ -225,12 +225,12 @@ AddNationalityRequestDependency = Annotated[
 
 def create_update_nationality_request_dependency(
     user: UserInfo,
-    person_id: str = Path(),
+    id: str = Path(),
     nationality_id: str = Path(),
     nationality: requests.NationalityFields = Body(),
 ):
     return requests.UpdateNationalityRequest(
-        updated_by=user.id, person_id=person_id, nationality_id=nationality_id
+        updated_by=user.id, person_id=id, nationality_id=nationality_id
     ).from_nationality(nationality)
 
 
@@ -241,10 +241,10 @@ UpdateNationalityRequestDependency = Annotated[
 
 
 def create_get_nationality_request_dependency(
-    person_id: str = Path(), nationality_id: str = Path()
+    id: str = Path(), nationality_id: str = Path()
 ):
     return requests.GetNationalityRequest(
-        person_id=person_id, nationality_id=nationality_id
+        person_id=id, nationality_id=nationality_id
     )
 
 
@@ -254,10 +254,10 @@ GetNationalityRequestDependency = Annotated[
 
 
 def create_delete_nationality_request_dependency(
-    user: UserInfo, person_id: str = Path(), nationality_id: str = Path()
+    user: UserInfo, id: str = Path(), nationality_id: str = Path()
 ):
     return requests.DeleteNationalityRequest(
-        deleted_by=user.id, person_id=person_id, nationality_id=nationality_id
+        deleted_by=user.id, person_id=id, nationality_id=nationality_id
     )
 
 
@@ -267,8 +267,8 @@ DeleteNationalityRequestDependency = Annotated[
 ]
 
 
-def create_get_nationalities_request_dependency(person_id: str = Path()):
-    return requests.GetNationalitiesRequest(person_id=person_id)
+def create_get_nationalities_request_dependency(id: str = Path()):
+    return requests.GetNationalitiesRequest(person_id=id)
 
 
 GetNationalitiesRequestDependency = Annotated[
