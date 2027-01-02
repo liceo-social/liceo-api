@@ -44,6 +44,7 @@ def test_add_nationality_successfully(
             country_code="es",
             country_name="spain",
             type="BIRTH",
+            notes="notes",
             use_birth_date=True,
             start_at=None,
             ends_at=None,
@@ -59,6 +60,7 @@ def test_add_nationality_successfully(
     assert nationalities.first.person_id == saved.id
     assert nationalities.first.start_at == saved.basic_details.birthdate.date()
     assert nationalities.first.type == "BIRTH"
+    assert nationalities.first.notes == "notes"
 
 
 def test_update_nationality_successfully(
@@ -72,6 +74,7 @@ def test_update_nationality_successfully(
             country_code="es",
             country_name="spain",
             type="BIRTH",
+            notes=None,
             use_birth_date=True,
             start_at=None,
             ends_at=None,
@@ -91,6 +94,7 @@ def test_update_nationality_successfully(
             country_code="us",
             country_name="united states",
             type="PARENTHOOD",
+            notes=None,
             use_birth_date=False,
             start_at=datetime.now(),
             ends_at=datetime.now(),
@@ -121,6 +125,7 @@ def test_delete_nationality_successfully(
             country_code="es",
             country_name="spain",
             type="BIRTH",
+            notes=None,
             use_birth_date=True,
             start_at=None,
             ends_at=None,

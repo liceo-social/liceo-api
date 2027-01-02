@@ -224,6 +224,7 @@ class Person(AuditableAggregate[vo.PersonId, vo.UserId]):
                 country_code=event.country_code,
                 country_name=event.country_name,
                 type=event.type,
+                notes=event.notes,
                 start_at=event.start_at,
                 ends_at=event.ends_at,
             )

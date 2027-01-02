@@ -228,10 +228,24 @@ class NationalityIdResponse(BaseModel):
 
 class NationalityResponse(BaseModel):
     id: str
+    country_code: str
+    country_name: str
+    type: str
+    notes: str | None
+    start_at: datetime
+    ends_at: datetime | None
 
     @staticmethod
-    def from_vo(id: vo.Nationality):
-        return NationalityResponse(id=id.id)
+    def from_vo(entry: vo.Nationality):
+        return NationalityResponse(
+            id=entry.id,
+            country_code=entry.country_code,
+            country_name=entry.country_name,
+            type=entry.type,
+            notes=entry.notes,
+            start_at=entry.start_at,
+            ends_at=entry.ends_at,
+        )
 
 
 class GetNationalitiesResponse(BaseModel):

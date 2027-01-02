@@ -118,6 +118,7 @@ class RowMapper:
             country_code=row["country_code"],
             country_name=row["country_name"],
             type=row["type"],
+            notes=row["notes"],
             start_at=row["starts_at"],
             ends_at=row["ends_at"],
         )
@@ -436,6 +437,7 @@ class SQLPersonRepository(repository.PersonRepository, SQLRepository):
                 "country_code": nationality.country_code,
                 "country_name": nationality.country_name,
                 "type": nationality.type,
+                "notes": nationality.notes,
                 "starts_at": nationality.start_at,
                 "ends_at": nationality.ends_at,
                 "created_by": produced_by.id,

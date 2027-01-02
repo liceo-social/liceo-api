@@ -195,5 +195,6 @@ class Nationality:
     country_code: str
     country_name: str
     type: str
+    notes: str | None
     start_at: datetime
     ends_at: datetime

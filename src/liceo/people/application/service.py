@@ -120,9 +120,10 @@ class ChangeEmergencyContactInput:
     changed_by: vo.UserId
 
 
+@dataclass
 class BaseNationalityFields:
-    starts_at: datetime
-    ends_at: datetime
+    start_at: datetime
+    ends_at: datetime | None
     country_name: str
     country_code: str
     type: str
@@ -134,12 +135,6 @@ class BaseNationalityFields:
 class AddNationalityInput(BaseNationalityFields):
     person_id: vo.PersonId
     added_by: vo.UserId
-    country_code: str
-    country_name: str
-    type: str
-    use_birth_date: bool | None
-    start_at: datetime
-    ends_at: datetime | None
 
 
 @dataclass
@@ -147,12 +142,6 @@ class UpdateNationalityInput(BaseNationalityFields):
     person_id: vo.PersonId
     nationality_id: vo.NationalityId
     updated_by: vo.UserId
-    country_code: str
-    country_name: str
-    type: str
-    use_birth_date: bool | None
-    start_at: datetime
-    ends_at: datetime | None
 
 
 @dataclass

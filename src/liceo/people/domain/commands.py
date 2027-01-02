@@ -72,6 +72,7 @@ class AddNationalityCommand:
     country_code: str
     country_name: str
     type: str
+    notes: str | None
     use_birth_date: bool | None
     start_at: datetime | None
     ends_at: datetime
@@ -87,6 +88,7 @@ class UpdateNationalityCommand:
     country_code: str
     country_name: str
     type: str
+    notes: str | None
     use_birth_date: bool | None
     start_at: datetime | None
     ends_at: datetime

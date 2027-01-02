@@ -138,6 +138,7 @@ def to_nationality_added_event(
         country_name=cmd.country_name,
         country_code=cmd.country_code,
         type=cmd.type,
+        notes=cmd.notes,
         event_by=cmd.added_by,
     )
 
